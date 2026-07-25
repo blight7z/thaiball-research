@@ -1,183 +1,225 @@
 # ThaiBall
 
-ระบบสนับสนุนการสรรหานักฟุตบอลตัวรุกสำหรับไทยลีก โดยมี 3 ความสามารถหลัก:
+ระบบสนับสนุนการจัดหานักเตะและการวิเคราะห์สำหรับไทยลีกด้วยแมชชีนเลิร์นนิง
 
-1. **Player–Team Compatibility** — เปรียบเทียบโปรไฟล์นักเตะกับความต้องการของทีมตามบทบาท
-2. **Learned Similarity V3** — ใช้ ML ค้นหานักเตะที่มีรูปแบบการเล่นใกล้เคียงกัน
-3. **Scout Chat RAG** — ตอบคำถามจากหลักฐานผู้เล่น ทีม Compatibility และ Similarity พร้อม source citation
+Repository: [blight7z/thaiball-research](https://github.com/blight7z/thaiball-research)
 
-ขอบเขตฉบับส่งจริงถูกล็อกไว้ใน [FINAL_RESEARCH_SCOPE.md](FINAL_RESEARCH_SCOPE.md) โมเดลทำนายผลงานหลังย้ายทีมไม่อยู่ในข้ออ้างหลัก รายงาน หรือเว็บสาธิต และ API ทดลองถูกปิดเป็นค่าเริ่มต้น
+ThaiBall เป็นระบบสนับสนุนการตัดสินใจสำหรับการสเกาต์นักฟุตบอลตัวรุก โดยมีองค์ประกอบหลัก 3 ส่วน:
 
-> โครงงานนี้เป็น Decision Support System คะแนนทุกชนิดเป็น scouting index ไม่ใช่ probability และไม่ควรใช้แทน video scouting, medical review หรือการตัดสินใจของผู้เชี่ยวชาญ
+1. **Player-Team Compatibility** - ประเมินความสอดคล้องเชิงแท็กติกระหว่างโปรไฟล์นักเตะกับความต้องการของทีม
+2. **Learned Similarity V3** - ใช้แมชชีนเลิร์นนิงค้นหาและจัดอันดับนักเตะที่มีรูปแบบการเล่นใกล้เคียงกัน
+3. **Scout Chat RAG** - ตอบคำถามจากหลักฐานของนักเตะ ทีม Compatibility และ Similarity พร้อมแสดงแหล่งอ้างอิง
 
-## สถานะระบบปัจจุบัน
+โมเดลทำนายผลงานหลังย้ายทีมไม่อยู่ในขอบเขตหลักของงานวิจัยและถูกปิดในระบบสาธิต ขอบเขตฉบับส่งจริงระบุไว้ใน [FINAL_RESEARCH_SCOPE.md](FINAL_RESEARCH_SCOPE.md)
 
-| ส่วน | สถานะ | หมายเหตุ |
+> คะแนนของระบบเป็น scouting index สำหรับช่วยคัดกรองและอธิบายข้อมูล ไม่ใช่ความน่าจะเป็นของความสำเร็จหลังย้ายทีม และไม่ใช้แทนการดูวิดีโอ การตรวจร่างกาย หรือการตัดสินใจของผู้เชี่ยวชาญ
+
+## ระบบหลัก
+
+| ส่วน | วิธีการ | สถานะ |
 |---|---|---|
-| Compatibility V3 | ใช้งานหลัก | 8 แกน แยกตามบทบาท ST/SS/AM/LW/RW |
-| Learned Similarity V3 | ใช้งานหลัก | Logistic Regression เรียนรู้จาก absolute Core23 differences; V2.1 เป็น fallback เมื่อข้อมูลไม่พอ |
-| Scout Chat RAG V1 | ใช้งานหลัก | Structured retrieval + deterministic scoring + Gemini explanation + evidence citations |
+| Tactical Compatibility V3.1 | Rule-based tactical alignment จาก percentile 8 แกน | ใช้งานหลัก |
+| Learned Similarity V3 | Logistic Regression จาก absolute Core23 differences | ใช้งานหลัก |
+| Scout Chat RAG V1 | Structured retrieval + evidence-grounded explanation | ใช้งานหลัก |
 
-ผลประเมิน Learned Similarity V3 ฉบับเต็มอยู่ที่:
+## Tactical Compatibility V3.1
 
-- `Clean/output_similarity/benchmark/RESEARCH_REPORT.md`
-- `api/models/model_learned_similarity_v3.json`
-
-API แสดง Model Card ชุดเดียวกับนโยบายบนเว็บผ่าน `GET /model-info`
-
-## Compatibility V3
-
-โปรไฟล์นักเตะถูกแปลงเป็น percentile 8 แกนภายในกลุ่มตำแหน่งที่เข้ากันได้:
+ระบบแปลงสถิตินักเตะเป็น percentile ภายในกลุ่มตำแหน่งตัวรุกที่เข้ากันได้ ได้แก่ ST, SS, AM, LW และ RW จากนั้นสรุปเป็น 8 แกน:
 
 - Finishing
 - Shooting
 - Creativity
 - Passing
-- Progression (FotMob proxy)
+- Progression
 - Dribbling
 - Box Presence
 - Pressing
 
-คะแนน Tactical Fit มาจากช่องว่างระหว่าง **player percentile** และ **team-role requirement** ที่แสดงใน radar/table โดยตรง:
+แต่ละแกนเปรียบเทียบ `player_percentile` กับ `team_requirement` โดยลงโทษเฉพาะส่วนที่นักเตะต่ำกว่าความต้องการของทีม:
 
 ```text
-axis_fit = 100 - 1.6 × max(team_requirement - player_percentile, 0)
-compatibility = 75% tactical_requirement_fit + 25% role_quality
+axis_fit = clamp(
+    100 - 1.6 * max(team_requirement - player_percentile, 0),
+    0,
+    100
+)
+
+role_style_fit = weighted_mean(axis_fit, team_demand_weights)
+team_need_fit  = weighted_mean(axis_fit, team_need_weights)
+
+tactical_requirement_fit =
+    0.70 * role_style_fit +
+    0.30 * team_need_fit
+
+compatibility_score = tactical_requirement_fit
 ```
 
-นาทีลงสนาม อายุ และความครบของข้อมูลจะแสดงเป็น sample reliability/data confidence แต่ไม่ถูกอ้างว่าเป็น fitness และไม่ถูกรวมในคะแนนหลัก
+คะแนนหลักใช้ Tactical Requirement Fit เพียงค่าเดียวและไม่รวม Role Quality การใช้งานปัจจุบันตรงกับ implementation version `attacker-fit-v3.1-tactical-only`:
 
-ข้อจำกัดสำคัญ: team requirement เป็น proxy จากสถิติทีมเทียบกับทีมในลีกเดียวกัน ยังไม่มี formation, manager changes, injuries และ event-level progressive pass/carry
+| ค่า | รวมในคะแนนหลักหรือไม่ |
+|---|---|
+| Tactical Requirement Fit | รวม 100% |
+| Role Quality | ไม่รวม แสดงเป็นข้อมูลประกอบ |
+| Sample Reliability | ไม่รวม แสดงความน่าเชื่อถือของขนาดตัวอย่าง |
+| Data Confidence | ไม่รวม แสดงความครบถ้วนของข้อมูล |
+| Current Squad Context | ไม่รวม แสดงบริบทผู้เล่นตัวรุกที่พบใน snapshot |
 
-หน้า Overview แสดง **Current Squad Context** เพิ่มเติมจากผู้เล่นตัวรุกที่พบใน `players.json`: จำนวนคู่แข่งบทบาทเดียวกัน, established depth, candidate-vs-median และ opportunity context โดยข้อมูลนี้ไม่ถูกรวมใน Compatibility V3 เพราะยังไม่ใช่ official registered squad และยังไม่มี formation/manager/injury history ที่ตรวจสอบวันที่ได้
+ผลลัพธ์ใช้คำว่า `High`, `Good`, `Moderate` หรือ `Low Tactical Alignment` และแสดง radar กับตาราง Dimension Alignment เพื่ออธิบายที่มาของคะแนน
 
-### Historical validation ของ Compatibility
-
-สคริปต์ `Clean/validate_compatibility_historical.py` ประเมิน V3 ด้วยข้อมูลก่อนย้าย + สถิติทีมปลายทางฤดูกาลก่อนหน้า แล้วเทียบกับผลหลังย้ายที่ยืนยันทีมปลายทางแล้ว 395 events (295 ผู้เล่น) พร้อม player-group bootstrap 95% CI
-
-ผลตรงไปตรงมา: V3 ยังไม่ชนะ quality-only baseline ใน Appearance/Minutes/Starts ทั้ง all-season และ 2025-2026 holdout จึงใช้เป็น explainable scouting view ได้ แต่ยังห้ามอ้างว่าทำนาย playing time หรือความสำเร็จได้ดีกว่า quality ของนักเตะเพียงอย่างเดียว รายงานอยู่ที่ `Clean/output_multileague/compatibility_validation/RESEARCH_REPORT.md`
-
-อีก benchmark หนึ่งอยู่ที่ `Clean/validate_transfer_ranking.py`: นำคู่ย้ายทีมจริงไปจัดอันดับเทียบกับทีมทางเลือกและผู้เล่นทางเลือกย้อนหลัง วัด Hit@K, MRR, NDCG และ normalized rank พร้อม random/quality-only baseline, player-group bootstrap และ holdout 2025-2026 ผลปัจจุบันยังไม่ผ่าน robustness gate ทั้งสองทิศทาง รายงานอยู่ที่ `Clean/output_multileague/transfer_ranking/RESEARCH_REPORT.md`
-
-## Scout Chat RAG V1
-
-Scout Chat ใช้ **Structured RAG** แทนการส่งฐานข้อมูลทั้งหมดให้ LLM โดยตรง:
-
-1. ตรวจจับทีม ผู้เล่น ตำแหน่ง และโควตาจากคำถามภาษาไทย/อังกฤษ
-2. ค้นข้อมูล snapshot และคำนวณ Compatibility V3 หรือ Learned Similarity V3 ด้วย Python
-3. ส่งเฉพาะ evidence records ที่มี source ID ให้ Gemini อธิบาย
-4. บังคับอ้างอิง `[S1]`, `[S2]` และแสดง source cards ที่กดกลับไปยังหน้าผู้เล่น/ทีมได้
-5. หากไม่มี Gemini ระบบยังตอบจาก evidence ด้วย deterministic local fallback
-
-RAG ไม่ใช้ค่าโมเดลผลหลังย้ายทีม ไม่เรียก scouting index ว่า probability และไม่ทำนาย financial ROI
+ข้อจำกัดสำคัญคือ team requirement เป็น proxy จากสถิติทีมและการเปรียบเทียบภายในลีก ระบบยังไม่มีข้อมูล formation, การเปลี่ยนผู้จัดการทีม, การบาดเจ็บ และ event-level progressive pass/carry ที่ตรวจสอบตามเวลาได้
 
 ## Learned Similarity V3
 
-Similarity V3 เป็นโมเดล ML แบบ Logistic Regression สำหรับคู่ผู้เล่น โดยใช้:
+Similarity V3 เป็นโมเดล Logistic Regression สำหรับจัดอันดับความคล้ายคลึงของผู้เล่น โดยใช้:
 
-- ฟีเจอร์ Core23 ที่ normalize ภายในลีก + ฤดูกาล + ตำแหน่ง
+- ฟีเจอร์ Core23 ที่ normalize ภายในลีก ฤดูกาล และกลุ่มตำแหน่ง
 - absolute difference ของฟีเจอร์ผู้เล่นสองคนเป็น input
 - positive pair จากผู้เล่นคนเดิมในฤดูกาลถัดไป
 - role-matched proxy negative จากผู้เล่นคนอื่นในปีและตำแหน่งเดียวกัน
-- player-disjoint validation, temporal 2024→2025 และ strict unseen-player test
+- player-disjoint validation, temporal test และ strict unseen-player test
 
-Temporal Recall@10 เท่ากับ 51.91% และ MRR 0.2969; strict unseen-player Recall@10 เท่ากับ 54.78% และ MRR 0.3586 โดยชนะทั้ง V2.1 และ Unweighted Core23 พร้อม paired-bootstrap 95% CI มากกว่า 0 ระบบ live ใช้ V3 เป็นตัวจัดอันดับหลัก ส่วน V2.1 ยังใช้สร้าง radar และ fallback เมื่อ target/candidate มี Core23 น้อยกว่า 19 ตัว
+ผลประเมินที่บันทึกใน model artifact:
 
-คะแนนเป็น learned similarity index ไม่ใช่ probability ของความสำเร็จ การย้ายทีม หรือ ROI
+- Temporal Recall@10: **51.91%**
+- Temporal MRR: **0.2969**
+- Strict unseen-player Recall@10: **54.78%**
+- Strict unseen-player MRR: **0.3586**
 
-## ข้อมูล
+ระบบ live ใช้ V3 เป็นตัวจัดอันดับหลัก ส่วน V2.1 ใช้สำหรับ radar และเป็น fallback เมื่อ target หรือ candidate มีฟีเจอร์ Core23 ที่ใช้ได้ไม่ถึง 19 ตัว
 
-- นักเตะตัวรุกปัจจุบัน: **2,571 คน**
-- ลีกปัจจุบันใน backend: **25 ลีก** จากหลายทวีป
-- ทีมเป้าหมายปัจจุบัน: **16 ทีมไทยลีก**
-- ชุดวิจัยแบบ recommended:
-  - Thai: 239 transfer events
-  - EPL: 690 transfer events
-  - EPL + Thai: 929 transfer events
+คะแนนนี้เป็น learned similarity index ไม่ใช่ probability ของความสำเร็จ การย้ายทีม หรือผลตอบแทนทางการเงิน
 
-หนึ่งแถวใน training dataset คือหนึ่งเหตุการณ์ย้ายทีม ผู้เล่นคนเดิมสามารถปรากฏหลายแถวได้ การประเมินแบบ grouped validation จะแยกผู้เล่นไม่ให้รั่วข้าม fold รายละเอียดอยู่ใน `Clean/README.md`
+## Scout Chat RAG V1
 
-## โครงสร้างหลัก
+Scout Chat ใช้ Structured RAG ตามลำดับดังนี้:
+
+1. ตรวจจับผู้เล่น ทีม ตำแหน่ง และเงื่อนไขจากคำถามภาษาไทยหรืออังกฤษ
+2. ดึงข้อมูลจาก static research snapshot
+3. คำนวณ Compatibility หรือ Similarity ด้วยโค้ดของระบบ
+4. ส่งเฉพาะ evidence records ที่มี source ID ให้ Gemini อธิบาย
+5. แสดง citation เช่น `[S1]` และ source cards ที่ตรวจสอบย้อนกลับได้
+
+หากไม่ได้ตั้งค่า Gemini API key ระบบยังตอบจากหลักฐานด้วย deterministic local fallback
+
+## ข้อมูล Runtime
+
+Backend ใช้ข้อมูลจากไฟล์ที่ versioned ใน repository:
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| `api/data/players.json` | นักเตะตัวรุก 2,571 คน จาก 26 ลีก |
+| `api/data/teams.json` | ทีมเป้าหมายไทยลีก 16 ทีม |
+| `api/models/model_learned_similarity_v3.json` | โมเดลและ metadata ของ Similarity V3 |
+
+ไฟล์ `players.json` เป็นชุดเต็มที่ใช้จริง ไม่ใช่ชุดตัวอย่าง ข้อมูลใน `RawData` ใช้สำหรับกระบวนการเก็บและสร้างข้อมูลเท่านั้น และไม่ถูกคัดลอกเข้า backend image ตอน deploy
+
+ระบบใช้ static research snapshot และไม่รัน scraper บน Render
+
+## โครงสร้าง Repository
 
 ```text
-Code/
-├── api/                         FastAPI, data store, compatibility/similarity engines
-│   ├── data/                    players.json, teams.json
-│   ├── ml/                      scoring, profiles, model registry, reports
-│   ├── models/                  deployable V3 similarity + outcome artifacts
+thaiball-research/
+├── api/                         FastAPI และ runtime inference
+│   ├── data/                    players.json และ teams.json
+│   ├── ml/                      Compatibility, Similarity และ RAG logic
+│   ├── models/                  Learned Similarity V3 artifact
 │   └── routers/                 API routes
-├── web/                         Next.js 16 + React 19 frontend
-├── Clean/                       reproducible clean/dataset/training pipelines
-├── RawData/                     source collectors and raw/intermediate data
-├── scripts/                     data/build utilities
-├── tests/                       inference, API and profile contract tests
-└── _thesis/                     research artifacts
+├── web/                         Next.js 16 และ React 19
+├── Scripts/                     data build, training และ validation scripts
+├── RawData/                     source collectors ที่คัดไว้เพื่อ reproducibility
+├── tests/                       automated API และ model contract tests
+├── Dockerfile                   backend container
+└── render.yaml                 Render Blueprint สำหรับ backend และ frontend
 ```
 
-## Quick start
+ไฟล์ข้อมูลดิบ cache, generated outputs, virtual environments, `node_modules` และ `.next` ไม่ควรถูก commit
 
-Backend:
+## เริ่มใช้งานในเครื่อง
+
+Clone repository:
 
 ```powershell
-cd C:\Users\satha\Desktop\Project\Code
+git clone https://github.com/blight7z/thaiball-research.git
+cd thaiball-research
+```
+
+สร้าง Python virtual environment และติดตั้ง backend:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r api\requirements.txt
 .\.venv\Scripts\python.exe -m uvicorn api.main:app --reload --port 3001
 ```
 
-Frontend:
+เปิดอีก terminal แล้วรัน frontend:
 
 ```powershell
-cd C:\Users\satha\Desktop\Project\Code\web
-npm install
+cd web
+npm ci
 npm run dev
 ```
 
 เปิด `http://localhost:3000`
 
-## Production deployment
+ค่า environment variables ดูได้จาก [.env.example](.env.example) ห้าม commit API key หรือไฟล์ `.env` ที่มี secret
 
-โครงการเตรียม `Dockerfile` และ `render.yaml` สำหรับ deploy เป็น 2 services แล้ว:
+## ตรวจสอบระบบ
 
-- FastAPI backend พร้อม `/ready` ที่บังคับตรวจข้อมูลและ model artifacts ใน production
-- Next.js frontend ที่เรียก backend ผ่าน same-origin runtime proxy
-
-ขั้นตอน deploy และขอบเขตการเผยแพร่ข้อมูลอยู่ใน [DEPLOYMENT.md](DEPLOYMENT.md) ส่วนผลตรวจความพร้อมทั้งงานและรายงานอยู่ใน [RESEARCH_READINESS_AUDIT.md](RESEARCH_READINESS_AUDIT.md)
-
-ผลทดสอบระบบรอบสุดท้ายของขอบเขตส่งจริงอยู่ใน [FINAL_SYSTEM_TEST_REPORT.md](FINAL_SYSTEM_TEST_REPORT.md)
-
-## Quality checks
+Backend tests:
 
 ```powershell
-# Backend tests
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
 
-# Frontend
+Frontend checks:
+
+```powershell
 cd web
 npm exec tsc -- --noEmit
 npm run lint
 npm run build
 ```
 
+## Deploy ด้วย Render
+
+ไฟล์ [render.yaml](render.yaml) สร้าง 2 services:
+
+- `thaiball-api-blight7z` - FastAPI backend แบบ Docker
+- `thaiball-demo-blight7z` - Next.js frontend
+
+ขั้นตอน:
+
+1. เปิด Render Dashboard และเลือก **New > Blueprint**
+2. เชื่อม repository `blight7z/thaiball-research`
+3. เลือก branch `main`
+4. ตรวจสอบ environment variables โดยไม่ใส่ secret ลง Git
+5. กด Apply และรอให้ทั้งสอง services แสดงสถานะ Deploy succeeded
+6. ตรวจ `GET /ready` ของ backend และ `/health` ของ frontend
+
+เมื่อเปิด Auto-Deploy การ push หรือ merge เข้า branch `main` จะทำให้ Render deploy เวอร์ชันใหม่อัตโนมัติ รายละเอียดเพิ่มเติมอยู่ใน [DEPLOYMENT.md](DEPLOYMENT.md)
+
 ## API หลัก
 
 | Method | Path | หน้าที่ |
 |---|---|---|
-| GET | `/health` | service status |
-| GET | `/model-info` | validation protocol และ deployment policy |
+| GET | `/health` | สถานะ service |
+| GET | `/ready` | ตรวจ runtime data และ model artifact |
+| GET | `/model-info` | Model Card และ deployment policy |
 | GET | `/teams` | รายการทีมเป้าหมาย |
 | GET | `/teams/{id}` | รายละเอียดทีม |
 | GET | `/players/search` | ค้นหาและกรองนักเตะ |
 | GET | `/players/{id}` | รายละเอียดนักเตะ |
-| POST | `/compatibility/score` | Compatibility V3 |
-| POST | `/chat` | Scout Chat RAG V1 ผ่าน SSE พร้อม source metadata |
-| POST | `/compatibility/report` | รายงานจากคะแนน V3 ชุดเดียวกับหน้าเว็บ |
-| GET | `/compatibility/similarity/{id}` | Learned Similarity V3 report + V2.1 radar/fallback payload |
-| GET | `/compatibility/team-needs/{id}` | team gap proxy |
-| POST | `/compatibility/batch` | จัดอันดับนักเตะหลายคนเทียบทีมเดียวกัน |
+| POST | `/compatibility/score` | Tactical Requirement Fit |
+| POST | `/compatibility/report` | รายงาน Compatibility จากคะแนนเดียวกับหน้าเว็บ |
+| GET | `/compatibility/similarity/{id}` | Learned Similarity V3 |
+| GET | `/compatibility/team-needs/{id}` | team requirement proxy |
+| POST | `/compatibility/batch` | จัดอันดับผู้เล่นเทียบทีมเดียวกัน |
+| POST | `/chat` | Scout Chat RAG ผ่าน SSE พร้อม source metadata |
 
-Legacy outcome routes ถูกปิดใน runtime ปกติและไม่ปรากฏใน public API schema หากต้องตรวจงานทดลองย้อนหลังโดยเจตนาเท่านั้น จึงตั้ง `ENABLE_OUTCOME_EXPERIMENTS=true`
+Legacy post-transfer outcome routes ถูกปิดเป็นค่าเริ่มต้นและไม่อยู่ใน public API schema
 
-## Research framing ที่แนะนำ
+## Research Framing
 
-> ระบบสนับสนุนการสรรหานักฟุตบอลตัวรุก โดยประเมินความเข้ากันเชิงแท็กติก ค้นหาผู้เล่นที่มีรูปแบบการเล่นใกล้เคียงด้วย Learned Similarity V3 และอธิบายหลักฐานผ่าน Scout Chat RAG
+> ระบบสนับสนุนการจัดหานักฟุตบอลตัวรุกสำหรับไทยลีก โดยประเมินความสอดคล้องเชิงแท็กติก ค้นหาผู้เล่นที่มีรูปแบบการเล่นใกล้เคียงด้วย Learned Similarity V3 และอธิบายหลักฐานผ่าน Scout Chat RAG
 
-งานถัดไปที่มีคุณค่าสูงสุดคือ usability/task evaluation กับผู้ใช้ทั่วไป, การเก็บ live deployment evidence และการจัดการสิทธิ์ข้อมูล ไม่ใช่การเพิ่มโมเดลใหม่โดยไม่มีหลักฐานเพิ่มเติม
+ผลการทดสอบขอบเขตระบบอยู่ใน [FINAL_SYSTEM_TEST_REPORT.md](FINAL_SYSTEM_TEST_REPORT.md) และคำแนะนำด้านการเผยแพร่ข้อมูลอยู่ใน [DEPLOYMENT.md](DEPLOYMENT.md)
