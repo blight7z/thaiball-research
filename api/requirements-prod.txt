@@ -1,0 +1,12 @@
+# Exact production versions validated with the serialized inference artifacts.
+fastapi==0.115.14
+uvicorn[standard]==0.34.3
+pydantic==2.13.4
+pydantic-settings==2.14.2
+pandas==2.3.3
+numpy==2.4.1
+scikit-learn==1.8.0
+joblib==1.5.3
+catboost==1.2.10
+google-genai==0.8.0
+httpx==0.28.1

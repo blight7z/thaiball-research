@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Frontend (not needed for backend Docker image)
+node_modules/
+.next/
+out/
+build/
+dist/
+web/
+
+# Data collection / training scripts (not needed in production)
+RawData/Fotmob/
+RawData/ProfileThaiLeague/
+scripts/
+_thesis/
+Model/models_muti/
+Model/models_thai/
+Model/models_thai_noteam/
+Model/models_thai_team/
+catboost_info/
+charts_output/
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+api/.env
+
+# Editors / OS
+.idea/
+.vscode/
+.git/
+.DS_Store
+Thumbs.db
+
+# Misc
+*.log
+*.txt
+*.md
+
+# Required by the backend image despite the broad documentation/text ignores.
+!api/requirements-prod.txt
+!api/models/**/*.txt

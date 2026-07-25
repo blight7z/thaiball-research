@@ -1,0 +1,212 @@
+import type {
+  CompatibilityScore,
+  Player,
+  RagSource,
+  SimilarityReport,
+  Team,
+} from "@/lib/types";
+
+// Production uses the same-origin Next.js proxy so the backend address can be
+// supplied at runtime instead of being frozen into the browser bundle.
+const API = (process.env.NEXT_PUBLIC_API_URL || "/api/backend").replace(/\/$/, "");
+const API_TIMEOUT_MS = 60_000;
+
+async function fetchJSON<T>(path: string, init?: RequestInit): Promise<T> {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(`${API}${path}`, {
+      headers: { "Content-Type": "application/json" },
+      ...init,
+      signal: init?.signal ?? controller.signal,
+    });
+    if (!res.ok) {
+      const body = await res.text();
+      throw new Error(`API ${res.status}: ${body}`);
+    }
+    return res.json();
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new Error("API request timed out. Please try again.");
+    }
+    throw error;
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
+// ─── Teams ────────────────────────────────────────────────────────────
+
+export async function getTeams() {
+  return fetchJSON<Team[]>("/teams");
+}
+
+export async function getTeam(id: string) {
+  return fetchJSON<Team>(`/teams/${id}?summary=true`);
+}
+
+export interface TeamPlayer {
+  id: string;
+  name: string;
+  position: string | null;
+  position_code?: string | null;
+  all_positions: string | null;
+  age: number | null;
+  nationality: string | null;
+  quota_status: string | null;
+  preferred_foot: string | null;
+  market_value_eur: number | null;
+  market_value_text: string | null;
+  old_club: string | null;
+}
+
+export async function getTeamPlayers(teamId: string) {
+  return fetchJSON<TeamPlayer[]>(`/teams/${teamId}/players`);
+}
+
+// ─── Players ──────────────────────────────────────────────────────────
+
+export async function searchPlayers(query?: string, position?: string, limit = 20) {
+  const params = new URLSearchParams();
+  if (query) params.set("q", query);
+  if (position) params.set("position", position);
+  params.set("limit", String(limit));
+  return fetchJSON<Player[]>(`/players?${params}`);
+}
+
+export interface AdvancedSearchParams {
+  q?: string;
+  position?: string;
+  nationality?: string;
+  quota_status?: string;
+  preferred_foot?: string;
+  age_min?: number;
+  age_max?: number;
+  market_value_max?: number;
+  league?: string;
+  country?: string;
+  new_team?: string;
+  sort?: string;
+  sort_dir?: string;
+  page?: number;
+  page_size?: number;
+}
+
+export interface PlayerSearchRow extends Player {
+  goals_per90?: number | null;
+}
+
+export async function searchPlayersAdvanced(params: AdvancedSearchParams) {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== "") sp.set(k, String(v));
+  }
+  return fetchJSON<{ total: number; page: number; page_size: number; results: PlayerSearchRow[] }>(
+    `/players/search?${sp}`,
+  );
+}
+
+export async function getPlayerLeagues() {
+  return fetchJSON<{ name: string; count: number }[]>("/players/leagues");
+}
+
+export interface PlayerTeamOption {
+  league: string;
+  name: string;
+  count: number;
+}
+
+export async function getPlayerTeamOptions() {
+  return fetchJSON<PlayerTeamOption[]>("/players/team-options");
+}
+
+export async function getPlayer(id: string) {
+  return fetchJSON<Player>(`/players/${id}`);
+}
+
+export async function getScoutingReport(playerId: string, teamId?: string) {
+  return fetchJSON<{
+    player_id: string;
+    team_id: string | null;
+    sections: { title: string; content: string }[];
+    markdown: string;
+    is_mock: boolean;
+  }>("/explain/report", {
+    method: "POST",
+    body: JSON.stringify({ player_id: playerId, team_id: teamId ?? null }),
+  });
+}
+
+// ─── Chat (SSE) ────────────────────────────────────────────────────────
+
+export function streamChat(
+  messages: { role: string; content: string }[],
+  teamId: string | undefined,
+  onSources: (sources: RagSource[], ragVersion?: string) => void,
+  onDelta: (text: string) => void,
+  onDone: () => void,
+  onError: (err: Error) => void,
+) {
+  const ctrl = new AbortController();
+  fetch(`${API}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages, team_id: teamId }),
+    signal: ctrl.signal,
+  })
+    .then(async (res) => {
+      if (!res.ok || !res.body) throw new Error(`Chat ${res.status}`);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop() || "";
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          const payload = line.slice(6).trim();
+          if (payload === "[DONE]") { onDone(); return; }
+          try {
+            const { delta, sources, rag_version: ragVersion } = JSON.parse(payload);
+            if (Array.isArray(sources)) onSources(sources, ragVersion);
+            if (delta) onDelta(delta);
+          } catch { /* skip malformed */ }
+        }
+      }
+      onDone();
+    })
+    .catch((error) => {
+      if (ctrl.signal.aborted) {
+        onDone();
+        return;
+      }
+      onError(error instanceof Error ? error : new Error(String(error)));
+    });
+  return ctrl;
+}
+
+// ─── Team Compatibility Engine ─────────────────────────────────────
+
+export async function getCompatibilityScore(playerId: string, teamId: string) {
+  return fetchJSON<CompatibilityScore>("/compatibility/score", {
+    method: "POST",
+    body: JSON.stringify({ player_id: playerId, team_id: teamId }),
+  });
+}
+
+export async function getCompatibilityReport(playerId: string, teamId: string) {
+  return fetchJSON<{ markdown: string }>("/compatibility/report", {
+    method: "POST",
+    body: JSON.stringify({ player_id: playerId, team_id: teamId }),
+  });
+}
+
+export async function getSimilarityReport(playerId: string, topK = 5, teamId?: string) {
+  const params = new URLSearchParams({ top_k: String(topK) });
+  if (teamId) params.set("team_id", teamId);
+  return fetchJSON<SimilarityReport>(`/compatibility/similarity/${playerId}?${params}`);
+}
