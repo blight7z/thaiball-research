@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: thaiball-api-blight7z
+    name: thaiball-public-api-blight7z
     runtime: docker
     plan: free
     region: singapore
@@ -9,16 +9,12 @@ services:
     envVars:
       - key: APP_ENV
         value: production
-      - key: ENABLE_OUTCOME_EXPERIMENTS
-        value: "false"
       - key: MODEL_DIR
         value: api/models
-      - key: EPL_MODEL_DIR
-        value: api/models/epl_thai
       - key: DATA_DIR
         value: api/data
       - key: CORS_ORIGINS
-        value: https://thaiball-demo-blight7z.onrender.com
+        value: https://thaiball-public-demo.onrender.com
       - key: LLM_REQUESTS_PER_MINUTE
         value: "10"
       - key: REQUIRE_DEPLOYMENT_TOKEN
@@ -27,7 +23,7 @@ services:
         generateValue: true
 
   - type: web
-    name: thaiball-demo-blight7z
+    name: thaiball-public-demo
     runtime: node
     plan: free
     region: singapore
@@ -39,17 +35,19 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: BACKEND_INTERNAL_URL
-        value: https://thaiball-api-blight7z.onrender.com
+        value: https://thaiball-public-api-blight7z.onrender.com
       - key: DEPLOYMENT_API_TOKEN
         fromService:
           type: web
-          name: thaiball-api-blight7z
+          name: thaiball-public-api-blight7z
           envVarKey: DEPLOYMENT_API_TOKEN
       - key: APP_ENV
         value: production
       - key: REQUIRE_DEMO_AUTH
         value: "false"
-      - key: DEMO_USERNAME
-        value: researcher
-      - key: DEMO_PASSWORD
+      - key: ENABLE_OUTCOME_EXPERIMENTS
+        value: "false"
+      - key: GOOGLE_API_KEY
         sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash
