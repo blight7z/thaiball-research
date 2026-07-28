@@ -93,7 +93,7 @@ export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
   });
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5">
       <div className="rounded-lg border border-blue-500/20 bg-blue-500/[0.05] px-3 py-2 text-[11px] leading-5 text-slate-400">
         <span className="font-semibold text-blue-300">
           {translate({ en: "How to read this chart:", th: "อ่านกราฟอย่างไร:" })}
@@ -103,7 +103,102 @@ export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
           th: "Learned V3 จัดอันดับจากฟีเจอร์ Core23 ส่วน Radar ย่อข้อมูลเหลือ 8 แกนเพื่ออธิบายภาพรวม เส้นจึงไม่จำเป็นต้องทับกัน และคะแนน ML ไม่ได้หมายถึงเปอร์เซ็นต์ที่สไตล์เหมือนกันทุกมิติ",
         })}
       </div>
-      <div className="overflow-x-auto rounded-lg border border-[var(--card-border)]">
+      <div className="space-y-3 md:hidden">
+        {rows.map((row, rowIndex) => (
+          <article
+            key={row.id}
+            className="overflow-hidden rounded-xl border border-[var(--card-border)] bg-[var(--card)]/30"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--card-border)] px-3.5 py-3">
+              <div className="flex min-w-0 items-start gap-2.5">
+                <span
+                  className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: SERIES[rowIndex].stroke }}
+                />
+                <div className="min-w-0">
+                  <p className="break-words font-semibold leading-5 text-slate-100">{row.name}</p>
+                  <p className="text-[11px] text-slate-500">
+                    {row.role ?? translate({ en: "Attacker", th: "ผู้เล่นเกมรุก" })}
+                  </p>
+                </div>
+              </div>
+              {rowIndex === 0 ? (
+                <span className="shrink-0 rounded-full border border-blue-400/25 bg-blue-500/10 px-2 py-1 text-[10px] font-medium text-blue-300">
+                  {translate({ en: "Reference", th: "ผู้เล่นอ้างอิง" })}
+                </span>
+              ) : (
+                <span className="shrink-0 rounded-full border border-slate-700 bg-slate-900/60 px-2 py-1 text-[10px] font-medium text-slate-400">
+                  {translate({ en: "Candidate", th: "ตัวเลือก" })}
+                </span>
+              )}
+            </div>
+
+            {rowIndex > 0 ? (
+              <div className="grid grid-cols-2 divide-x divide-[var(--card-border)] border-b border-[var(--card-border)] bg-black/10">
+                <div className="px-3.5 py-2.5">
+                  <p className="text-[10px] uppercase tracking-wide text-slate-500">Core23 ML</p>
+                  <p className="mt-0.5 font-mono text-sm font-semibold text-blue-300">
+                    {row.learnedSimilarity?.toFixed(1)}/100
+                  </p>
+                </div>
+                <div className="px-3.5 py-2.5">
+                  <p className="text-[10px] uppercase tracking-wide text-slate-500">
+                    {translate({ en: "8-axis agreement", th: "ความใกล้เคียง 8 มิติ" })}
+                  </p>
+                  <p className="mt-0.5 font-mono text-sm font-semibold text-slate-200">
+                    {row.radarAgreement?.toFixed(1)}/100
+                  </p>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 px-3.5 py-3 sm:grid-cols-4">
+              {report.axes.map((axis) => (
+                <div key={axis} className="min-w-0">
+                  <p className="truncate text-[10px] text-slate-500">{axisLabel(axis)}</p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[#080d18]">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.max(2, Math.min(100, row.axes[axis] ?? 50))}%`,
+                          backgroundColor: SERIES[rowIndex].stroke,
+                        }}
+                      />
+                    </div>
+                    <span className="w-8 shrink-0 text-right font-mono text-xs text-slate-300">
+                      {(row.axes[axis] ?? 50).toFixed(0)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--card-border)] px-3.5 py-2.5 text-[10px] text-slate-500">
+              <span>
+                {translate({ en: "Minutes", th: "นาที" })}:{" "}
+                <strong className="font-mono font-medium text-slate-300">
+                  {Math.round(row.minutes).toLocaleString(language === "th" ? "th-TH" : "en-US")}
+                </strong>
+              </span>
+              <span>
+                {translate({ en: "Confidence", th: "ความเชื่อมั่น" })}:{" "}
+                <strong className="font-mono font-medium text-slate-300">
+                  {row.confidence.toFixed(0)}%
+                </strong>
+              </span>
+              {row.visualGaps?.length ? (
+                <span className="basis-full break-words text-amber-300">
+                  {translate({ en: "Clear differences", th: "ต่างชัด" })}:{" "}
+                  {row.visualGaps.map(axisLabel).join(", ")}
+                </span>
+              ) : null}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-lg border border-[var(--card-border)] md:block">
         <table className="min-w-[980px] w-full text-xs">
           <thead>
             <tr className="border-b border-[var(--card-border)] bg-[#0c0f1a]/55">
@@ -176,7 +271,7 @@ export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
         </table>
       </div>
 
-      <div className="h-[380px] min-w-0 w-full">
+      <div className="h-[320px] min-w-0 w-full sm:h-[360px] md:h-[380px]">
         <ResponsiveContainer
           width="100%"
           height="100%"

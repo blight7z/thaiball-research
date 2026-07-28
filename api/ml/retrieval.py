@@ -55,7 +55,9 @@ QUOTA_PATTERNS: dict[str, tuple[str, ...]] = {
 }
 
 SIMILARITY_TERMS = (
-    "similar", "similarity", "replacement", "alternative", "คล้าย", "ตัวแทน", "ทดแทน",
+    "similar", "similarity", "replacement", "alternative", "successor",
+    "คล้าย", "ตัวแทน", "ทดแทน", "หาแทน", "มาแทน", "คนแทน",
+    "แทนเขา", "แทนที่", "ผู้เล่นแทน",
 )
 METHODOLOGY_TERMS = (
     "formula", "method", "methodology", "calculate", "why",
@@ -64,6 +66,10 @@ METHODOLOGY_TERMS = (
 LEAGUE_TERMS = (
     "league strength", "league rating", "league tier", "ความแข็งแกร่งลีก",
     "ระดับลีก", "แรงก์ลีก", "อันดับลีก",
+)
+AFFORDABLE_TERMS = (
+    "affordable", "budget option", "budget replacement", "cheap", "low cost",
+    "ไม่แพง", "ราคาถูก", "งบจำกัด", "ประหยัด", "คุ้มราคา",
 )
 
 # Common scouting-question words must never be treated as a partial player-name
@@ -423,6 +429,7 @@ def retrieve_context(
     wants_similarity = any(term in q for term in SIMILARITY_TERMS)
     wants_methodology = any(term in q for term in METHODOLOGY_TERMS)
     wants_league = any(term in q for term in LEAGUE_TERMS)
+    wants_affordable = any(term in q for term in AFFORDABLE_TERMS)
 
     evidence: list[dict[str, Any]] = []
     sources: list[dict[str, Any]] = []
@@ -464,8 +471,13 @@ def retrieve_context(
         )
 
         if wants_similarity:
+            qualitative_budget_eur = (
+                _fnum(player.get("market_value_eur")) if wants_affordable else None
+            )
             report = build_similarity_report(
                 str(player.get("id")), top_k=5, team_id=str(team.get("id")) if team else None,
+                max_market_value=qualitative_budget_eur,
+                budget_currency="EUR",
             )
             if report:
                 for row in report.get("results", [])[:5]:
@@ -496,6 +508,38 @@ def retrieve_context(
                         f"[{candidate_source}] {candidate.get('name')} — Learned Similarity V3 "
                         f"{float(row.get('similarity_score') or 0):.1f}/100"
                         + (f"; Tactical Alignment {candidate_fit['compatibility_score']}/100" if candidate_fit else "")
+                    )
+                budget = report.get("budget_filter") or {}
+                if budget.get("active"):
+                    ceiling_eur = _fnum(budget.get("max_market_value_eur"))
+                    ceiling_thb = _fnum(budget.get("max_market_value_thb"))
+                    add_evidence(
+                        "budget-screen",
+                        f"Affordable replacement screen for {player.get('name')}",
+                        (
+                            "Qualitative budget request interpreted as candidates at or below "
+                            "the reference player's estimated market-value snapshot"
+                        ),
+                        [
+                            (
+                                f"Applied ceiling: EUR {ceiling_eur:,.0f} "
+                                f"(approximately THB {ceiling_thb:,.0f} at the prototype rate)"
+                                if ceiling_eur is not None and ceiling_thb is not None
+                                else "A qualitative affordability filter was requested"
+                            ),
+                            (
+                                f"Eligible candidates with known values: "
+                                f"{int(budget.get('eligible_candidate_count') or 0):,}"
+                            ),
+                            (
+                                f"Excluded over budget: "
+                                f"{int(budget.get('excluded_over_budget_count') or 0):,}; "
+                                f"excluded for missing values: "
+                                f"{int(budget.get('excluded_missing_value_count') or 0):,}"
+                            ),
+                            "Market values are dated estimates, not asking prices, wages or total transfer costs",
+                            "State the inferred ceiling in the answer and ask the user to provide a numeric budget if they want a different limit",
+                        ],
                     )
 
     # A question about a named player should stay focused on that player.

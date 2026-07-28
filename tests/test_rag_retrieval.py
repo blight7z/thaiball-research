@@ -84,6 +84,46 @@ class ScoutRagRetrievalTests(unittest.TestCase):
         self.assertEqual(public, context["sources"])
         self.assertIsNot(public, context["sources"])
 
+    def test_thai_replacement_phrase_retrieves_ranked_alternatives(self) -> None:
+        team = data.get_team("buriram-united")
+        self.assertIsNotNone(team)
+        context = retrieve_context(
+            "Suphanat จะย้ายทีมไป ต้องการหาแทนเขาในตำแหน่ง RW "
+            "ขอไม่แพงมากแต่มีประสิทธิภาพไม่ด้อยเยอะ",
+            team=team,
+        )
+
+        similar = [
+            source
+            for source in context["sources"]
+            if source["kind"] == "similar-player"
+        ]
+        self.assertGreaterEqual(len(similar), 3)
+        self.assertGreaterEqual(len(context["top_players"]), 3)
+        self.assertTrue(
+            all("Suphanat Mueanta" not in source["title"] for source in similar)
+        )
+        budget_sources = [
+            source
+            for source in context["sources"]
+            if source["kind"] == "budget-screen"
+        ]
+        self.assertEqual(len(budget_sources), 1)
+        target = data.get_player("suphanat-mueanta")
+        self.assertIsNotNone(target)
+        assert target is not None
+        ceiling = float(target["market_value_eur"])
+        for source in similar:
+            candidate_id = str(source["href"]).rsplit("/", 1)[-1]
+            candidate = data.get_player(candidate_id)
+            self.assertIsNotNone(candidate)
+            assert candidate is not None
+            self.assertLessEqual(float(candidate["market_value_eur"]), ceiling)
+        self.assertIn(
+            "Learned Similarity V3 methodology",
+            [source["title"] for source in context["sources"]],
+        )
+
     def test_methodology_only_question_does_not_return_player_rankings(self) -> None:
         question = "Learned Similarity V3 คำนวณอย่างไร?"
         context = retrieve_context(question)
