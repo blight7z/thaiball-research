@@ -35,6 +35,9 @@ interface CompareRow {
   minutes: number;
   confidence: number;
   axes: Record<string, number>;
+  learnedSimilarity?: number;
+  radarAgreement?: number;
+  visualGaps?: string[];
 }
 
 export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
@@ -54,6 +57,9 @@ export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
       minutes: player.minutes,
       confidence: player.data_confidence,
       axes: player.style_percentiles,
+      learnedSimilarity: player.similarity_score,
+      radarAgreement: player.v2_1_similarity_score,
+      visualGaps: player.different_in,
     })),
   ];
 
@@ -71,6 +77,11 @@ export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
 
   return (
     <div className="space-y-5">
+      <div className="rounded-lg border border-blue-500/20 bg-blue-500/[0.05] px-3 py-2 text-[11px] leading-5 text-slate-400">
+        <span className="font-semibold text-blue-300">อ่านกราฟอย่างไร:</span>{" "}
+        Learned V3 จัดอันดับจากฟีเจอร์ Core23 ส่วน Radar ย่อข้อมูลเหลือ 8 แกนเพื่ออธิบายภาพรวม
+        เส้นจึงไม่จำเป็นต้องทับกัน และคะแนน ML ไม่ได้หมายถึงเปอร์เซ็นต์ที่สไตล์เหมือนกันทุกมิติ
+      </div>
       <div className="overflow-x-auto rounded-lg border border-[var(--card-border)]">
         <table className="min-w-[980px] w-full text-xs">
           <thead>
@@ -91,15 +102,31 @@ export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
             {rows.map((row, rowIndex) => (
               <tr key={row.id} className="bg-[var(--card)]/30">
                 <td className="sticky left-0 z-10 bg-[#111827] px-3 py-3">
-                  <div className="flex items-center gap-2.5 min-w-[170px]">
+                   <div className="flex items-start gap-2.5 min-w-[230px]">
                     <span
                       className="h-2.5 w-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: SERIES[rowIndex].stroke }}
                     />
-                    <div>
-                      <p className="font-semibold text-slate-200">{row.name}</p>
-                      <p className="text-[11px] text-slate-500">{row.role ?? "Attacker"}</p>
-                    </div>
+                     <div>
+                       <p className="font-semibold text-slate-200">{row.name}</p>
+                       <p className="text-[11px] text-slate-500">{row.role ?? "Attacker"}</p>
+                       {rowIndex === 0 ? (
+                         <p className="mt-1 text-[10px] text-blue-300">ผู้เล่นอ้างอิง</p>
+                       ) : (
+                         <>
+                           <p className="mt-1 text-[10px] text-slate-400">
+                             Core23 ML {row.learnedSimilarity?.toFixed(1)}/100
+                             {" · "}
+                             8-axis {row.radarAgreement?.toFixed(1)}/100
+                           </p>
+                           {row.visualGaps?.length ? (
+                             <p className="mt-0.5 text-[10px] text-amber-300">
+                               ต่างชัด: {row.visualGaps.join(", ")}
+                             </p>
+                           ) : null}
+                         </>
+                       )}
+                     </div>
                   </div>
                 </td>
                 {report.axes.map((axis) => (
@@ -157,7 +184,10 @@ export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
       </div>
 
       <p className="text-[11px] text-slate-500">
-        Radar axes explain playing-style shape; Learned V3 ranking uses all 23 normalized ML features. * Progression is a proxy from dribbles, crosses, long balls, fouls won, and touches because progressive passes/carries are not available in this dataset.
+        Core23 ML similarity เป็นดัชนีจัดอันดับที่เรียนรู้จาก same-player adjacent-season proxy
+        ไม่ใช่เปอร์เซ็นต์ความเหมือนจากผู้เชี่ยวชาญ ส่วน 8-axis agreement อธิบายความใกล้กันของรูป Radar เท่านั้น
+        * Progression เป็น proxy จาก dribbles, crosses, long balls, fouls won และ touches
+        เพราะชุดข้อมูลนี้ไม่มี progressive passes/carries โดยตรง
       </p>
     </div>
   );

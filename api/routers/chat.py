@@ -47,8 +47,8 @@ def chat(req: ChatRequest, request: Request):
             ensure_ascii=False,
         )
         yield f"data: {source_payload}\n\n"
-        async for chunk in stream_chat(messages, context):
-            payload = json.dumps({"delta": chunk}, ensure_ascii=False)
+        async for event in stream_chat(messages, context):
+            payload = json.dumps(event, ensure_ascii=False)
             yield f"data: {payload}\n\n"
         yield "data: [DONE]\n\n"
 

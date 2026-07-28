@@ -1,7 +1,9 @@
 import type {
+  ChatGenerationMode,
   CompatibilityScore,
   Player,
   RagSource,
+  SimilarityBudgetQuery,
   SimilarityReport,
   Team,
 } from "@/lib/types";
@@ -144,6 +146,11 @@ export function streamChat(
   messages: { role: string; content: string }[],
   teamId: string | undefined,
   onSources: (sources: RagSource[], ragVersion?: string) => void,
+  onGeneration: (
+    mode: ChatGenerationMode,
+    model?: string | null,
+    fallbackReason?: string | null,
+  ) => void,
   onDelta: (text: string) => void,
   onDone: () => void,
   onError: (err: Error) => void,
@@ -171,8 +178,18 @@ export function streamChat(
           const payload = line.slice(6).trim();
           if (payload === "[DONE]") { onDone(); return; }
           try {
-            const { delta, sources, rag_version: ragVersion } = JSON.parse(payload);
+            const {
+              delta,
+              sources,
+              rag_version: ragVersion,
+              generation_mode: generationMode,
+              generation_model: generationModel,
+              fallback_reason: fallbackReason,
+            } = JSON.parse(payload);
             if (Array.isArray(sources)) onSources(sources, ragVersion);
+            if (generationMode === "gemini" || generationMode === "local_evidence_fallback") {
+              onGeneration(generationMode, generationModel, fallbackReason);
+            }
             if (delta) onDelta(delta);
           } catch { /* skip malformed */ }
         }
@@ -205,8 +222,17 @@ export async function getCompatibilityReport(playerId: string, teamId: string) {
   });
 }
 
-export async function getSimilarityReport(playerId: string, topK = 5, teamId?: string) {
+export async function getSimilarityReport(
+  playerId: string,
+  topK = 5,
+  teamId?: string,
+  budget?: SimilarityBudgetQuery | null,
+) {
   const params = new URLSearchParams({ top_k: String(topK) });
   if (teamId) params.set("team_id", teamId);
+  if (budget) {
+    params.set("max_market_value", String(budget.amount));
+    params.set("budget_currency", budget.currency);
+  }
   return fetchJSON<SimilarityReport>(`/compatibility/similarity/${playerId}?${params}`);
 }

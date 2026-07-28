@@ -7,6 +7,7 @@ when the learned artifact or enough Core23 inputs are unavailable.
 from __future__ import annotations
 
 import logging
+import math
 from functools import lru_cache
 from typing import Any
 
@@ -30,6 +31,35 @@ from api.ml.value_screening import METHODOLOGY_VERSION, build_value_screening
 
 logger = logging.getLogger("api.similar_compat")
 
+EUR_TO_THB = 38.0
+BUDGET_FX_NOTE = (
+    "Fixed research-prototype display rate; estimated market values are dated "
+    "snapshots, not asking prices or total transfer costs."
+)
+
+
+def _budget_ceiling(
+    max_market_value: float | None,
+    budget_currency: str,
+) -> tuple[float | None, str]:
+    currency = str(budget_currency or "EUR").strip().upper()
+    if currency not in {"EUR", "THB"}:
+        raise ValueError("budget_currency must be EUR or THB")
+    if max_market_value is None:
+        return None, currency
+    amount = float(max_market_value)
+    if not math.isfinite(amount) or amount <= 0.0:
+        raise ValueError("max_market_value must be a positive finite number")
+    return (amount if currency == "EUR" else amount / EUR_TO_THB), currency
+
+
+def _market_value_eur(row: dict[str, Any]) -> float | None:
+    try:
+        value = float(row.get("market_value_eur"))
+    except (TypeError, ValueError):
+        return None
+    return value if math.isfinite(value) and value > 0.0 else None
+
 
 @lru_cache(maxsize=12)
 def _profiles_for_role(players_version: int, reference_role: str) -> dict[str, dict[str, Any]]:
@@ -46,9 +76,15 @@ def build_similarity_report(
     *,
     top_k: int = 5,
     team_id: str | None = None,
+    max_market_value: float | None = None,
+    budget_currency: str = "EUR",
     exclude_self: bool = True,
 ) -> dict[str, Any] | None:
     """Return target profile, ranked neighbours, and scoring metadata."""
+    ceiling_eur, normalized_currency = _budget_ceiling(
+        max_market_value,
+        budget_currency,
+    )
     target = data.get_player(player_id)
     if not target:
         return None
@@ -198,6 +234,22 @@ def build_similarity_report(
             "_engine_priority": engine_priority,
         })
 
+    candidate_pool_size = len(rows)
+    missing_market_value_count = 0
+    over_budget_count = 0
+    if ceiling_eur is not None:
+        affordable_rows: list[dict[str, Any]] = []
+        for row in rows:
+            market_value = _market_value_eur(row)
+            if market_value is None:
+                missing_market_value_count += 1
+                continue
+            if market_value > ceiling_eur:
+                over_budget_count += 1
+                continue
+            affordable_rows.append(row)
+        rows = affordable_rows
+
     rows.sort(
         key=lambda row: (
             row["_engine_priority"],
@@ -236,6 +288,22 @@ def build_similarity_report(
         else:
             row["value_assessment"] = build_value_screening(candidate, pool)
 
+    budget_input_amount = float(max_market_value) if max_market_value is not None else None
+    budget_filter = {
+        "active": ceiling_eur is not None,
+        "input_amount": budget_input_amount,
+        "input_currency": normalized_currency if ceiling_eur is not None else None,
+        "max_market_value_eur": round(ceiling_eur, 2) if ceiling_eur is not None else None,
+        "max_market_value_thb": round(ceiling_eur * EUR_TO_THB, 2) if ceiling_eur is not None else None,
+        "eur_to_thb": EUR_TO_THB,
+        "candidate_pool_size": candidate_pool_size,
+        "eligible_candidate_count": len(rows),
+        "excluded_over_budget_count": over_budget_count,
+        "excluded_missing_value_count": missing_market_value_count,
+        "unknown_values_included": False,
+        "note": BUDGET_FX_NOTE,
+    }
+
     return {
         "target": {
             "id": str(target.get("id", player_id)),
@@ -261,6 +329,7 @@ def build_similarity_report(
         },
         "axes": ATTACKER_AXES,
         "results": results,
+        "budget_filter": budget_filter,
         "methodology": {
             "version": LEARNED_SIMILARITY_VERSION,
             "primary_engine": "logistic_regression_pair_classifier",
@@ -283,6 +352,7 @@ def build_similarity_report(
             "position_cohort": target_role,
             "value_screening_version": METHODOLOGY_VERSION,
             "value_screening_changes_similarity_ranking": False,
+            "budget_filter_changes_similarity_score": False,
         },
     }
 
@@ -292,6 +362,8 @@ def find_similar_players(
     *,
     top_k: int = 5,
     team_id: str | None = None,
+    max_market_value: float | None = None,
+    budget_currency: str = "EUR",
     exclude_self: bool = True,
 ) -> list[dict[str, Any]]:
     """Backwards-compatible list response used by the original endpoint."""
@@ -299,6 +371,8 @@ def find_similar_players(
         player_id,
         top_k=top_k,
         team_id=team_id,
+        max_market_value=max_market_value,
+        budget_currency=budget_currency,
         exclude_self=exclude_self,
     )
     return [] if report is None else report["results"]

@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { SimilarPlayersRadar } from "@/components/dashboard/SimilarPlayersRadar";
+import { SimilarityBudgetFilter } from "@/components/dashboard/SimilarityBudgetFilter";
 import { ExplanationPanel } from "@/components/ai/ExplanationPanel";
 import { LeagueTeamPicker } from "@/components/players/LeagueTeamPicker";
 import { ShortlistButton } from "@/components/shortlist/ShortlistButton";
@@ -42,6 +43,7 @@ import type {
   Player,
   CompatibilityScore,
   SimilarCompatPlayer,
+  SimilarityBudgetQuery,
   SimilarityReport,
 } from "@/lib/types";
 import {
@@ -225,6 +227,18 @@ function SimilarPlayerCard({ player, rank }: { player: SimilarCompatPlayer; rank
       <div className="h-1 bg-[#0c0f1a] rounded-full overflow-hidden">
         <div className="h-full rounded-full transition-all duration-700" style={{ width: `${Math.min(score, 100)}%`, backgroundColor: color }} />
       </div>
+      {player.scoring_method === "learned-v3" && player.v2_1_similarity_score != null && (
+        <div className="flex flex-wrap items-center justify-between gap-1 text-[10px]">
+          <span className="text-slate-500">
+            8-axis visual agreement {player.v2_1_similarity_score.toFixed(1)}/100
+          </span>
+          {player.different_in.length > 0 && (
+            <span className="text-amber-300">
+              Gaps: {player.different_in.join(", ")}
+            </span>
+          )}
+        </div>
+      )}
       <div className="flex items-center justify-between text-[10px] text-slate-500">
         <span>{Math.round(player.minutes).toLocaleString()} minutes</span>
         <span>comparison confidence {player.comparison_confidence.toFixed(0)}%</span>
@@ -668,6 +682,7 @@ export default function DashboardPage() {
   // compatibility (main)
   const [compatibility, setCompatibility] = useState<CompatibilityScore | null>(null);
   const [similarityReport, setSimilarityReport] = useState<SimilarityReport | null>(null);
+  const [similarityBudget, setSimilarityBudget] = useState<SimilarityBudgetQuery | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingSimilar, setLoadingSimilar] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -721,6 +736,8 @@ export default function DashboardPage() {
     setPlayerQuery(player.name);
     setShowDropdown(false);
     setSetupError(null);
+    setSimilarityBudget(null);
+    setSimilarityReport(null);
   };
 
   const handleBrowseLeagueChange = (league: string | undefined) => {
@@ -803,7 +820,7 @@ export default function DashboardPage() {
 
       // 2. Similar players — background
       setLoadingSimilar(true);
-      getSimilarityReport(selectedPlayer.id, 5, selectedTeam)
+      getSimilarityReport(selectedPlayer.id, 10, selectedTeam, similarityBudget)
         .then(setSimilarityReport).catch(() => {}).finally(() => setLoadingSimilar(false));
 
     } catch (err: unknown) {
@@ -811,6 +828,16 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const applySimilarityBudget = (budget: SimilarityBudgetQuery | null) => {
+    if (!selectedPlayer) return;
+    setSimilarityBudget(budget);
+    setLoadingSimilar(true);
+    getSimilarityReport(selectedPlayer.id, 10, selectedTeam ?? undefined, budget)
+      .then(setSimilarityReport)
+      .catch(() => setSimilarityReport(null))
+      .finally(() => setLoadingSimilar(false));
   };
 
   const handleTabChange = (tab: ResultTab) => {
@@ -1389,6 +1416,15 @@ export default function DashboardPage() {
                   <p className="text-xs text-[var(--muted-foreground)]">
                     ML ranking from 23 role-normalized features for players most similar to {selectedPlayer?.name}
                   </p>
+                  <div className="mt-3">
+                    <SimilarityBudgetFilter
+                      key={selectedPlayer?.id ?? "similarity-budget"}
+                      active={similarityReport?.budget_filter}
+                      loading={loadingSimilar}
+                      onApply={(budget) => applySimilarityBudget(budget)}
+                      onClear={() => applySimilarityBudget(null)}
+                    />
+                  </div>
                   <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
                     Estimated values are dated snapshots, not asking prices. The value screen is an explainable
                     decision-support index—not a financial ROI or transfer-success prediction.
@@ -1401,7 +1437,11 @@ export default function DashboardPage() {
                       <span className="text-sm text-slate-500">Finding similar players…</span>
                     </div>
                   ) : similarPlayers.length === 0 ? (
-                    <p className="text-sm text-slate-500 py-4 text-center">No similar players found.</p>
+                    <p className="text-sm text-slate-500 py-4 text-center">
+                      {similarityReport?.budget_filter?.active
+                        ? "ไม่พบผู้เล่นที่มีข้อมูลราคาประเมินและอยู่ภายในงบนี้ ลองเพิ่มงบหรือล้างตัวกรอง"
+                        : "No similar players found."}
+                    </p>
                   ) : (
                     <div className="space-y-6">
                       {similarityReport && <SimilarPlayersRadar report={similarityReport} />}

@@ -170,7 +170,12 @@ export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   sources?: RagSource[];
+  generation_mode?: ChatGenerationMode;
+  generation_model?: string | null;
+  fallback_reason?: string | null;
 }
+
+export type ChatGenerationMode = "gemini" | "local_evidence_fallback";
 
 export interface RagSource {
   id: string;
@@ -360,10 +365,33 @@ export interface SimilarityTargetProfile {
   learned_normalization_scope?: string | null;
 }
 
+export type BudgetCurrency = "EUR" | "THB";
+
+export interface SimilarityBudgetQuery {
+  amount: number;
+  currency: BudgetCurrency;
+}
+
+export interface SimilarityBudgetFilter {
+  active: boolean;
+  input_amount: number | null;
+  input_currency: BudgetCurrency | null;
+  max_market_value_eur: number | null;
+  max_market_value_thb: number | null;
+  eur_to_thb: number;
+  candidate_pool_size: number;
+  eligible_candidate_count: number;
+  excluded_over_budget_count: number;
+  excluded_missing_value_count: number;
+  unknown_values_included: false;
+  note: string;
+}
+
 export interface SimilarityReport {
   target: SimilarityTargetProfile;
   axes: string[];
   results: SimilarCompatPlayer[];
+  budget_filter?: SimilarityBudgetFilter;
   methodology: {
     version: string;
     score_type?: string;
@@ -378,5 +406,6 @@ export interface SimilarityReport {
     fallback_reason?: string | null;
     value_screening_version?: string;
     value_screening_changes_similarity_ranking?: boolean;
+    budget_filter_changes_similarity_score?: boolean;
   };
 }

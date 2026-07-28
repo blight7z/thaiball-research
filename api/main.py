@@ -30,7 +30,7 @@ def create_app() -> FastAPI:
         title="ThaiBall",
         description=(
             "Thai League recruitment decision support powered by Player-Team "
-            "Compatibility V3, Learned Similarity V3, and evidence-grounded "
+            "Tactical Requirement Fit V3.1, Learned Similarity V3, and evidence-grounded "
             "Scout Chat RAG. The final academic-demo scope excludes "
             "post-transfer outcome prediction."
         ),
@@ -93,7 +93,7 @@ def create_app() -> FastAPI:
             "scout_rag_version": RAG_VERSION,
             "value_screening_version": "recruitment-value-screening-v1",
             "final_scope": [
-                "Compatibility V3",
+                "Tactical Requirement Fit V3.1",
                 "Learned Similarity V3",
                 "Scout Chat RAG",
             ],
@@ -115,6 +115,9 @@ def create_app() -> FastAPI:
             "players_loaded": len(data.players()) > 0,
             "teams_loaded": len(data.teams()) > 0,
             "similarity_v3_loaded": bool(similarity_status["available"]),
+            # Informational only: the deterministic RAG fallback remains usable
+            # when Gemini is not configured.
+            "gemini_configured": settings.gemini_enabled,
             "deployment_access_configured": (
                 not settings.require_deployment_token
                 or bool(settings.deployment_api_token)
@@ -141,6 +144,10 @@ def create_app() -> FastAPI:
             "environment": settings.app_env,
             "checks": checks,
             "required_checks": required_checks,
+            "optional_services": {
+                "gemini_model": settings.gemini_model if settings.gemini_enabled else None,
+                "scout_chat_fallback_available": True,
+            },
         }
         return JSONResponse(status_code=200 if ready else 503, content=payload)
 

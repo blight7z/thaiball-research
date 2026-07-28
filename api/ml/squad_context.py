@@ -1,6 +1,6 @@
 """Current attacking-role depth context for a player-team comparison.
 
-This module deliberately keeps squad opportunity outside the Compatibility V3
+This module deliberately keeps squad opportunity outside Tactical Requirement Fit V3.1
 headline.  ``players.json`` is an observed attacking-player dataset, not an
 official registration list, so its output is useful scouting context but not a
 complete depth chart.

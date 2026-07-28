@@ -28,6 +28,9 @@ class ScoutRagRetrievalTests(unittest.TestCase):
         self.assertEqual(len(source_ids), len(set(source_ids)))
         self.assertTrue(any(source["kind"] == "player" for source in context["sources"]))
         self.assertTrue(any(source["kind"] == "team" for source in context["sources"]))
+        titles = [source["title"] for source in context["sources"]]
+        self.assertIn("Tactical Requirement Fit V3.1 methodology", titles)
+        self.assertNotIn("Compatibility V3 tactical-alignment methodology", titles)
 
         prompt = retrieval_to_prompt_block(context)
         self.assertIn("Do not use or mention legacy post-transfer model outputs", prompt)

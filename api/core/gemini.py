@@ -68,20 +68,40 @@ REPORT_SECTIONS = [
 ]
 
 
-def _client() -> Any | None:
+def _client_with_status() -> tuple[Any | None, str | None]:
+    """Return the Gemini client and a non-sensitive unavailability reason."""
     s = get_settings()
     if not s.gemini_enabled:
-        return None
+        return None, "api_key_not_configured"
     try:
         from google import genai  # type: ignore
     except Exception as e:  # pragma: no cover
         logger.warning("google-genai not available: %s", e)
-        return None
+        return None, "sdk_unavailable"
     try:
-        return genai.Client(api_key=s.google_api_key)
+        return genai.Client(api_key=s.google_api_key), None
     except Exception as e:  # pragma: no cover
         logger.warning("Gemini client init failed: %s", e)
-        return None
+        return None, "client_initialization_failed"
+
+
+def _client() -> Any | None:
+    """Backwards-compatible client helper for non-streaming report functions."""
+    return _client_with_status()[0]
+
+
+def _provider_failure_code(error: Exception) -> str:
+    """Map provider exceptions to safe UI codes without exposing secrets."""
+    message = str(error).casefold()
+    if "429" in message or "quota" in message or "rate limit" in message:
+        return "quota_or_rate_limited"
+    if "401" in message or "api key not valid" in message or "invalid api key" in message:
+        return "invalid_api_key"
+    if "403" in message or "permission" in message or "forbidden" in message:
+        return "permission_denied"
+    if "404" in message or "model not found" in message:
+        return "model_unavailable"
+    return "provider_request_failed"
 
 
 def _local_explanation(context: dict[str, Any]) -> str:
@@ -187,16 +207,27 @@ def explain_prediction(context: dict[str, Any]) -> str:
 async def stream_chat(
     messages: list[dict[str, str]],
     context: dict[str, Any],
-) -> AsyncIterator[str]:
-    """Yield text chunks. Falls back to a single local chunk if offline."""
-    client = _client()
+) -> AsyncIterator[dict[str, Any]]:
+    """Yield typed stream events and identify the generator used.
+
+    Gemini output is buffered before emission. This prevents a partial Gemini
+    answer from being followed by a second deterministic answer if the
+    provider fails midway through a stream.
+    """
+    client, unavailable_reason = _client_with_status()
     if client is None:
-        yield _local_chat_reply(messages, context)
+        yield {
+            "generation_mode": "local_evidence_fallback",
+            "generation_model": None,
+            "fallback_reason": unavailable_reason,
+        }
+        yield {"delta": _local_chat_reply(messages, context)}
         return
 
     s = get_settings()
     prompt = _build_chat_prompt(messages, context)
     try:
+        buffered_chunks: list[str] = []
         stream = client.models.generate_content_stream(
             model=s.gemini_model,
             contents=prompt,
@@ -205,10 +236,30 @@ async def stream_chat(
         for chunk in stream:
             text = getattr(chunk, "text", None)
             if text:
-                yield text
+                buffered_chunks.append(str(text))
+        if not buffered_chunks:
+            yield {
+                "generation_mode": "local_evidence_fallback",
+                "generation_model": None,
+                "fallback_reason": "empty_provider_response",
+            }
+            yield {"delta": _local_chat_reply(messages, context)}
+            return
+        yield {
+            "generation_mode": "gemini",
+            "generation_model": s.gemini_model,
+            "fallback_reason": None,
+        }
+        for text in buffered_chunks:
+            yield {"delta": text}
     except Exception as e:  # pragma: no cover
         logger.warning("Gemini chat stream failed (%s); using local fallback.", e)
-        yield _local_chat_reply(messages, context)
+        yield {
+            "generation_mode": "local_evidence_fallback",
+            "generation_model": None,
+            "fallback_reason": _provider_failure_code(e),
+        }
+        yield {"delta": _local_chat_reply(messages, context)}
 
 
 # --------------------------------------------------------------------------- #

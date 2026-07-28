@@ -534,7 +534,7 @@ def retrieve_context(
     if team is not None or (wants_methodology and not wants_similarity and not wants_league):
         add_evidence(
             "methodology",
-            "Compatibility V3 tactical-alignment methodology",
+            "Tactical Requirement Fit V3.1 methodology",
             "Auditable rule-based team-fit index; not a trained prediction model",
             [
                 "axis_fit = 100 - 1.6 × max(team requirement - player percentile, 0)",

@@ -12,9 +12,9 @@ Endpoints:
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from api import data
 from api.ml.compatibility import compute_compatibility, compute_team_needs
@@ -86,6 +86,8 @@ def similar_players_compat(
     player_id: str,
     top_k: int = 5,
     team_id: str | None = None,
+    max_market_value: float | None = Query(default=None, gt=0),
+    budget_currency: Literal["EUR", "THB"] = "EUR",
 ) -> list[dict[str, Any]]:
     """
     Find the top-K players using role-cohort percentile profiles.
@@ -96,6 +98,8 @@ def similar_players_compat(
         player_id,
         top_k=min(top_k, 20),
         team_id=team_id,
+        max_market_value=max_market_value,
+        budget_currency=budget_currency,
     )
     if not results and not data.get_player(player_id):
         raise HTTPException(status_code=404, detail=f"Player '{player_id}' not found")
@@ -110,6 +114,8 @@ def similar_players_report(
     player_id: str,
     top_k: int = 5,
     team_id: str | None = None,
+    max_market_value: float | None = Query(default=None, gt=0),
+    budget_currency: Literal["EUR", "THB"] = "EUR",
 ) -> dict[str, Any]:
     """Detailed learned V3 similarity report for the comparison table and radar."""
     if team_id and not data.get_team(team_id):
@@ -118,6 +124,8 @@ def similar_players_report(
         player_id,
         top_k=min(max(top_k, 1), 20),
         team_id=team_id,
+        max_market_value=max_market_value,
+        budget_currency=budget_currency,
     )
     if report is None:
         raise HTTPException(status_code=404, detail=f"Player '{player_id}' not found")

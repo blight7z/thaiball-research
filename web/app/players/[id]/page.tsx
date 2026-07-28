@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { SimilarityBudgetFilter } from "@/components/dashboard/SimilarityBudgetFilter";
 import { PlayerSeasonStatistics } from "@/components/players/PlayerSeasonStatistics";
 import { ShortlistButton } from "@/components/shortlist/ShortlistButton";
 import {
@@ -20,7 +21,12 @@ import {
 import { getPlayer, getSimilarityReport, getTeams, getScoutingReport } from "@/lib/api";
 import { formatMarketValueDual, MARKET_VALUE_RATE_NOTE } from "@/lib/currency";
 import { normalizePosition } from "@/lib/positions";
-import type { Player, SimilarCompatPlayer } from "@/lib/types";
+import type {
+  Player,
+  SimilarCompatPlayer,
+  SimilarityBudgetQuery,
+  SimilarityReport,
+} from "@/lib/types";
 
 type Tab = "overview" | "similar" | "report";
 
@@ -61,7 +67,8 @@ function PlayerDetailContent() {
   const activeTab: Tab = isTab(requestedTab) ? requestedTab : "overview";
 
   const [player, setPlayer] = useState<Player | null>(null);
-  const [similar, setSimilar] = useState<SimilarCompatPlayer[]>([]);
+  const [similarityReport, setSimilarityReport] = useState<SimilarityReport | null>(null);
+  const [similarityBudget, setSimilarityBudget] = useState<SimilarityBudgetQuery | null>(null);
   const [teams, setTeams] = useState<{ id: string; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [similarLoading, setSimilarLoading] = useState(false);
@@ -84,16 +91,16 @@ function PlayerDetailContent() {
   }, [id]);
 
   useEffect(() => {
-    const requestKey = `${id}:${targetTeamId}`;
+    const requestKey = `${id}:${targetTeamId}:${similarityBudget?.currency ?? "none"}:${similarityBudget?.amount ?? "none"}`;
     if (activeTab !== "similar" || similarRequestRef.current === requestKey) return;
 
     similarRequestRef.current = requestKey;
     setSimilarLoading(true);
-    getSimilarityReport(id, 10, targetTeamId || undefined)
-      .then((data) => setSimilar(data.results))
-      .catch(() => setSimilar([]))
+    getSimilarityReport(id, 10, targetTeamId || undefined, similarityBudget)
+      .then(setSimilarityReport)
+      .catch(() => setSimilarityReport(null))
       .finally(() => setSimilarLoading(false));
-  }, [activeTab, id, targetTeamId]);
+  }, [activeTab, id, targetTeamId, similarityBudget]);
 
   useEffect(() => {
     if (activeTab !== "report") return;
@@ -130,6 +137,12 @@ function PlayerDetailContent() {
     setTargetTeamId(teamId === "__none__" ? "" : teamId);
     setReport(null);
   };
+
+  const handleSimilarityBudget = (budget: SimilarityBudgetQuery | null) => {
+    setSimilarityBudget(budget);
+  };
+
+  const similar: SimilarCompatPlayer[] = similarityReport?.results ?? [];
 
   if (loading) {
     return (
@@ -259,6 +272,12 @@ function PlayerDetailContent() {
                 </SelectContent>
               </Select>
             </div>
+            <SimilarityBudgetFilter
+              active={similarityReport?.budget_filter}
+              loading={similarLoading}
+              onApply={(budget) => handleSimilarityBudget(budget)}
+              onClear={() => handleSimilarityBudget(null)}
+            />
             <p className="pt-1 text-[10px] leading-relaxed text-slate-500">
               Estimated values are dated snapshots, not asking prices. Value screening is a transparent
               decision-support index—not financial ROI or a prediction of transfer success. {MARKET_VALUE_RATE_NOTE}.
@@ -270,7 +289,11 @@ function PlayerDetailContent() {
                 <div className="h-5 w-5 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
               </div>
             ) : similar.length === 0 ? (
-              <p className="text-center text-muted-foreground py-10">No similar players found.</p>
+              <p className="text-center text-muted-foreground py-10">
+                {similarityReport?.budget_filter?.active
+                  ? "ไม่พบผู้เล่นที่มีข้อมูลราคาประเมินและอยู่ภายในงบนี้ ลองเพิ่มงบหรือล้างตัวกรอง"
+                  : "No similar players found."}
+              </p>
             ) : (
               <div className="space-y-2">
                 {similar.map((s) => (
@@ -322,6 +345,16 @@ function PlayerDetailContent() {
                         value={s.similarity_score}
                         className="h-1.5"
                       />
+                      {s.scoring_method === "learned-v3" && s.v2_1_similarity_score != null && (
+                        <p className="mt-1 text-[10px] text-slate-500">
+                          8-axis agreement {s.v2_1_similarity_score.toFixed(1)}/100
+                        </p>
+                      )}
+                      {s.different_in.length > 0 && (
+                        <p className="mt-0.5 text-[10px] leading-4 text-amber-300">
+                          Visual gaps: {s.different_in.join(", ")}
+                        </p>
+                      )}
                     </div>
 
                     {/* Tactical alignment is only present when a team context is supplied. */}

@@ -20,7 +20,13 @@ class Settings(BaseSettings):
     """Runtime settings. All have sensible defaults so the app boots offline."""
 
     model_config = SettingsConfigDict(
-        env_file=str(REPO_ROOT / "api" / ".env"),
+        # Local development accepts either a repository-level .env or the
+        # backend-specific api/.env. Environment variables supplied by Render
+        # still take precedence over both files.
+        env_file=(
+            str(REPO_ROOT / ".env"),
+            str(REPO_ROOT / "api" / ".env"),
+        ),
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,

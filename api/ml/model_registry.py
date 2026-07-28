@@ -78,7 +78,7 @@ def model_registry() -> dict[str, Any]:
     return {
         "version": REGISTRY_VERSION,
         "research_scope": [
-            "Compatibility V3",
+            "Tactical Requirement Fit V3.1",
             "Learned Similarity V3",
             "Scout Chat RAG",
         ],
