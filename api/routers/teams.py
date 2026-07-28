@@ -1,7 +1,9 @@
 """GET /teams, GET /teams/{id}, GET /teams/{id}/players"""
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Query
 
 from api import data
 from api.core.gemini import local_team_summary
@@ -28,7 +30,11 @@ def list_teams() -> list[dict]:
 
 
 @router.get("/{team_id}")
-def get_team(team_id: str, summary: bool = True) -> dict:
+def get_team(
+    team_id: str,
+    summary: bool = True,
+    language: Literal["th", "en"] = Query(default="th"),
+) -> dict:
     team = data.get_team(team_id)
     if not team:
         raise HTTPException(404, f"Team '{team_id}' not found")
@@ -37,7 +43,7 @@ def get_team(team_id: str, summary: bool = True) -> dict:
         # Team detail must remain instant and usable even when the optional
         # external AI provider is unavailable. Rich AI analysis belongs on an
         # explicit user action, not in this page's blocking data request.
-        out["tactical_summary"] = local_team_summary(team)
+        out["tactical_summary"] = local_team_summary(team, language)
     return out
 
 

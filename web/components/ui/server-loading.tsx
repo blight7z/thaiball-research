@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { LoaderCircle } from "lucide-react";
+import { useLanguage } from "@/components/i18n";
 import { cn } from "@/lib/utils";
 
 interface ServerLoadingProps {
@@ -15,6 +16,7 @@ export function ServerLoading({
   compact = false,
   wakeDelayMs = 2_500,
 }: ServerLoadingProps) {
+  const { translate } = useLanguage();
   const [isWaking, setIsWaking] = useState(false);
 
   useEffect(() => {
@@ -41,11 +43,16 @@ export function ServerLoading({
       />
       <div className={compact ? "text-left" : undefined}>
         <p className="text-sm font-medium text-slate-300">
-          {isWaking ? "Server is waking up…" : "Loading data…"}
+          {isWaking
+            ? translate({ en: "Server is waking up…", th: "กำลังปลุกเซิร์ฟเวอร์…" })
+            : translate({ en: "Loading data…", th: "กำลังโหลดข้อมูล…" })}
         </p>
         {isWaking && (
           <p className="mt-0.5 text-xs text-slate-500">
-            The free research server can take up to a minute to start.
+            {translate({
+              en: "The free research server can take up to a minute to start.",
+              th: "เซิร์ฟเวอร์วิจัยแบบฟรีอาจใช้เวลาเริ่มทำงานสูงสุดประมาณหนึ่งนาที",
+            })}
           </p>
         )}
       </div>

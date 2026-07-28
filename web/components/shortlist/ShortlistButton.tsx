@@ -2,6 +2,7 @@
 
 import { BookmarkPlus, BookmarkX, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/i18n";
 import { cn } from "@/lib/utils";
 import {
   useShortlist,
@@ -21,9 +22,12 @@ export function ShortlistButton({
   iconOnly = false,
   className,
 }: ShortlistButtonProps) {
+  const { translate } = useLanguage();
   const { addPlayer, removePlayer, isSaved, hydrated } = useShortlist();
   const saved = isSaved(player.id);
-  const label = saved ? "Remove from shortlist" : "Add to shortlist";
+  const label = saved
+    ? translate({ th: "นำออกจากรายการคัดเลือก", en: "Remove from shortlist" })
+    : translate({ th: "เพิ่มในรายการคัดเลือก", en: "Add to shortlist" });
 
   return (
     <Button
@@ -57,7 +61,13 @@ export function ShortlistButton({
       ) : (
         <BookmarkPlus className="h-4 w-4" />
       )}
-      {!iconOnly && <span>{saved ? "Saved" : "Shortlist"}</span>}
+      {!iconOnly && (
+        <span>
+          {saved
+            ? translate({ th: "บันทึกแล้ว", en: "Saved" })
+            : translate({ th: "คัดเลือก", en: "Shortlist" })}
+        </span>
+      )}
     </Button>
   );
 }

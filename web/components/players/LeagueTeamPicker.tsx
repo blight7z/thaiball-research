@@ -14,6 +14,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getPlayerLeagues, getPlayerTeamOptions, type PlayerTeamOption } from "@/lib/api";
+import { useLanguage } from "@/components/i18n";
 import { cn } from "@/lib/utils";
 
 interface LeagueTeamPickerProps {
@@ -31,10 +32,13 @@ export function LeagueTeamPicker({
   team,
   onLeagueChange,
   onTeamChange,
-  leagueLabel = "Current League",
-  teamLabel = "Filter by Team",
+  leagueLabel,
+  teamLabel,
   allowAllLeagues = true,
 }: LeagueTeamPickerProps) {
+  const { translate } = useLanguage();
+  const resolvedLeagueLabel = leagueLabel ?? translate({ th: "ลีกปัจจุบัน", en: "Current League" });
+  const resolvedTeamLabel = teamLabel ?? translate({ th: "กรองตามทีม", en: "Filter by Team" });
   const [leagues, setLeagues] = useState<{ name: string; count: number }[]>([]);
   const [teamOptions, setTeamOptions] = useState<PlayerTeamOption[]>([]);
   const [teamOpen, setTeamOpen] = useState(false);
@@ -81,20 +85,28 @@ export function LeagueTeamPicker({
 
   return (
     <div className="space-y-3">
-      <PickerField label={leagueLabel}>
+      <PickerField label={resolvedLeagueLabel}>
         <Select
           value={league || (allowAllLeagues ? "_all" : undefined)}
           onValueChange={handleLeagueChange}
           disabled={loading}
         >
           <SelectTrigger
-            aria-label={leagueLabel}
+            aria-label={resolvedLeagueLabel}
             className="h-9 text-xs bg-[#1e293b]/50 border-[var(--card-border)]"
           >
-            <SelectValue placeholder={loading ? "Loading leagues…" : "Select a league…"} />
+            <SelectValue
+              placeholder={
+                loading
+                  ? translate({ th: "กำลังโหลดลีก…", en: "Loading leagues…" })
+                  : translate({ th: "เลือกลีก…", en: "Select a league…" })
+              }
+            />
           </SelectTrigger>
           <SelectContent>
-            {allowAllLeagues && <SelectItem value="_all">All leagues</SelectItem>}
+            {allowAllLeagues && (
+              <SelectItem value="_all">{translate({ th: "ทุกลีก", en: "All leagues" })}</SelectItem>
+            )}
             {leagues.map((option) => (
               <SelectItem key={option.name} value={option.name}>
                 {option.name} ({option.count})
@@ -104,7 +116,7 @@ export function LeagueTeamPicker({
         </Select>
       </PickerField>
 
-      <PickerField label={teamLabel}>
+      <PickerField label={resolvedTeamLabel}>
         <Popover open={teamOpen} onOpenChange={setTeamOpen}>
           <PopoverTrigger asChild>
             <button
@@ -112,7 +124,7 @@ export function LeagueTeamPicker({
               role="combobox"
               aria-expanded={teamOpen}
               aria-controls={teamListId}
-              aria-label={teamLabel}
+              aria-label={resolvedTeamLabel}
               disabled={loading || !league}
               className={cn(
                 "flex h-9 w-full items-center justify-between rounded-md border border-[var(--card-border)] bg-[#1e293b]/50 px-3 text-left text-xs outline-none transition-colors",
@@ -122,16 +134,20 @@ export function LeagueTeamPicker({
               )}
             >
               <span className="truncate">
-                {team || (league ? "Type or select a team…" : "Select a league first")}
+                {team || (league
+                  ? translate({ th: "พิมพ์หรือเลือกทีม…", en: "Type or select a team…" })
+                  : translate({ th: "เลือกลีกก่อน", en: "Select a league first" }))}
               </span>
               <ChevronsUpDown className="ml-2 h-3.5 w-3.5 shrink-0 text-slate-500" />
             </button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-0">
             <Command>
-              <CommandInput placeholder="Type a team name…" />
+              <CommandInput placeholder={translate({ th: "พิมพ์ชื่อทีม…", en: "Type a team name…" })} />
               <CommandList id={teamListId}>
-                <CommandEmpty>No team found in this league.</CommandEmpty>
+                <CommandEmpty>
+                  {translate({ th: "ไม่พบทีมในลีกนี้", en: "No team found in this league." })}
+                </CommandEmpty>
                 <CommandGroup>
                   <CommandItem
                     value="all teams"
@@ -141,7 +157,7 @@ export function LeagueTeamPicker({
                     }}
                   >
                     <Check className={cn("mr-2 h-3.5 w-3.5", !team ? "opacity-100" : "opacity-0")} />
-                    All teams in this league
+                    {translate({ th: "ทุกทีมในลีกนี้", en: "All teams in this league" })}
                   </CommandItem>
                   {teamsInLeague.map((option) => (
                     <CommandItem
@@ -165,7 +181,12 @@ export function LeagueTeamPicker({
       </PickerField>
 
       {loadError && (
-        <p className="text-[10px] text-amber-300">League and team options could not be loaded.</p>
+        <p className="text-[10px] text-amber-300">
+          {translate({
+            th: "ไม่สามารถโหลดตัวเลือกลีกและทีมได้",
+            en: "League and team options could not be loaded.",
+          })}
+        </p>
       )}
     </div>
   );

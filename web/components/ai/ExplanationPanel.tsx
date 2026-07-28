@@ -1,6 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useLanguage } from "@/components/i18n";
 
 interface ExplanationPanelProps {
   markdown: string | null;
@@ -14,24 +15,34 @@ export function ExplanationPanel({
   markdown,
   isLoading,
   error,
-  title = "คำอธิบายจากข้อมูล",
-  description = "อธิบายหลักฐาน วิธีคำนวณ และข้อจำกัดของดัชนีที่แสดง",
+  title,
+  description,
 }: ExplanationPanelProps) {
+  const { translate } = useLanguage();
+  const resolvedTitle = title ?? translate({
+    th: "คำอธิบายจากข้อมูล",
+    en: "Evidence-based explanation",
+  });
+  const resolvedDescription = description ?? translate({
+    th: "อธิบายหลักฐาน วิธีคำนวณ และข้อจำกัดของดัชนีที่แสดง",
+    en: "Explains the evidence, calculation method and limitations of the displayed index.",
+  });
+
   return (
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-base font-medium text-slate-300">
-          {title}
+          {resolvedTitle}
         </CardTitle>
         <p className="text-xs text-muted-foreground">
-          {description}
+          {resolvedDescription}
         </p>
       </CardHeader>
       <CardContent>
         {isLoading && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
             <div className="h-4 w-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
-            กำลังสร้างคำอธิบาย…
+            {translate({ th: "กำลังสร้างคำอธิบาย…", en: "Generating explanation…" })}
           </div>
         )}
         {error && (
@@ -49,7 +60,10 @@ export function ExplanationPanel({
         )}
         {!markdown && !isLoading && !error && (
           <p className="text-sm text-muted-foreground py-4 text-center">
-            เริ่มการวิเคราะห์เพื่อดูคำอธิบายจากหลักฐาน
+            {translate({
+              th: "เริ่มการวิเคราะห์เพื่อดูคำอธิบายจากหลักฐาน",
+              en: "Run an analysis to view the evidence-based explanation.",
+            })}
           </p>
         )}
       </CardContent>

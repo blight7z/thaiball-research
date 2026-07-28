@@ -63,6 +63,7 @@ class ExplainRequest(BaseModel):
     player_id: str = Field(min_length=1, max_length=128)
     team_id: str | None = Field(default=None, max_length=128)
     prediction: dict[str, Any] | None = None
+    language: Literal["th", "en"] = "th"
 
 
 class ChatMessage(BaseModel):
@@ -257,6 +258,7 @@ class ScoutingReport(BaseModel):
 class CompatibilityRequest(BaseModel):
     player_id: str = Field(min_length=1, max_length=128)
     team_id: str = Field(min_length=1, max_length=128)
+    language: Literal["th", "en"] = "th"
 
 
 class EPLOutlookRequest(BaseModel):

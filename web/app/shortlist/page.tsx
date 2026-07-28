@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage, type LocalizedValue } from "@/components/i18n";
 import {
   Card,
   CardContent,
@@ -32,61 +33,61 @@ const MAX_COMPARISON_PLAYERS = 3;
 
 const STATUS_OPTIONS: {
   value: ShortlistStatus;
-  label: string;
+  label: LocalizedValue;
   tone: string;
 }[] = [
   {
     value: "discovered",
-    label: "Discovered",
+    label: { en: "Discovered", th: "ค้นพบ" },
     tone: "border-slate-500/30 bg-slate-500/10 text-slate-300",
   },
   {
     value: "review",
-    label: "In review",
+    label: { en: "In review", th: "กำลังพิจารณา" },
     tone: "border-blue-500/30 bg-blue-500/10 text-blue-300",
   },
   {
     value: "shortlisted",
-    label: "Shortlisted",
+    label: { en: "Shortlisted", th: "ผ่านเข้ารอบ" },
     tone: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
   },
   {
     value: "rejected",
-    label: "Rejected",
+    label: { en: "Rejected", th: "ไม่ผ่าน" },
     tone: "border-red-500/30 bg-red-500/10 text-red-300",
   },
 ];
 
 const COMPARISON_METRICS: {
   key: keyof Player;
-  label: string;
+  label: LocalizedValue;
   decimals?: number;
 }[] = [
-  { key: "before_minutes", label: "Minutes" },
-  { key: "before_matches", label: "Matches" },
-  { key: "before_rating", label: "Rating", decimals: 2 },
-  { key: "before_goals_per90", label: "Goals / 90", decimals: 2 },
-  { key: "before_assists_per90", label: "Assists / 90", decimals: 2 },
-  { key: "before_shots_per90", label: "Shots / 90", decimals: 2 },
+  { key: "before_minutes", label: { en: "Minutes", th: "นาที" } },
+  { key: "before_matches", label: { en: "Matches", th: "นัด" } },
+  { key: "before_rating", label: { en: "Rating", th: "คะแนน" }, decimals: 2 },
+  { key: "before_goals_per90", label: { en: "Goals / 90", th: "ประตู / 90" }, decimals: 2 },
+  { key: "before_assists_per90", label: { en: "Assists / 90", th: "แอสซิสต์ / 90" }, decimals: 2 },
+  { key: "before_shots_per90", label: { en: "Shots / 90", th: "ยิง / 90" }, decimals: 2 },
   {
     key: "before_shots_on_target_per90",
-    label: "Shots on target / 90",
+    label: { en: "Shots on target / 90", th: "ยิงตรงกรอบ / 90" },
     decimals: 2,
   },
   {
     key: "before_chances_created_per90",
-    label: "Chances created / 90",
+    label: { en: "Chances created / 90", th: "สร้างโอกาส / 90" },
     decimals: 2,
   },
-  { key: "before_dribbles_per90", label: "Dribbles / 90", decimals: 2 },
+  { key: "before_dribbles_per90", label: { en: "Dribbles / 90", th: "เลี้ยงบอลสำเร็จ / 90" }, decimals: 2 },
   {
     key: "before_touches_in_opposition_box_per90",
-    label: "Box touches / 90",
+    label: { en: "Box touches / 90", th: "สัมผัสบอลในเขตโทษ / 90" },
     decimals: 2,
   },
   {
     key: "before_defensive_actions_per90",
-    label: "Defensive actions / 90",
+    label: { en: "Defensive actions / 90", th: "เกมรับ / 90" },
     decimals: 2,
   },
 ];
@@ -98,12 +99,12 @@ function statusMeta(status: ShortlistStatus) {
   );
 }
 
-function formatValue(value: unknown, decimals?: number) {
+function formatValue(value: unknown, decimals: number | undefined, language: "th" | "en") {
   if (value === null || value === undefined || value === "") return "—";
   const number = Number(value);
   if (!Number.isFinite(number)) return "—";
   return decimals === undefined
-    ? number.toLocaleString()
+    ? number.toLocaleString(language === "th" ? "th-TH" : "en-US")
     : number.toFixed(decimals);
 }
 
@@ -112,6 +113,7 @@ function playerContext(entry: ShortlistEntry) {
 }
 
 export default function ShortlistPage() {
+  const { language, translate } = useLanguage();
   const {
     entries,
     hydrated,
@@ -152,7 +154,10 @@ export default function ShortlistPage() {
           players: loaded,
           error:
             failedCount > 0
-              ? `${failedCount} player${failedCount === 1 ? "" : "s"} could not be loaded. Try again or change the selection.`
+              ? translate({
+                  en: `${failedCount} player${failedCount === 1 ? "" : "s"} could not be loaded. Try again or change the selection.`,
+                  th: `โหลดข้อมูลนักเตะไม่สำเร็จ ${failedCount} คน กรุณาลองใหม่หรือเปลี่ยนรายการที่เลือก`,
+                })
               : null,
         });
       });
@@ -160,7 +165,7 @@ export default function ShortlistPage() {
     return () => {
       cancelled = true;
     };
-  }, [selectedKey]);
+  }, [selectedKey, translate]);
 
   const activeSelectedIds = useMemo(
     () => (selectedKey ? selectedKey.split("|") : []),
@@ -200,7 +205,7 @@ export default function ShortlistPage() {
       <div className="flex min-h-[55vh] items-center justify-center">
         <div
           className="h-7 w-7 animate-spin rounded-full border-2 border-blue-400 border-t-transparent"
-          aria-label="Loading shortlist"
+          aria-label={translate({ en: "Loading shortlist", th: "กำลังโหลด shortlist" })}
         />
       </div>
     );
@@ -212,12 +217,16 @@ export default function ShortlistPage() {
         <div>
           <div className="mb-2 flex items-center gap-2 text-sm font-medium text-blue-400">
             <ClipboardList className="h-4 w-4" />
-            Recruitment workspace
+            {translate({ en: "Recruitment workspace", th: "พื้นที่ทำงานสรรหานักเตะ" })}
           </div>
-          <h1 className="text-2xl font-bold text-white">Scouting shortlist</h1>
+          <h1 className="text-2xl font-bold text-white">
+            {translate({ en: "Scouting shortlist", th: "รายชื่อนักเตะที่สนใจ" })}
+          </h1>
           <p className="mt-1 max-w-2xl text-sm text-[var(--muted-foreground)]">
-            Move candidates from discovery to a final decision, keep analyst
-            notes, and compare up to three players in one view.
+            {translate({
+              en: "Move candidates from discovery to a final decision, keep analyst notes, and compare up to three players in one view.",
+              th: "จัดสถานะนักเตะตั้งแต่เริ่มค้นพบจนถึงการตัดสินใจ บันทึกหมายเหตุ และเปรียบเทียบพร้อมกันได้สูงสุด 3 คน",
+            })}
           </p>
         </div>
         <Link
@@ -225,31 +234,31 @@ export default function ShortlistPage() {
           className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary-foreground)] transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:w-auto"
         >
           <Search className="h-4 w-4" />
-          Find players
+          {translate({ en: "Find players", th: "ค้นหานักเตะ" })}
         </Link>
       </header>
 
       <section
         className="grid gap-3 sm:grid-cols-3"
-        aria-label="Scouting workflow"
+        aria-label={translate({ en: "Scouting workflow", th: "ขั้นตอนการสเกาต์" })}
       >
         <WorkflowStep
           number="1"
           icon={<Search className="h-4 w-4" />}
-          title="Discover"
-          description="Save candidates from search or player profiles."
+          title={translate({ en: "Discover", th: "ค้นหา" })}
+          description={translate({ en: "Save candidates from search or player profiles.", th: "บันทึกผู้เล่นจากหน้าค้นหาหรือโปรไฟล์นักเตะ" })}
         />
         <WorkflowStep
           number="2"
           icon={<GitCompareArrows className="h-4 w-4" />}
-          title="Review"
-          description="Compare evidence and record analyst notes."
+          title={translate({ en: "Review", th: "พิจารณา" })}
+          description={translate({ en: "Compare evidence and record analyst notes.", th: "เปรียบเทียบหลักฐานและบันทึกข้อสังเกต" })}
         />
         <WorkflowStep
           number="3"
           icon={<Check className="h-4 w-4" />}
-          title="Decide"
-          description="Promote the strongest candidates to Shortlisted."
+          title={translate({ en: "Decide", th: "ตัดสินใจ" })}
+          description={translate({ en: "Promote the strongest candidates to Shortlisted.", th: "เลื่อนผู้เล่นที่เหมาะสมที่สุดเข้าสู่รายชื่อผ่านเข้ารอบ" })}
         />
       </section>
 
@@ -260,17 +269,19 @@ export default function ShortlistPage() {
               <Star className="h-6 w-6" />
             </div>
             <h2 className="text-lg font-semibold text-slate-100">
-              No players saved yet
+              {translate({ en: "No players saved yet", th: "ยังไม่มีนักเตะที่บันทึกไว้" })}
             </h2>
             <p className="mt-2 max-w-md text-sm text-[var(--muted-foreground)]">
-              Add players from the player pool, a profile, or a similarity
-              result. Your shortlist is stored only in this browser.
+              {translate({
+                en: "Add players from the player pool, a profile, or a similarity result. Your shortlist is stored only in this browser.",
+                th: "เพิ่มนักเตะจากหน้ารวมผู้เล่น โปรไฟล์ หรือผลค้นหาผู้เล่นคล้ายกัน โดยรายการนี้จะเก็บไว้เฉพาะในเบราว์เซอร์นี้",
+              })}
             </p>
             <Link
               href="/players"
               className="mt-5 inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary-foreground)] transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
             >
-              Browse player pool
+              {translate({ en: "Browse player pool", th: "ดูนักเตะทั้งหมด" })}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </CardContent>
@@ -282,15 +293,17 @@ export default function ShortlistPage() {
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <CardTitle className="text-base font-semibold text-slate-100">
-                    Candidates
+                    {translate({ en: "Candidates", th: "ผู้เล่นที่พิจารณา" })}
                   </CardTitle>
                   <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                    {entries.length} saved · {activeSelectedIds.length}/
-                    {MAX_COMPARISON_PLAYERS} selected for comparison
+                    {translate({
+                      en: `${entries.length} saved · ${activeSelectedIds.length}/${MAX_COMPARISON_PLAYERS} selected for comparison`,
+                      th: `บันทึก ${entries.length} คน · เลือกเปรียบเทียบ ${activeSelectedIds.length}/${MAX_COMPARISON_PLAYERS} คน`,
+                    })}
                   </p>
                 </div>
                 <p className="text-xs text-[var(--muted-foreground)]">
-                  Saved locally in this browser
+                  {translate({ en: "Saved locally in this browser", th: "บันทึกเฉพาะในเบราว์เซอร์นี้" })}
                 </p>
               </div>
             </CardHeader>
@@ -313,14 +326,13 @@ export default function ShortlistPage() {
                           type="button"
                           disabled={comparisonFull}
                           aria-pressed={selected}
-                          aria-label={`${
-                            selected ? "Remove" : "Add"
-                          } ${entry.name} ${
-                            selected ? "from" : "to"
-                          } comparison`}
+                          aria-label={translate({
+                            en: `${selected ? "Remove" : "Add"} ${entry.name} ${selected ? "from" : "to"} comparison`,
+                            th: `${selected ? "นำ" : "เพิ่ม"} ${entry.name} ${selected ? "ออกจาก" : "เข้า"}การเปรียบเทียบ`,
+                          })}
                           title={
                             comparisonFull
-                              ? "You can compare up to three players"
+                              ? translate({ en: "You can compare up to three players", th: "เปรียบเทียบได้สูงสุด 3 คน" })
                               : undefined
                           }
                           onClick={() => toggleComparison(entry.id)}
@@ -340,22 +352,26 @@ export default function ShortlistPage() {
                             {entry.name}
                           </Link>
                           <p className="mt-0.5 truncate text-xs text-[var(--muted-foreground)]">
-                            {playerContext(entry) || "Player context unavailable"}
+                            {playerContext(entry) || translate({ en: "Player context unavailable", th: "ไม่มีข้อมูลบริบทนักเตะ" })}
                           </p>
                           <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-400">
-                            {entry.age != null && <span>Age {entry.age}</span>}
+                            {entry.age != null && (
+                              <span>{translate({ en: `Age ${entry.age}`, th: `อายุ ${entry.age}` })}</span>
+                            )}
                             {entry.nationality && (
                               <span>{entry.nationality}</span>
                             )}
                             {entry.minutes != null && (
                               <span>
-                                {entry.minutes.toLocaleString()} previous-season
-                                min
+                                {translate({
+                                  en: `${entry.minutes.toLocaleString("en-US")} previous-season min`,
+                                  th: `${entry.minutes.toLocaleString("th-TH")} นาทีในฤดูกาลก่อน`,
+                                })}
                               </span>
                             )}
                             {(entry.marketValueEur || entry.marketValue) && (
                               <span>
-                                {formatMarketValueDual(entry.marketValueEur, entry.marketValue)}
+                                {formatMarketValueDual(entry.marketValueEur, entry.marketValue, language)}
                               </span>
                             )}
                           </div>
@@ -365,7 +381,7 @@ export default function ShortlistPage() {
 
                     <label className="block">
                       <span className="sr-only">
-                        Recruitment status for {entry.name}
+                        {translate({ en: `Recruitment status for ${entry.name}`, th: `สถานะการพิจารณา ${entry.name}` })}
                       </span>
                       <select
                         value={entry.status}
@@ -382,7 +398,7 @@ export default function ShortlistPage() {
                             value={option.value}
                             className="bg-[#111827] text-slate-200"
                           >
-                            {option.label}
+                            {translate(option.label)}
                           </option>
                         ))}
                       </select>
@@ -390,7 +406,7 @@ export default function ShortlistPage() {
 
                     <label className="block">
                       <span className="sr-only">
-                        Analyst note for {entry.name}
+                        {translate({ en: `Analyst note for ${entry.name}`, th: `หมายเหตุสำหรับ ${entry.name}` })}
                       </span>
                       <textarea
                         value={entry.note}
@@ -399,7 +415,10 @@ export default function ShortlistPage() {
                         }
                         rows={2}
                         maxLength={600}
-                        placeholder="Add evidence, risks, or next action…"
+                        placeholder={translate({
+                          en: "Add evidence, risks, or next action…",
+                          th: "เพิ่มหลักฐาน ความเสี่ยง หรือขั้นตอนถัดไป…",
+                        })}
                         className="min-h-16 w-full resize-y rounded-lg border border-[var(--card-border)] bg-[#0c1322] px-3 py-2 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-600 focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
                       />
                     </label>
@@ -407,8 +426,8 @@ export default function ShortlistPage() {
                     <button
                       type="button"
                       onClick={() => removePlayer(entry.id)}
-                      aria-label={`Remove ${entry.name} from shortlist`}
-                      title="Remove from shortlist"
+                      aria-label={translate({ en: `Remove ${entry.name} from shortlist`, th: `นำ ${entry.name} ออกจาก shortlist` })}
+                      title={translate({ en: "Remove from shortlist", th: "นำออกจาก shortlist" })}
                       className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-500/10 hover:text-red-400"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -425,16 +444,20 @@ export default function ShortlistPage() {
                 <div>
                   <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-100">
                     <GitCompareArrows className="h-4 w-4 text-blue-400" />
-                    Side-by-side comparison
+                    {translate({ en: "Side-by-side comparison", th: "เปรียบเทียบแบบเทียบกัน" })}
                   </CardTitle>
                   <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                    Select up to three candidates above. Per-90 output describes
-                    player style and production; run team compatibility
-                    separately before making a recruitment decision.
+                    {translate({
+                      en: "Select up to three candidates above. Per-90 output describes player style and production; run team compatibility separately before making a recruitment decision.",
+                      th: "เลือกผู้เล่นด้านบนได้สูงสุด 3 คน ค่าต่อ 90 นาทีใช้อธิบายสไตล์และผลงาน ควรวิเคราะห์ความเข้ากันกับทีมแยกก่อนตัดสินใจ",
+                    })}
                   </p>
                 </div>
                 <Badge className="w-fit border border-blue-500/25 bg-blue-500/10 text-blue-300">
-                  {activeSelectedIds.length}/{MAX_COMPARISON_PLAYERS} selected
+                  {translate({
+                    en: `${activeSelectedIds.length}/${MAX_COMPARISON_PLAYERS} selected`,
+                    th: `เลือก ${activeSelectedIds.length}/${MAX_COMPARISON_PLAYERS}`,
+                  })}
                 </Badge>
               </div>
             </CardHeader>
@@ -443,14 +466,17 @@ export default function ShortlistPage() {
                 <div className="flex flex-col items-center px-6 py-12 text-center text-[var(--muted-foreground)]">
                   <Users className="mb-3 h-7 w-7 text-slate-600" />
                   <p className="text-sm">
-                    Tick two or three candidates to compare their evidence.
+                    {translate({
+                      en: "Tick two or three candidates to compare their evidence.",
+                      th: "เลือกผู้เล่น 2 หรือ 3 คนเพื่อเปรียบเทียบหลักฐาน",
+                    })}
                   </p>
                 </div>
               ) : comparisonLoading ? (
                 <div className="flex items-center justify-center gap-3 py-12">
                   <div className="h-5 w-5 animate-spin rounded-full border-2 border-blue-400 border-t-transparent" />
                   <span className="text-sm text-slate-400">
-                    Loading comparison…
+                    {translate({ en: "Loading comparison…", th: "กำลังโหลดการเปรียบเทียบ…" })}
                   </span>
                 </div>
               ) : (
@@ -468,7 +494,7 @@ export default function ShortlistPage() {
                       <thead>
                         <tr className="border-b border-[var(--card-border)]">
                           <th className="w-52 px-4 py-4 text-xs font-medium uppercase tracking-wide text-slate-500">
-                            Metric
+                            {translate({ en: "Metric", th: "ตัวชี้วัด" })}
                           </th>
                           {selectedEntries.map((entry) => {
                             const player = comparisonPlayers[entry.id];
@@ -493,7 +519,7 @@ export default function ShortlistPage() {
                                       entry.team,
                                   ]
                                     .filter(Boolean)
-                                    .join(" · ") || "Context unavailable"}
+                                    .join(" · ") || translate({ en: "Context unavailable", th: "ไม่มีข้อมูลบริบท" })}
                                 </p>
                               </th>
                             );
@@ -507,7 +533,7 @@ export default function ShortlistPage() {
                             className="border-b border-[var(--card-border)] last:border-0"
                           >
                             <th className="px-4 py-3 text-xs font-medium text-slate-400">
-                              {metric.label}
+                              {translate(metric.label)}
                             </th>
                             {selectedEntries.map((entry) => (
                               <td
@@ -517,6 +543,7 @@ export default function ShortlistPage() {
                                 {formatValue(
                                   comparisonPlayers[entry.id]?.[metric.key],
                                   metric.decimals,
+                                  language,
                                 )}
                               </td>
                             ))}
@@ -526,9 +553,10 @@ export default function ShortlistPage() {
                     </table>
                   </div>
                   <div className="border-t border-[var(--card-border)] px-4 py-3 text-[11px] leading-relaxed text-slate-500">
-                    Data context: previous-season totals and per-90 statistics
-                    from each player profile. Compare minutes before trusting
-                    rate statistics from small samples.
+                    {translate({
+                      en: "Data context: previous-season totals and per-90 statistics from each player profile. Compare minutes before trusting rate statistics from small samples.",
+                      th: "บริบทข้อมูล: ค่ารวมฤดูกาลก่อนและสถิติต่อ 90 นาทีจากแต่ละโปรไฟล์ ควรเทียบจำนวนนาทีก่อนเชื่อค่าต่ออัตราจากตัวอย่างขนาดเล็ก",
+                    })}
                   </div>
                 </>
               )}

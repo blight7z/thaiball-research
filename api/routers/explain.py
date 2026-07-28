@@ -61,6 +61,7 @@ def scouting_report_route(req: ExplainRequest, request: Request) -> ScoutingRepo
         "compatibility": compatibility,
         "percentiles": percentiles,
         "similar_players": similar,
+        "language": req.language,
     }
     result = scouting_report(context)
     return ScoutingReport(

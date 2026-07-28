@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/i18n";
 import { streamChat } from "@/lib/api";
 import type { ChatGenerationMode, ChatMessage, RagSource } from "@/lib/types";
 
@@ -10,14 +11,22 @@ interface ChatAssistantProps {
   teamId?: string;
 }
 
-const EXAMPLE_QUESTIONS = [
-  "Bissoli เหมาะกับ Buriram เพราะอะไร?",
-  "หากองหน้าคนไทยที่เหมาะกับทีมนี้",
-  "นักเตะที่สไตล์คล้าย Haaland มีใครบ้าง?",
-  "Learned Similarity V3 คำนวณอย่างไร?",
-];
-
 export function ChatAssistant({ teamId }: ChatAssistantProps) {
+  const { translate } = useLanguage();
+  const exampleQuestions = translate({
+    en: [
+      "Why is Bissoli a fit for Buriram?",
+      "Find Thai strikers who fit this team",
+      "Which players have a style similar to Haaland?",
+      "How is Learned Similarity V3 calculated?",
+    ],
+    th: [
+      "Bissoli เหมาะกับ Buriram เพราะอะไร?",
+      "หากองหน้าคนไทยที่เหมาะกับทีมนี้",
+      "นักเตะที่สไตล์คล้าย Haaland มีใครบ้าง?",
+      "Learned Similarity V3 คำนวณอย่างไร?",
+    ],
+  });
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
@@ -40,8 +49,7 @@ export function ChatAssistant({ teamId }: ChatAssistantProps) {
     [],
   );
 
-  const sendMessage = useCallback(
-    (text: string) => {
+  const sendMessage = (text: string) => {
       if (!text.trim() || isStreaming) return;
 
       const userMessage: ChatMessage = { role: "user", content: text.trim() };
@@ -82,19 +90,22 @@ export function ChatAssistant({ teamId }: ChatAssistantProps) {
           setIsStreaming(false);
           abortRef.current = null;
         },
-        (error) => {
+        () => {
           updateLastAssistant((message) => ({
             ...message,
-            content: message.content || `เกิดข้อผิดพลาด: ${error.message}`,
+            content:
+              message.content ||
+              translate({
+                en: "The answer could not be generated. Please try again.",
+                th: "ไม่สามารถสร้างคำตอบได้ กรุณาลองอีกครั้ง",
+              }),
           }));
           setIsStreaming(false);
           abortRef.current = null;
         },
       );
       abortRef.current = controller;
-    },
-    [isStreaming, messages, teamId, updateLastAssistant],
-  );
+  };
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -114,7 +125,10 @@ export function ChatAssistant({ teamId }: ChatAssistantProps) {
           Scout Chat · RAG
         </CardTitle>
         <p className="text-xs text-muted-foreground">
-          ถามเรื่องนักเตะ แท็กติก และทีม พร้อมหลักฐานจากข้อมูลปัจจุบัน
+          {translate({
+            en: "Ask about players, tactics, and teams with evidence from the current data",
+            th: "ถามเรื่องนักเตะ แท็กติก และทีม พร้อมหลักฐานจากข้อมูลปัจจุบัน",
+          })}
         </p>
       </CardHeader>
 
@@ -123,11 +137,13 @@ export function ChatAssistant({ teamId }: ChatAssistantProps) {
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <div className="mb-3 text-4xl">⌕</div>
             <p className="mb-4 text-sm text-muted-foreground">
-              ระบบค้นข้อมูลจริงและคำนวณคะแนนก่อน จากนั้นใช้ Gemini เมื่อพร้อม
-              หรือสร้างคำตอบสำรองจากหลักฐานในระบบ
+              {translate({
+                en: "The system retrieves evidence and calculates scores first, then uses Gemini when available or builds a fallback answer from local evidence.",
+                th: "ระบบค้นข้อมูลจริงและคำนวณคะแนนก่อน จากนั้นใช้ Gemini เมื่อพร้อม หรือสร้างคำตอบสำรองจากหลักฐานในระบบ",
+              })}
             </p>
             <div className="flex flex-wrap justify-center gap-2">
-              {EXAMPLE_QUESTIONS.map((question) => (
+              {exampleQuestions.map((question) => (
                 <button
                   key={question}
                   onClick={() => sendMessage(question)}
@@ -179,7 +195,11 @@ export function ChatAssistant({ teamId }: ChatAssistantProps) {
             type="text"
             value={input}
             onChange={(event) => setInput(event.target.value)}
-            placeholder="เช่น Bissoli เหมาะกับ Buriram เพราะอะไร?"
+            placeholder={translate({
+              en: "e.g. Why is Bissoli a fit for Buriram?",
+              th: "เช่น Bissoli เหมาะกับ Buriram เพราะอะไร?",
+            })}
+            aria-label={translate({ en: "Ask Scout Chat", th: "ถาม Scout Chat" })}
             className="flex-1 rounded-lg border border-[#1e293b] bg-[#1e293b] px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500/50"
             disabled={isStreaming}
           />
@@ -191,11 +211,11 @@ export function ChatAssistant({ teamId }: ChatAssistantProps) {
               onClick={handleStop}
               className="text-red-400 hover:text-red-300"
             >
-              หยุด
+              {translate({ en: "Stop", th: "หยุด" })}
             </Button>
           ) : (
             <Button type="submit" size="sm" disabled={!input.trim()}>
-              ส่ง
+              {translate({ en: "Send", th: "ส่ง" })}
             </Button>
           )}
         </form>
@@ -213,26 +233,45 @@ function GenerationBadge({
   model?: string | null;
   fallbackReason?: string | null;
 }) {
+  const { translate } = useLanguage();
   const isGemini = mode === "gemini";
-  const reasonLabels: Record<string, string> = {
-    api_key_not_configured: "ไม่ได้ตั้งค่า API key ที่ backend",
-    sdk_unavailable: "ไม่พบ Gemini SDK",
-    client_initialization_failed: "เริ่มต้น Gemini client ไม่สำเร็จ",
-    quota_or_rate_limited: "โควตาหรืออัตราการเรียก API เต็ม",
-    invalid_api_key: "API key ใช้งานไม่ได้",
-    permission_denied: "API key ไม่มีสิทธิ์ใช้งาน",
-    model_unavailable: "โมเดลไม่พร้อมใช้งาน",
-    empty_provider_response: "Gemini ไม่ส่งข้อความกลับมา",
-    provider_request_failed: "เรียก Gemini ไม่สำเร็จ",
-  };
+  const reasonLabels: Record<string, string> = translate({
+    en: {
+      api_key_not_configured: "The backend API key is not configured",
+      sdk_unavailable: "The Gemini SDK is unavailable",
+      client_initialization_failed: "The Gemini client could not be initialized",
+      quota_or_rate_limited: "The API quota or rate limit was reached",
+      invalid_api_key: "The API key is invalid",
+      permission_denied: "The API key does not have permission",
+      model_unavailable: "The model is unavailable",
+      empty_provider_response: "Gemini returned an empty response",
+      provider_request_failed: "The Gemini request failed",
+    },
+    th: {
+      api_key_not_configured: "ไม่ได้ตั้งค่า API key ที่ backend",
+      sdk_unavailable: "ไม่พบ Gemini SDK",
+      client_initialization_failed: "เริ่มต้น Gemini client ไม่สำเร็จ",
+      quota_or_rate_limited: "โควตาหรืออัตราการเรียก API เต็ม",
+      invalid_api_key: "API key ใช้งานไม่ได้",
+      permission_denied: "API key ไม่มีสิทธิ์ใช้งาน",
+      model_unavailable: "โมเดลไม่พร้อมใช้งาน",
+      empty_provider_response: "Gemini ไม่ส่งข้อความกลับมา",
+      provider_request_failed: "เรียก Gemini ไม่สำเร็จ",
+    },
+  });
   const detail = fallbackReason
-    ? reasonLabels[fallbackReason] ?? "Gemini ไม่พร้อมใช้งาน"
-    : "Gemini ไม่พร้อมใช้งาน";
+    ? reasonLabels[fallbackReason] ?? translate({ en: "Gemini is unavailable", th: "Gemini ไม่พร้อมใช้งาน" })
+    : translate({ en: "Gemini is unavailable", th: "Gemini ไม่พร้อมใช้งาน" });
 
   return (
     <div className="mt-3">
       <span
-        title={isGemini ? "คำตอบนี้เรียบเรียงโดย Gemini จากหลักฐานที่ระบบค้นคืน" : detail}
+        title={isGemini
+          ? translate({
+              en: "This answer was written by Gemini from evidence retrieved by the system",
+              th: "คำตอบนี้เรียบเรียงโดย Gemini จากหลักฐานที่ระบบค้นคืน",
+            })
+          : detail}
         className={`inline-flex items-center rounded-full border px-2 py-1 text-[10px] font-semibold ${
           isGemini
             ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
@@ -240,12 +279,18 @@ function GenerationBadge({
         }`}
       >
         {isGemini
-          ? `Generated by Gemini${model ? ` · ${model}` : ""}`
-          : "Local evidence fallback"}
+          ? translate({
+              en: `Generated by Gemini${model ? ` · ${model}` : ""}`,
+              th: `สร้างด้วย Gemini${model ? ` · ${model}` : ""}`,
+            })
+          : translate({ en: "Local evidence fallback", th: "คำตอบสำรองจากหลักฐานในระบบ" })}
       </span>
       {!isGemini && (
         <p className="mt-1 text-[10px] leading-4 text-slate-500">
-          {detail} — คำตอบนี้สร้างจากหลักฐานและกฎในระบบ ไม่ได้เขียนโดย Gemini
+          {detail} — {translate({
+            en: "this answer was built from local evidence and rules, not written by Gemini",
+            th: "คำตอบนี้สร้างจากหลักฐานและกฎในระบบ ไม่ได้เขียนโดย Gemini",
+          })}
         </p>
       )}
     </div>
@@ -267,10 +312,14 @@ function TypingIndicator() {
 }
 
 function SourceList({ sources }: { sources: RagSource[] }) {
+  const { translate } = useLanguage();
   return (
     <details className="mt-3 border-t border-slate-700/70 pt-2">
       <summary className="cursor-pointer select-none text-xs font-medium text-blue-300 hover:text-blue-200">
-        หลักฐานที่ใช้ {sources.length} รายการ
+        {translate({
+          en: `${sources.length} evidence source${sources.length === 1 ? "" : "s"} used`,
+          th: `หลักฐานที่ใช้ ${sources.length} รายการ`,
+        })}
       </summary>
       <div className="mt-2 grid gap-1.5">
         {sources.map((source) => {

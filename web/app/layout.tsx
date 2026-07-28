@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import "./globals.css";
 import { TopNav } from "@/components/layout/TopNav";
 import { ShortlistProvider } from "@/components/shortlist/ShortlistProvider";
+import { LanguageProvider, LocalizedSkipLink } from "@/components/i18n";
 import { BRAND_DESCRIPTION, BRAND_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -29,23 +31,26 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const savedLanguage = (await cookies()).get("thaiball-language")?.value;
+  const initialLanguage = savedLanguage === "en" ? "en" : "th";
+
   return (
-    <html lang="th" className="dark">
+    <html lang={initialLanguage} className="dark">
       <body className="min-h-screen bg-[var(--background)] text-[var(--foreground)] antialiased">
-        <a className="skip-link" href="#main-content">
-          Skip to content
-        </a>
-        <ShortlistProvider>
-          <div className="min-h-screen">
-            <TopNav />
-            <main id="main-content" tabIndex={-1}>
-              {children}
-            </main>
-          </div>
-        </ShortlistProvider>
+        <LanguageProvider defaultLanguage={initialLanguage}>
+          <LocalizedSkipLink />
+          <ShortlistProvider>
+            <div className="min-h-screen">
+              <TopNav />
+              <main id="main-content" tabIndex={-1}>
+                {children}
+              </main>
+            </div>
+          </ShortlistProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

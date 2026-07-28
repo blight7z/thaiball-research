@@ -22,11 +22,13 @@ import {
 } from "@/lib/api";
 import { normalizePosition } from "@/lib/positions";
 import { formatMarketValueDual } from "@/lib/currency";
+import { useLanguage } from "@/components/i18n";
 import { Eye, Users } from "lucide-react";
 
 const PAGE_SIZE = 25;
 
 export default function PlayersPage() {
+  const { language, translate } = useLanguage();
   const [filters, setFilters] = useState<Record<string, string | number | undefined>>({});
   const [results, setResults] = useState<PlayerSearchRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -80,9 +82,16 @@ export default function PlayersPage() {
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Player Pool</h1>
+          <h1 className="text-2xl font-bold text-white">
+            {translate({ th: "ฐานข้อมูลผู้เล่น", en: "Player Pool" })}
+          </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            {loading ? "Searching…" : `${total} players found`}
+            {loading
+              ? translate({ th: "กำลังค้นหา…", en: "Searching…" })
+              : translate({
+                  th: `พบผู้เล่น ${total.toLocaleString("th-TH")} คน`,
+                  en: `${total.toLocaleString("en-US")} players found`,
+                })}
           </p>
         </div>
       </div>
@@ -95,7 +104,8 @@ export default function PlayersPage() {
             type="text"
             value={(filters.q as string) || ""}
             onChange={(e) => onChange("q", e.target.value || undefined)}
-            placeholder="Quick search…"
+            placeholder={translate({ th: "ค้นหาชื่อผู้เล่น…", en: "Quick search…" })}
+            aria-label={translate({ th: "ค้นหาชื่อผู้เล่น", en: "Search players" })}
             className="w-full bg-[#1e293b] border border-[#1e293b] rounded-lg px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500/50"
           />
           <FilterPanel
@@ -113,7 +123,10 @@ export default function PlayersPage() {
               <ServerLoading />
             ) : results.length === 0 ? (
               <div className="text-center py-16 text-muted-foreground">
-                No players match your filters.
+                {translate({
+                  th: "ไม่พบผู้เล่นที่ตรงกับตัวกรอง",
+                  en: "No players match your filters.",
+                })}
               </div>
             ) : (
               <>
@@ -121,13 +134,13 @@ export default function PlayersPage() {
                   <Table>
                     <THead>
                       <TR>
-                        <TH>Player</TH>
-                        <TH className="text-center">Pos</TH>
-                        <TH className="text-center">Foot</TH>
-                        <TH className="text-center">Age</TH>
-                        <TH className="text-center">Quota</TH>
+                        <TH>{translate({ th: "ผู้เล่น", en: "Player" })}</TH>
+                        <TH className="text-center">{translate({ th: "ตำแหน่ง", en: "Pos" })}</TH>
+                        <TH className="text-center">{translate({ th: "เท้าถนัด", en: "Foot" })}</TH>
+                        <TH className="text-center">{translate({ th: "อายุ", en: "Age" })}</TH>
+                        <TH className="text-center">{translate({ th: "โควตา", en: "Quota" })}</TH>
                         <TH className="text-center">G/90</TH>
-                        <TH className="text-center">Value</TH>
+                        <TH className="text-center">{translate({ th: "มูลค่า", en: "Value" })}</TH>
                         <TH></TH>
                       </TR>
                     </THead>
@@ -152,7 +165,15 @@ export default function PlayersPage() {
                             </Badge>
                           </TD>
                           <TD className="text-center text-xs text-slate-400">
-                            {p.preferred_foot || "—"}
+                            {p.preferred_foot
+                              ? language === "th"
+                                ? p.preferred_foot === "Left"
+                                  ? "ซ้าย"
+                                  : p.preferred_foot === "Right"
+                                    ? "ขวา"
+                                    : p.preferred_foot
+                                : p.preferred_foot
+                              : "—"}
                           </TD>
                           <TD className="text-center text-slate-300">
                             {p.age ?? "—"}
@@ -167,14 +188,24 @@ export default function PlayersPage() {
                                   : "border border-amber-500/30 text-amber-300"
                               }
                             >
-                              {p.quota_status || "—"}
+                              {p.quota_status
+                                ? language === "th"
+                                  ? p.quota_status === "thai"
+                                    ? "ไทย"
+                                    : p.quota_status === "asean"
+                                      ? "อาเซียน"
+                                      : p.quota_status === "foreign"
+                                        ? "ต่างชาติ"
+                                        : p.quota_status
+                                  : p.quota_status
+                                : "—"}
                             </Badge>
                           </TD>
                           <TD className="text-center text-slate-300">
                             {p.goals_per90 != null ? p.goals_per90.toFixed(2) : "—"}
                           </TD>
                           <TD className="text-center text-xs text-slate-400">
-                            {formatMarketValueDual(p.market_value_eur, p.market_value_text)}
+                            {formatMarketValueDual(p.market_value_eur, p.market_value_text, language)}
                           </TD>
                           <TD className="text-right">
                             <div className="flex items-center justify-end gap-1">
@@ -186,16 +217,22 @@ export default function PlayersPage() {
                               <Link
                                 href={`/players/${p.id}`}
                                 className="p-1.5 rounded hover:bg-white/[0.05] text-slate-400 hover:text-blue-400 transition-colors"
-                                title="View profile"
-                                aria-label={`View ${p.name} profile`}
+                                title={translate({ th: "ดูโปรไฟล์", en: "View profile" })}
+                                aria-label={translate({
+                                  th: `ดูโปรไฟล์ของ ${p.name}`,
+                                  en: `View ${p.name} profile`,
+                                })}
                               >
                                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                               </Link>
                               <Link
                                 href={`/players/${p.id}?tab=similar`}
                                 className="p-1.5 rounded hover:bg-white/[0.05] text-slate-400 hover:text-blue-400 transition-colors"
-                                title="Similar players"
-                                aria-label={`Find players similar to ${p.name}`}
+                                title={translate({ th: "ค้นหาผู้เล่นที่คล้ายกัน", en: "Similar players" })}
+                                aria-label={translate({
+                                  th: `ค้นหาผู้เล่นที่คล้ายกับ ${p.name}`,
+                                  en: `Find players similar to ${p.name}`,
+                                })}
                               >
                                 <Users className="h-3.5 w-3.5" aria-hidden="true" />
                               </Link>
@@ -211,7 +248,10 @@ export default function PlayersPage() {
                 {totalPages > 1 && (
                   <div className="flex items-center justify-between border-t border-[var(--card-border)] px-4 py-3">
                     <span className="text-xs text-muted-foreground">
-                      Page {page} of {totalPages}
+                      {translate({
+                        th: `หน้า ${page} จาก ${totalPages}`,
+                        en: `Page ${page} of ${totalPages}`,
+                      })}
                     </span>
                     <div className="flex gap-1">
                       <button
@@ -219,14 +259,14 @@ export default function PlayersPage() {
                         onClick={() => setPage(page - 1)}
                         className="px-3 py-1 text-xs rounded border border-[var(--card-border)] text-slate-300 hover:bg-white/[0.05] disabled:opacity-30 disabled:cursor-not-allowed"
                       >
-                        Previous
+                        {translate({ th: "ก่อนหน้า", en: "Previous" })}
                       </button>
                       <button
                         disabled={page >= totalPages}
                         onClick={() => setPage(page + 1)}
                         className="px-3 py-1 text-xs rounded border border-[var(--card-border)] text-slate-300 hover:bg-white/[0.05] disabled:opacity-30 disabled:cursor-not-allowed"
                       >
-                        Next
+                        {translate({ th: "ถัดไป", en: "Next" })}
                       </button>
                     </div>
                   </div>

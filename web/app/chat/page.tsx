@@ -3,10 +3,12 @@
 import { useState, useEffect } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ChatAssistant } from "@/components/ai/ChatAssistant";
+import { useLanguage } from "@/components/i18n";
 import { getTeams } from "@/lib/api";
 import type { Team } from "@/lib/types";
 
 export default function ChatPage() {
+  const { translate } = useLanguage();
   const [teams, setTeams] = useState<Team[]>([]);
   const [selectedTeamId, setSelectedTeamId] = useState<string | undefined>(
     undefined,
@@ -24,7 +26,10 @@ export default function ChatPage() {
         <div>
           <h1 className="text-2xl font-bold text-white">Scout Chat</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            ผู้ช่วย AI แบบ RAG ที่ตอบจากข้อมูลนักเตะและทีมพร้อมหลักฐานอ้างอิง
+            {translate({
+              en: "An evidence-grounded RAG assistant for player and team questions",
+              th: "ผู้ช่วย AI แบบ RAG ที่ตอบจากข้อมูลนักเตะและทีมพร้อมหลักฐานอ้างอิง",
+            })}
           </p>
         </div>
         <div className="w-52">
@@ -35,11 +40,13 @@ export default function ChatPage() {
             }
           >
             <SelectTrigger>
-              <SelectValue placeholder="Context team (optional)" />
+              <SelectValue placeholder={translate({ en: "Context team (optional)", th: "ทีมประกอบคำถาม (ไม่บังคับ)" })} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="__none__">
-                <span className="text-muted-foreground">No team context</span>
+                <span className="text-muted-foreground">
+                  {translate({ en: "No team context", th: "ไม่ระบุทีมประกอบ" })}
+                </span>
               </SelectItem>
               {teams.map((t) => (
                 <SelectItem key={t.id} value={t.id}>

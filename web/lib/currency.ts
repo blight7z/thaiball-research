@@ -1,14 +1,14 @@
 export const EUR_TO_THB = 38;
 
-function compactNumber(value: number): string {
-  return new Intl.NumberFormat("en", {
+function compactNumber(value: number, locale: "th" | "en" = "en"): string {
+  return new Intl.NumberFormat(locale === "th" ? "th-TH" : "en", {
     notation: "compact",
     maximumFractionDigits: 1,
   }).format(value);
 }
 
-function compactEuro(value: number): string {
-  return new Intl.NumberFormat("en", {
+function compactEuro(value: number, locale: "th" | "en" = "en"): string {
+  return new Intl.NumberFormat(locale === "th" ? "th-TH" : "en", {
     style: "currency",
     currency: "EUR",
     notation: "compact",
@@ -49,13 +49,20 @@ export function resolveMarketValueEur(
 export function formatMarketValueDual(
   marketValueEur?: number | null,
   marketValueText?: string | null,
+  language: "th" | "en" = "en",
 ): string {
   const eur = resolveMarketValueEur(marketValueEur, marketValueText);
-  if (eur == null) return marketValueText || "Unavailable";
+  if (eur == null) return marketValueText || (language === "th" ? "ไม่มีข้อมูล" : "Unavailable");
 
-  const euroLabel = marketValueText || compactEuro(eur);
-  const bahtLabel = `฿${compactNumber(eur * EUR_TO_THB)}`;
+  const euroLabel = marketValueText || compactEuro(eur, language);
+  const bahtLabel = `฿${compactNumber(eur * EUR_TO_THB, language)}`;
   return `${euroLabel} · ≈${bahtLabel}`;
 }
 
 export const MARKET_VALUE_RATE_NOTE = `Approximate display rate: €1 = ฿${EUR_TO_THB}`;
+
+export function marketValueRateNote(language: "th" | "en"): string {
+  return language === "th"
+    ? `อัตราโดยประมาณสำหรับการแสดงผล: €1 = ฿${EUR_TO_THB}`
+    : MARKET_VALUE_RATE_NOTE;
+}

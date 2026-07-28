@@ -5,30 +5,33 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ServerLoading } from "@/components/ui/server-loading";
 import { ExplanationPanel } from "@/components/ai/ExplanationPanel";
+import { useLanguage, type LocalizedValue } from "@/components/i18n";
 import { TeamLogo } from "@/components/teams/TeamLogo";
 import { getTeam, getTeamPlayers, type TeamPlayer } from "@/lib/api";
 import { normalizePosition } from "@/lib/positions";
-import { formatMarketValueDual, MARKET_VALUE_RATE_NOTE } from "@/lib/currency";
+import { EUR_TO_THB, formatMarketValueDual } from "@/lib/currency";
+import { localizePreferredFoot, localizeQuotaStatus } from "@/lib/player-labels";
 import type { Team } from "@/lib/types";
 
 const TEAM_METRICS = [
-  { key: "matches_played", label: "Matches Played" },
-  { key: "average_possession", label: "Avg Possession %", dec: 1 },
-  { key: "goals_per_match", label: "Goals/Match", dec: 2 },
-  { key: "goals_conceded_per_match", label: "Goals Conceded/Match", dec: 2 },
-  { key: "shots_on_target_per_match", label: "SoT/Match", dec: 2 },
-  { key: "accurate_passes_per_match", label: "Acc. Passes/Match", dec: 1 },
-  { key: "accurate_crosses_per_match", label: "Acc. Crosses/Match", dec: 2 },
-  { key: "tackles_per_match", label: "Tackles/Match", dec: 2 },
-  { key: "interceptions_per_match", label: "Interceptions/Match", dec: 2 },
-  { key: "touches_in_opposition_box", label: "Box Touches" },
-  { key: "big_chances", label: "Big Chances" },
-  { key: "big_chances_missed", label: "Big Chances Missed" },
-  { key: "expected_goals", label: "xG", dec: 1 },
-  { key: "clean_sheets", label: "Clean Sheets" },
-  { key: "saves_per_match", label: "Saves/Match", dec: 2 },
-  { key: "fotmob_rating", label: "FotMob Rating", dec: 1 },
+  { key: "matches_played", label: { en: "Matches Played", th: "จำนวนนัด" } },
+  { key: "average_possession", label: { en: "Avg Possession %", th: "ครองบอลเฉลี่ย %" }, dec: 1 },
+  { key: "goals_per_match", label: { en: "Goals/Match", th: "ประตู/นัด" }, dec: 2 },
+  { key: "goals_conceded_per_match", label: { en: "Goals Conceded/Match", th: "เสียประตู/นัด" }, dec: 2 },
+  { key: "shots_on_target_per_match", label: { en: "SoT/Match", th: "ยิงตรงกรอบ/นัด" }, dec: 2 },
+  { key: "accurate_passes_per_match", label: { en: "Acc. Passes/Match", th: "จ่ายบอลสำเร็จ/นัด" }, dec: 1 },
+  { key: "accurate_crosses_per_match", label: { en: "Acc. Crosses/Match", th: "ครอสสำเร็จ/นัด" }, dec: 2 },
+  { key: "tackles_per_match", label: { en: "Tackles/Match", th: "แท็กเกิล/นัด" }, dec: 2 },
+  { key: "interceptions_per_match", label: { en: "Interceptions/Match", th: "ตัดบอล/นัด" }, dec: 2 },
+  { key: "touches_in_opposition_box", label: { en: "Box Touches", th: "สัมผัสบอลในเขตโทษคู่แข่ง" } },
+  { key: "big_chances", label: { en: "Big Chances", th: "โอกาสสำคัญ" } },
+  { key: "big_chances_missed", label: { en: "Big Chances Missed", th: "พลาดโอกาสสำคัญ" } },
+  { key: "expected_goals", label: { en: "xG", th: "ประตูคาดการณ์ (xG)" }, dec: 1 },
+  { key: "clean_sheets", label: { en: "Clean Sheets", th: "คลีนชีต" } },
+  { key: "saves_per_match", label: { en: "Saves/Match", th: "เซฟ/นัด" }, dec: 2 },
+  { key: "fotmob_rating", label: { en: "FotMob Rating", th: "คะแนน FotMob" }, dec: 1 },
 ];
 
 function fmt(value: unknown, decimals?: number): string {
@@ -39,6 +42,7 @@ function fmt(value: unknown, decimals?: number): string {
 }
 
 export default function TeamDetailPage() {
+  const { language, translate } = useLanguage();
   const params = useParams();
   const id = params.id as string;
   const [team, setTeam] = useState<Team | null>(null);
@@ -47,30 +51,30 @@ export default function TeamDetailPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([getTeam(id), getTeamPlayers(id)])
+    Promise.all([getTeam(id, language), getTeamPlayers(id)])
       .then(([t, p]) => {
         setTeam(t);
         setPlayers(p);
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, language]);
 
   if (loading) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <div className="h-6 w-6 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <ServerLoading className="min-h-[50vh]" />;
   }
 
   if (error || !team) {
     return (
       <div className="p-6">
         <Link href="/teams" className="text-sm text-blue-400 hover:underline flex items-center gap-1">
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Teams
+          <ArrowLeft className="h-3.5 w-3.5" /> {translate({ en: "Back to Teams", th: "กลับไปหน้าทีม" })}
         </Link>
-        <div className="mt-6 text-red-400">{error || "Team not found"}</div>
+        <div className="mt-6 text-red-400">
+          {error
+            ? translate({ en: "Team details could not be loaded.", th: "โหลดข้อมูลทีมไม่สำเร็จ" })
+            : translate({ en: "Team not found", th: "ไม่พบทีม" })}
+        </div>
       </div>
     );
   }
@@ -80,7 +84,7 @@ export default function TeamDetailPage() {
       {/* Header */}
       <div className="flex items-center gap-3">
         <Link href="/teams" className="text-sm text-blue-400 hover:underline flex items-center gap-1">
-          <ArrowLeft className="h-3.5 w-3.5" /> Back
+          <ArrowLeft className="h-3.5 w-3.5" /> {translate({ en: "Back", th: "กลับ" })}
         </Link>
       </div>
 
@@ -95,27 +99,27 @@ export default function TeamDetailPage() {
           <h1 className="text-2xl font-bold text-white">{team.name}</h1>
           <div className="flex gap-3 text-sm text-muted-foreground">
             {team.league && <span>{team.league}</span>}
-            {team.season && <span>Season {team.season}</span>}
+            {team.season && <span>{translate({ en: `Season ${team.season}`, th: `ฤดูกาล ${team.season}` })}</span>}
           </div>
         </div>
       </div>
 
       {/* Quick stat cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard label="Matches" value={team.matches_played} />
+        <StatCard label={translate({ en: "Matches", th: "นัด" })} value={team.matches_played} />
         <StatCard label="xG" value={team.expected_goals} dec={1} />
-        <StatCard label="FotMob Rating" value={team.fotmob_rating} dec={1} />
-        <StatCard label="Clean Sheets" value={team.clean_sheets} />
+        <StatCard label={translate({ en: "FotMob Rating", th: "คะแนน FotMob" })} value={team.fotmob_rating} dec={1} />
+        <StatCard label={translate({ en: "Clean Sheets", th: "คลีนชีต" })} value={team.clean_sheets} />
       </div>
 
       {/* Full metrics */}
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base font-medium text-slate-300">
-            Team Metrics
+            {translate({ en: "Team Metrics", th: "สถิติทีม" })}
           </CardTitle>
           <p className="text-xs text-muted-foreground">
-            Season statistics and performance indicators
+            {translate({ en: "Season statistics and performance indicators", th: "สถิติฤดูกาลและตัวชี้วัดผลงาน" })}
           </p>
         </CardHeader>
         <CardContent>
@@ -125,7 +129,7 @@ export default function TeamDetailPage() {
                 key={m.key}
                 className="bg-[#1e293b]/50 rounded-lg p-3 text-center"
               >
-                <p className="text-xs text-muted-foreground mb-1">{m.label}</p>
+                <p className="text-xs text-muted-foreground mb-1">{translate(m.label as LocalizedValue)}</p>
                 <p className="text-lg font-semibold text-slate-200">
                   {fmt(team[m.key as keyof Team], m.dec)}
                 </p>
@@ -140,8 +144,11 @@ export default function TeamDetailPage() {
         <ExplanationPanel
           markdown={team.tactical_summary}
           isLoading={false}
-          title="วิเคราะห์แท็กติกทีม"
-          description="สรุปรูปแบบการเล่นจากสถิติทีมในฤดูกาลที่แสดง ไม่ใช่การทำนายผลการแข่งขัน"
+          title={translate({ en: "Team tactical analysis", th: "วิเคราะห์แท็กติกทีม" })}
+          description={translate({
+            en: "A playing-style summary based on the displayed season statistics, not a match-result prediction.",
+            th: "สรุปรูปแบบการเล่นจากสถิติทีมในฤดูกาลที่แสดง ไม่ใช่การทำนายผลการแข่งขัน",
+          })}
         />
       )}
 
@@ -150,30 +157,35 @@ export default function TeamDetailPage() {
         <CardHeader className="pb-2">
           <CardTitle className="text-base font-medium text-slate-300 flex items-center gap-2">
             <Users className="h-4 w-4" />
-            Squad
+            {translate({ en: "Squad", th: "รายชื่อนักเตะ" })}
             <span className="text-xs text-muted-foreground font-normal">
-              {players.length} players in pool
+              {translate({ en: `${players.length} players in pool`, th: `${players.length} คนในฐานข้อมูล` })}
             </span>
           </CardTitle>
-          <p className="text-[10px] text-slate-500">{MARKET_VALUE_RATE_NOTE}</p>
+          <p className="text-[10px] text-slate-500">
+            {translate({
+              en: `Approximate display rate: €1 = ฿${EUR_TO_THB}`,
+              th: `อัตราแสดงผลโดยประมาณ: €1 = ฿${EUR_TO_THB}`,
+            })}
+          </p>
         </CardHeader>
         <CardContent>
           {players.length === 0 ? (
             <p className="text-sm text-muted-foreground py-4">
-              No players from this team in the scouting pool.
+              {translate({ en: "No players from this team in the scouting pool.", th: "ไม่พบนักเตะจากทีมนี้ในฐานข้อมูลสเกาต์" })}
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-muted-foreground border-b border-slate-700">
-                    <th className="pb-2 pr-3 font-medium">Player</th>
-                    <th className="pb-2 px-3 font-medium">Position</th>
-                    <th className="pb-2 px-3 font-medium">Age</th>
-                    <th className="pb-2 px-3 font-medium">Nationality</th>
-                    <th className="pb-2 px-3 font-medium">Foot</th>
-                    <th className="pb-2 px-3 font-medium">Quota</th>
-                    <th className="pb-2 pl-3 font-medium">Market Value</th>
+                    <th className="pb-2 pr-3 font-medium">{translate({ en: "Player", th: "นักเตะ" })}</th>
+                    <th className="pb-2 px-3 font-medium">{translate({ en: "Position", th: "ตำแหน่ง" })}</th>
+                    <th className="pb-2 px-3 font-medium">{translate({ en: "Age", th: "อายุ" })}</th>
+                    <th className="pb-2 px-3 font-medium">{translate({ en: "Nationality", th: "สัญชาติ" })}</th>
+                    <th className="pb-2 px-3 font-medium">{translate({ en: "Foot", th: "เท้าถนัด" })}</th>
+                    <th className="pb-2 px-3 font-medium">{translate({ en: "Quota", th: "โควตา" })}</th>
+                    <th className="pb-2 pl-3 font-medium">{translate({ en: "Market Value", th: "มูลค่าประเมิน" })}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -191,7 +203,7 @@ export default function TeamDetailPage() {
                         </Link>
                         {p.old_club && (
                           <p className="text-[10px] text-muted-foreground">
-                            from {p.old_club}
+                            {translate({ en: "from", th: "จาก" })} {p.old_club}
                           </p>
                         )}
                       </td>
@@ -205,19 +217,19 @@ export default function TeamDetailPage() {
                         {p.nationality || "—"}
                       </td>
                       <td className="py-2.5 px-3 text-slate-300">
-                        {p.preferred_foot || "—"}
+                        {localizePreferredFoot(p.preferred_foot, language)}
                       </td>
                       <td className="py-2.5 px-3">
                         {p.quota_status ? (
                           <span className="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-200">
-                            {p.quota_status}
+                            {localizeQuotaStatus(p.quota_status, language)}
                           </span>
                         ) : (
                           "—"
                         )}
                       </td>
                       <td className="py-2.5 pl-3 text-slate-300">
-                        {formatMarketValueDual(p.market_value_eur, p.market_value_text)}
+                        {formatMarketValueDual(p.market_value_eur, p.market_value_text, language)}
                       </td>
                     </tr>
                   ))}

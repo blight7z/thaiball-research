@@ -44,8 +44,9 @@ export async function getTeams() {
   return fetchJSON<Team[]>("/teams");
 }
 
-export async function getTeam(id: string) {
-  return fetchJSON<Team>(`/teams/${id}?summary=true`);
+export async function getTeam(id: string, language: "th" | "en" = "th") {
+  const params = new URLSearchParams({ summary: "true", language });
+  return fetchJSON<Team>(`/teams/${id}?${params}`);
 }
 
 export interface TeamPlayer {
@@ -127,7 +128,11 @@ export async function getPlayer(id: string) {
   return fetchJSON<Player>(`/players/${id}`);
 }
 
-export async function getScoutingReport(playerId: string, teamId?: string) {
+export async function getScoutingReport(
+  playerId: string,
+  teamId?: string,
+  language: "th" | "en" = "th",
+) {
   return fetchJSON<{
     player_id: string;
     team_id: string | null;
@@ -136,7 +141,7 @@ export async function getScoutingReport(playerId: string, teamId?: string) {
     is_mock: boolean;
   }>("/explain/report", {
     method: "POST",
-    body: JSON.stringify({ player_id: playerId, team_id: teamId ?? null }),
+    body: JSON.stringify({ player_id: playerId, team_id: teamId ?? null, language }),
   });
 }
 
@@ -215,10 +220,14 @@ export async function getCompatibilityScore(playerId: string, teamId: string) {
   });
 }
 
-export async function getCompatibilityReport(playerId: string, teamId: string) {
+export async function getCompatibilityReport(
+  playerId: string,
+  teamId: string,
+  language: "th" | "en" = "th",
+) {
   return fetchJSON<{ markdown: string }>("/compatibility/report", {
     method: "POST",
-    body: JSON.stringify({ player_id: playerId, team_id: teamId }),
+    body: JSON.stringify({ player_id: playerId, team_id: teamId, language }),
   });
 }
 

@@ -24,10 +24,12 @@ import {
 } from "@/components/ui/select";
 import { SimilarPlayersRadar } from "@/components/dashboard/SimilarPlayersRadar";
 import { SimilarityBudgetFilter } from "@/components/dashboard/SimilarityBudgetFilter";
+import { useLanguage, type Language } from "@/components/i18n";
 import { ExplanationPanel } from "@/components/ai/ExplanationPanel";
 import { LeagueTeamPicker } from "@/components/players/LeagueTeamPicker";
 import { ShortlistButton } from "@/components/shortlist/ShortlistButton";
 import { formatMarketValueDual, MARKET_VALUE_RATE_NOTE } from "@/lib/currency";
+import { localizePreferredFoot, localizeQuotaStatus } from "@/lib/player-labels";
 import {
   getTeams,
   getPlayer,
@@ -58,9 +60,114 @@ import {
   Info,
 } from "lucide-react";
 
+const DIMENSION_LABELS: Record<string, Record<Language, string>> = {
+  Finishing: { en: "Finishing", th: "การจบสกอร์" },
+  Shooting: { en: "Shooting", th: "การยิง" },
+  Creativity: { en: "Creativity", th: "การสร้างสรรค์เกม" },
+  Passing: { en: "Passing", th: "การจ่ายบอล" },
+  Progression: { en: "Progression", th: "การพาบอลขึ้นหน้า" },
+  Dribbling: { en: "Dribbling", th: "การเลี้ยงบอล" },
+  "Box Presence": { en: "Box Presence", th: "การเล่นในกรอบเขตโทษ" },
+  Pressing: { en: "Pressing", th: "การเพรสซิ่ง" },
+};
+
+const METRIC_LABELS_TH: Record<string, string> = {
+  Rating: "เรตติ้ง",
+  Matches: "จำนวนนัด",
+  Starts: "ตัวจริง",
+  Minutes: "นาทีที่ลงเล่น",
+  "Minutes / match": "นาทีต่อนัด",
+  Goals: "ประตู",
+  Assists: "แอสซิสต์",
+  "G+A": "ประตู + แอสซิสต์",
+  "Goal involvement": "การมีส่วนร่วมกับประตู",
+  xG: "ประตูคาดหวัง (xG)",
+  xGOT: "xG จากลูกยิงตรงกรอบ",
+  "Non-penalty xG": "xG ไม่รวมจุดโทษ",
+  npxG: "npxG",
+  xA: "แอสซิสต์คาดหวัง (xA)",
+  "Big chances created": "โอกาสสำคัญที่สร้าง",
+  Shots: "การยิง",
+  "Shots on target": "ยิงตรงกรอบ",
+  "Headed shots": "ลูกโหม่ง",
+  Touches: "การสัมผัสบอล",
+  "Box touches": "สัมผัสบอลในกรอบ",
+  "Chances created": "โอกาสที่สร้าง",
+  "Accurate passes": "จ่ายบอลสำเร็จ",
+  "Pass accuracy": "ความแม่นยำในการจ่าย",
+  "Accurate long balls": "บอลยาวสำเร็จ",
+  "Long-ball accuracy": "ความแม่นยำของบอลยาว",
+  "Successful crosses": "เปิดบอลสำเร็จ",
+  "Cross accuracy": "ความแม่นยำในการเปิดบอล",
+  "Successful dribbles": "เลี้ยงบอลสำเร็จ",
+  "Dribble success": "อัตราเลี้ยงบอลสำเร็จ",
+  Tackles: "การเข้าสกัด",
+  Interceptions: "การตัดบอล",
+  Recoveries: "การแย่งบอลกลับ",
+  "Defensive actions": "การเล่นเกมรับ",
+  "Duels won": "ชนะการดวล",
+  "Duel win rate": "อัตราชนะการดวล",
+  "Aerials won": "ชนะลูกกลางอากาศ",
+  "Aerial win rate": "อัตราชนะลูกกลางอากาศ",
+  "Blocked shots": "บล็อกลูกยิง",
+  Clearances: "การสกัดบอลทิ้ง",
+  "Dribbled past": "ถูกเลี้ยงผ่าน",
+  "Clean sheets": "คลีนชีต",
+  "Goals conceded on pitch": "เสียประตูขณะอยู่ในสนาม",
+  "Goals conceded": "ประตูที่เสีย",
+  "xG against": "xG ที่เสียให้คู่แข่ง",
+  "Fouls won": "เรียกฟาวล์",
+  Dispossessed: "เสียการครองบอล",
+  "Fouls committed": "ทำฟาวล์",
+  "Yellow cards": "ใบเหลือง",
+  "Red cards": "ใบแดง",
+};
+
+function localizeDimension(value: string, language: Language): string {
+  return DIMENSION_LABELS[value]?.[language] ?? value;
+}
+
+function localizeMetric(value: string, language: Language): string {
+  return language === "th" ? METRIC_LABELS_TH[value] ?? value : value;
+}
+
+function localizeValueVerdict(value: string, fallback: string, language: Language): string {
+  if (language === "en") return fallback;
+  const labels: Record<string, string> = {
+    insufficient_evidence: "ต้องมีข้อมูลเพิ่มเติม",
+    low_fit: "ความเข้ากันเชิงแท็กติกต่ำ",
+    premium_review: "ควรตรวจสอบงบประมาณ",
+    promising: "มีความคุ้มค่าน่าสนใจ",
+    balanced: "ควรสเกาต์เพิ่มเติม",
+    compare_alternatives: "ควรเปรียบเทียบตัวเลือกอื่น",
+    insufficient_data: "ข้อมูลยังไม่เพียงพอ",
+  };
+  return labels[value] ?? fallback;
+}
+
+function localizePriceBand(value: string | null, fallback: string, language: Language): string {
+  if (language === "en") return fallback;
+  const labels: Record<string, string> = {
+    budget: "ราคาค่อนข้างต่ำ",
+    mid_market: "ราคาตลาดระดับกลาง",
+    premium: "ราคาสูง",
+    top_market: "ราคากลุ่มบน",
+  };
+  return value ? labels[value] ?? fallback : fallback;
+}
+
+function localizeMarketValue(
+  marketValueEur: number | null | undefined,
+  marketValueText: string | null | undefined,
+  language: Language,
+): string {
+  return formatMarketValueDual(marketValueEur, marketValueText, language);
+}
+
 // ─── Score Gauge (large, from compatibility route) ─────────────────────────
 
 function ScoreGauge({ score, verdict }: { score: number; verdict: string }) {
+  const { translate } = useLanguage();
   const radius = 80;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (score / 100) * circumference;
@@ -107,7 +214,7 @@ function ScoreGauge({ score, verdict }: { score: number; verdict: string }) {
           style={{ transition: "stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1)" }}
         />
         <text x="100" y="66" textAnchor="middle" fill="#94a3b8" fontSize="9" fontWeight="600" fontFamily="inherit" letterSpacing="0.8">
-          TACTICAL ALIGNMENT
+          {translate({ en: "TACTICAL ALIGNMENT", th: "ความเข้ากันเชิงแท็กติก" })}
         </text>
         <text x="100" y="104" textAnchor="middle" fill="white" fontSize="36" fontWeight="bold" fontFamily="inherit">
           {Math.round(score)}
@@ -117,7 +224,15 @@ function ScoreGauge({ score, verdict }: { score: number; verdict: string }) {
         </text>
       </svg>
       <span style={{ color }} className="text-base font-semibold tracking-wide">
-        {verdict}
+        {translate({
+          en: verdict,
+          th:
+            verdict === "High Tactical Alignment" ? "ความเข้ากันเชิงแท็กติกสูง"
+              : verdict === "Good Tactical Alignment" ? "ความเข้ากันเชิงแท็กติกค่อนข้างดี"
+                : verdict === "Moderate Tactical Alignment" ? "ความเข้ากันเชิงแท็กติกปานกลาง"
+                  : verdict === "Low Tactical Alignment" ? "ความเข้ากันเชิงแท็กติกต่ำ"
+                    : verdict,
+        })}
       </span>
     </div>
   );
@@ -145,10 +260,20 @@ function ComponentBar({ label, value, weight, color }: { label: string; value: n
 // ─── Match Badge ───────────────────────────────────────────────────────────
 
 function MatchBadge({ match }: { match: "strong" | "moderate" | "weak" }) {
+  const { translate } = useLanguage();
   const cfg = {
-    strong: { cls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30", label: "Strong" },
-    moderate: { cls: "bg-amber-500/15 text-amber-400 border-amber-500/30", label: "Moderate" },
-    weak: { cls: "bg-red-500/15 text-red-400 border-red-500/30", label: "Weak" },
+    strong: {
+      cls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+      label: translate({ en: "Strong", th: "ดี" }),
+    },
+    moderate: {
+      cls: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+      label: translate({ en: "Moderate", th: "ปานกลาง" }),
+    },
+    weak: {
+      cls: "bg-red-500/15 text-red-400 border-red-500/30",
+      label: translate({ en: "Weak", th: "ควรพิจารณา" }),
+    },
   }[match];
   return (
     <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${cfg.cls}`}>
@@ -159,11 +284,11 @@ function MatchBadge({ match }: { match: "strong" | "moderate" | "weak" }) {
 
 // ─── Similar Player Card (from compatibility route) ────────────────────────
 
-function displayDate(value?: string | null): string {
+function displayDate(value?: string | null, locale = "en-GB"): string {
   if (!value) return "—";
   const parsed = new Date(`${value.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime())) return value;
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -198,6 +323,7 @@ function valueVerdictClass(verdict?: string): string {
 }
 
 function SimilarPlayerCard({ player, rank }: { player: SimilarCompatPlayer; rank: number }) {
+  const { language, translate } = useLanguage();
   const score = player.similarity_score;
   const value = player.value_assessment;
   const color = score >= 78 ? "#10b981" : score >= 62 ? "#3b82f6" : score >= 48 ? "#f59e0b" : "#ef4444";
@@ -211,16 +337,18 @@ function SimilarPlayerCard({ player, rank }: { player: SimilarCompatPlayer; rank
           <div>
             <p className="text-sm font-semibold text-slate-100">{player.name}</p>
             <p className="text-[11px] text-[var(--muted-foreground)]">
-              {player.role ?? player.position ?? "Attacker"}
+              {player.role ?? player.position ?? translate({ en: "Attacker", th: "ผู้เล่นเกมรุก" })}
               {player.nationality ? ` · ${player.nationality}` : ""}
-              {player.age ? ` · ${player.age}y` : ""}
+              {player.age ? ` · ${player.age} ${translate({ en: "years", th: "ปี" })}` : ""}
             </p>
           </div>
         </div>
         <div className="text-right shrink-0">
           <p className="text-base font-bold" style={{ color }}>{score.toFixed(1)}/100</p>
           <p className="text-[10px] text-slate-500">
-            {player.scoring_method === "v2.1-fallback" ? "V2.1 fallback" : "ML similarity"}
+            {player.scoring_method === "v2.1-fallback"
+              ? translate({ en: "V2.1 fallback", th: "ใช้ V2.1 สำรอง" })
+              : translate({ en: "ML similarity", th: "ความคล้ายจาก ML" })}
           </p>
         </div>
       </div>
@@ -230,29 +358,31 @@ function SimilarPlayerCard({ player, rank }: { player: SimilarCompatPlayer; rank
       {player.scoring_method === "learned-v3" && player.v2_1_similarity_score != null && (
         <div className="flex flex-wrap items-center justify-between gap-1 text-[10px]">
           <span className="text-slate-500">
-            8-axis visual agreement {player.v2_1_similarity_score.toFixed(1)}/100
+            {translate({ en: "8-axis visual agreement", th: "ความสอดคล้องของกราฟ 8 แกน" })} {player.v2_1_similarity_score.toFixed(1)}/100
           </span>
           {player.different_in.length > 0 && (
             <span className="text-amber-300">
-              Gaps: {player.different_in.join(", ")}
+              {translate({ en: "Gaps", th: "จุดต่าง" })}: {player.different_in.map((item) => localizeDimension(item, language)).join(", ")}
             </span>
           )}
         </div>
       )}
       <div className="flex items-center justify-between text-[10px] text-slate-500">
-        <span>{Math.round(player.minutes).toLocaleString()} minutes</span>
-        <span>comparison confidence {player.comparison_confidence.toFixed(0)}%</span>
+        <span>{Math.round(player.minutes).toLocaleString()} {translate({ en: "minutes", th: "นาที" })}</span>
+        <span>{translate({ en: "comparison confidence", th: "ความมั่นใจในการเปรียบเทียบ" })} {player.comparison_confidence.toFixed(0)}%</span>
       </div>
       <div className="flex items-center justify-between rounded-lg border border-[var(--card-border)] bg-[#0c0f1a]/45 px-3 py-2">
         <div>
-          <p className="text-[10px] uppercase tracking-wide text-slate-500">Estimated market value</p>
+          <p className="text-[10px] uppercase tracking-wide text-slate-500">
+            {translate({ en: "Estimated market value", th: "มูลค่าตลาดโดยประมาณ" })}
+          </p>
           <p className="text-sm font-semibold text-slate-100">
-            {formatMarketValueDual(player.market_value_eur, player.market_value_text)}
+            {localizeMarketValue(player.market_value_eur, player.market_value_text, language)}
           </p>
         </div>
         {value?.price_band_label && (
           <span className="rounded-full border border-slate-600/70 bg-slate-800/70 px-2 py-0.5 text-[10px] text-slate-300">
-            {value.price_band_label}
+            {localizePriceBand(value.price_band, value.price_band_label, language)}
           </span>
         )}
       </div>
@@ -260,22 +390,24 @@ function SimilarPlayerCard({ player, rank }: { player: SimilarCompatPlayer; rank
         <div className="space-y-2 rounded-lg border border-blue-500/20 bg-blue-500/[0.04] p-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <p className="text-[10px] uppercase tracking-wide text-slate-500">Relative value screen</p>
+              <p className="text-[10px] uppercase tracking-wide text-slate-500">
+                {translate({ en: "Relative value screen", th: "การประเมินความคุ้มค่าเบื้องต้น" })}
+              </p>
               <p className="text-lg font-bold text-slate-100">
                 {value.screening_score.toFixed(0)}
                 <span className="text-xs font-normal text-slate-500">/100</span>
               </p>
             </div>
             <span className={`rounded-full border px-2 py-1 text-[10px] font-semibold ${valueVerdictClass(value.verdict)}`}>
-              {value.verdict_label}
+              {localizeValueVerdict(value.verdict, value.verdict_label, language)}
             </span>
           </div>
           <div className="grid grid-cols-4 gap-1 text-center">
             {[
-              ["Tactical", value.tactical_fit_score],
-              ["Quality", value.role_quality_score],
-              ["Price", value.relative_cost_score],
-              ["Runway", value.development_runway_score],
+              [translate({ en: "Tactical", th: "แท็กติก" }), value.tactical_fit_score],
+              [translate({ en: "Quality", th: "คุณภาพ" }), value.role_quality_score],
+              [translate({ en: "Price", th: "ราคา" }), value.relative_cost_score],
+              [translate({ en: "Runway", th: "ศักยภาพ" }), value.development_runway_score],
             ].map(([label, metric]) => (
               <div key={String(label)} className="rounded-md bg-[#0c0f1a]/55 px-1 py-1.5">
                 <p className="text-[9px] text-slate-500">{label}</p>
@@ -289,31 +421,41 @@ function SimilarPlayerCard({ player, rank }: { player: SimilarCompatPlayer; rank
       )}
       {value && value.status !== "available" && value.status !== "team_required" && (
         <div className="rounded-lg border border-amber-500/20 bg-amber-500/[0.05] px-3 py-2 text-[11px] text-amber-200">
-          {value.verdict_label}
+          {localizeValueVerdict(value.verdict, value.verdict_label, language)}
         </div>
       )}
       {player.similar_in.length > 0 && (
         <div className="space-y-1">
-          <p className="text-[10px] text-slate-500 uppercase tracking-wide">Similar in</p>
+          <p className="text-[10px] text-slate-500 uppercase tracking-wide">
+            {translate({ en: "Similar in", th: "คล้ายกันด้าน" })}
+          </p>
           <div className="flex flex-wrap gap-1">
             {player.similar_in.slice(0, 4).map((t) => (
-              <span key={t} className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-400">{t}</span>
+              <span key={t} className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-400">
+                {localizeDimension(t, language)}
+              </span>
             ))}
           </div>
         </div>
       )}
       {player.different_in.length > 0 && (
         <div className="space-y-1">
-          <p className="text-[10px] text-slate-500 uppercase tracking-wide">Different in</p>
+          <p className="text-[10px] text-slate-500 uppercase tracking-wide">
+            {translate({ en: "Different in", th: "ต่างกันด้าน" })}
+          </p>
           <div className="flex flex-wrap gap-1">
             {player.different_in.slice(0, 3).map((t) => (
-              <span key={t} className="rounded-full bg-red-500/10 border border-red-500/20 px-2 py-0.5 text-[10px] text-red-400">{t}</span>
+              <span key={t} className="rounded-full bg-red-500/10 border border-red-500/20 px-2 py-0.5 text-[10px] text-red-400">
+                {localizeDimension(t, language)}
+              </span>
             ))}
           </div>
         </div>
       )}
       {player.current_team && (
-        <p className="text-[10px] text-slate-500">Current team: <span className="text-slate-400">{player.current_team}</span></p>
+        <p className="text-[10px] text-slate-500">
+          {translate({ en: "Current team", th: "ทีมปัจจุบัน" })}: <span className="text-slate-400">{player.current_team}</span>
+        </p>
       )}
       <div className="flex justify-end border-t border-[var(--card-border)] pt-3">
         <ShortlistButton player={player} compact />
@@ -383,6 +525,8 @@ function PlayerSnapshotCard({
   loading: boolean;
   error: string | null;
 }) {
+  const { language, translate } = useLanguage();
+  const dateLocale = language === "th" ? "th-TH" : "en-GB";
   const club = player.old_club ?? player.new_team;
   const league = player.old_league ?? player.new_league;
   const hasGoalRate =
@@ -396,7 +540,7 @@ function PlayerSnapshotCard({
     metrics: Array<{ label: string; value: string }>;
   }> = [
     {
-      title: "Playing time",
+      title: translate({ en: "Playing time", th: "เวลาลงเล่น" }),
       metrics: [
         { label: "Rating", value: displayStat(player.before_rating, 2) },
         { label: "Matches", value: displayStat(player.before_matches) },
@@ -406,7 +550,7 @@ function PlayerSnapshotCard({
       ],
     },
     {
-      title: "Attacking output & expected goals",
+      title: translate({ en: "Attacking output & expected goals", th: "ผลงานเกมรุกและประตูคาดหวัง" }),
       metrics: [
         { label: "Goals", value: displayStat(player.before_goals) },
         { label: "Goals /90", value: displayStat(player.before_goals_per90, 2) },
@@ -427,7 +571,7 @@ function PlayerSnapshotCard({
       ],
     },
     {
-      title: "Shooting & box presence",
+      title: translate({ en: "Shooting & box presence", th: "การยิงและการเล่นในกรอบ" }),
       metrics: [
         { label: "Shots", value: displayStat(player.before_shots) },
         { label: "Shots /90", value: displayStat(player.before_shots_per90, 2) },
@@ -442,7 +586,7 @@ function PlayerSnapshotCard({
       ],
     },
     {
-      title: "Passing, creation & carrying",
+      title: translate({ en: "Passing, creation & carrying", th: "การจ่ายบอล สร้างสรรค์ และพาบอล" }),
       metrics: [
         { label: "Chances created", value: displayStat(player.before_chances_created) },
         { label: "Chances created /90", value: displayStat(player.before_chances_created_per90, 2) },
@@ -461,7 +605,7 @@ function PlayerSnapshotCard({
       ],
     },
     {
-      title: "Defending & duels",
+      title: translate({ en: "Defending & duels", th: "เกมรับและการดวล" }),
       metrics: [
         { label: "Tackles", value: displayStat(player.before_tackles) },
         { label: "Tackles /90", value: displayStat(player.before_tackles_per90, 2) },
@@ -492,7 +636,7 @@ function PlayerSnapshotCard({
       ],
     },
     {
-      title: "Possession & discipline",
+      title: translate({ en: "Possession & discipline", th: "การครองบอลและวินัย" }),
       metrics: [
         { label: "Fouls won", value: displayStat(player.before_fouls_won) },
         { label: "Fouls won /90", value: displayStat(player.before_fouls_won_per90, 2) },
@@ -524,13 +668,13 @@ function PlayerSnapshotCard({
               )}
             </div>
             <p className="mt-1 text-sm text-slate-400">
-              {club ?? "Unknown club"}
+              {club ?? translate({ en: "Unknown club", th: "ไม่ทราบสโมสร" })}
               {league ? ` · ${league}` : ""}
               {player.season ? ` · ${player.season}` : ""}
             </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               <Badge className="border-blue-500/25 bg-blue-500/10 text-[10px] text-blue-300">
-                {player.position_code ?? player.position ?? "Unknown role"}
+                {player.position_code ?? player.position ?? translate({ en: "Unknown role", th: "ไม่ทราบตำแหน่ง" })}
               </Badge>
               {player.nationality && (
                 <Badge className="border-slate-700 bg-transparent text-[10px] text-slate-300">
@@ -539,30 +683,35 @@ function PlayerSnapshotCard({
               )}
               {player.age != null && (
                 <Badge className="border-slate-700 bg-transparent text-[10px] text-slate-300">
-                  Age {displayStat(player.age)}
+                  {translate({ en: "Age", th: "อายุ" })} {displayStat(player.age)}
                 </Badge>
               )}
             </div>
             {player.all_positions && (
               <p className="mt-2 text-[11px] text-slate-500">
-                Positions: {player.all_positions}
+                {translate({ en: "Positions", th: "ตำแหน่งที่เล่น" })}: {player.all_positions}
               </p>
             )}
           </div>
 
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] p-3 md:text-right">
             <p className="text-[10px] font-medium uppercase tracking-wider text-emerald-400/80">
-              Estimated market value
+              {translate({ en: "Estimated market value", th: "มูลค่าตลาดโดยประมาณ" })}
             </p>
             <p className="mt-1 text-2xl font-bold tracking-tight text-emerald-300">
-              {formatMarketValueDual(player.market_value_eur, player.market_value_text)}
+              {localizeMarketValue(player.market_value_eur, player.market_value_text, language)}
             </p>
             <p className="mt-1 text-[10px] text-slate-500">
               {player.market_value_date
-                ? `Valuation date ${displayDate(player.market_value_date)}`
-                : "Valuation date unavailable"}
+                ? `${translate({ en: "Valuation date", th: "วันที่ประเมิน" })} ${displayDate(player.market_value_date, dateLocale)}`
+                : translate({ en: "Valuation date unavailable", th: "ไม่มีวันที่ประเมิน" })}
             </p>
-            <p className="mt-1 text-[9px] text-slate-600">{MARKET_VALUE_RATE_NOTE}</p>
+            <p className="mt-1 text-[9px] text-slate-600">
+              {translate({
+                en: MARKET_VALUE_RATE_NOTE,
+                th: "อัตราแสดงผลโดยประมาณ: €1 = ฿38",
+              })}
+            </p>
           </div>
         </div>
       </CardHeader>
@@ -570,12 +719,12 @@ function PlayerSnapshotCard({
       <CardContent className="space-y-4 pt-4">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
           {[
-            ["Date of birth", displayDate(player.birth_date)],
-            ["Height", player.height_cm != null ? `${displayStat(player.height_cm)} cm` : "—"],
-            ["Preferred foot", player.preferred_foot ?? "—"],
-            ["Contract until", displayDate(player.contract_end)],
-            ["Source country", player.old_country ?? player.source_country ?? "—"],
-            ["Quota status", player.quota_status ?? "—"],
+            [translate({ en: "Date of birth", th: "วันเกิด" }), displayDate(player.birth_date, dateLocale)],
+            [translate({ en: "Height", th: "ส่วนสูง" }), player.height_cm != null ? `${displayStat(player.height_cm)} ${translate({ en: "cm", th: "ซม." })}` : "—"],
+            [translate({ en: "Preferred foot", th: "เท้าข้างถนัด" }), localizePreferredFoot(player.preferred_foot, language)],
+            [translate({ en: "Contract until", th: "สัญญาถึง" }), displayDate(player.contract_end, dateLocale)],
+            [translate({ en: "Source country", th: "ประเทศต้นทาง" }), player.old_country ?? player.source_country ?? "—"],
+            [translate({ en: "Quota status", th: "สถานะโควตา" }), localizeQuotaStatus(player.quota_status, language)],
           ].map(([label, value]) => (
             <div key={label} className="rounded-lg border border-[var(--card-border)] bg-[#0c0f1a]/40 px-3 py-2.5">
               <p className="text-[9px] uppercase tracking-wide text-slate-500">{label}</p>
@@ -586,9 +735,9 @@ function PlayerSnapshotCard({
 
         <details open className="group overflow-hidden rounded-xl border border-[var(--card-border)] bg-[#0c0f1a]/25">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/[0.03]">
-            <span>Full season statistics</span>
+            <span>{translate({ en: "Full season statistics", th: "สถิติเต็มฤดูกาล" })}</span>
             <span className="flex items-center gap-2 text-[10px] font-normal text-slate-500">
-              {metricCount} metrics · {player.season ?? "season unavailable"}
+              {metricCount} {translate({ en: "metrics", th: "รายการ" })} · {player.season ?? translate({ en: "season unavailable", th: "ไม่มีข้อมูลฤดูกาล" })}
               <ChevronRight className="h-3.5 w-3.5 transition-transform group-open:rotate-90" />
             </span>
           </summary>
@@ -611,14 +760,14 @@ function PlayerSnapshotCard({
                       </h3>
                     </div>
                     <span className="shrink-0 text-[10px] text-slate-600">
-                      {group.metrics.length} metrics
+                      {group.metrics.length} {translate({ en: "metrics", th: "รายการ" })}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-[minmax(0,1fr)_92px_82px] border-b border-white/[0.05] bg-[#0c0f1a]/45 px-4 py-2 text-[9px] font-medium uppercase tracking-wider text-slate-600 sm:grid-cols-[minmax(0,1fr)_130px_110px]">
-                    <span>Metric</span>
-                    <span className="text-right">Season / rate</span>
-                    <span className="text-right">Per 90</span>
+                    <span>{translate({ en: "Metric", th: "ตัวชี้วัด" })}</span>
+                    <span className="text-right">{translate({ en: "Season / rate", th: "ฤดูกาล / อัตรา" })}</span>
+                    <span className="text-right">{translate({ en: "Per 90", th: "ต่อ 90 นาที" })}</span>
                   </div>
 
                   <div className="divide-y divide-white/[0.045]">
@@ -630,7 +779,7 @@ function PlayerSnapshotCard({
                         }`}
                       >
                         <span className="min-w-0 truncate pr-3 text-[11px] text-slate-400" title={row.label}>
-                          {row.label}
+                          {localizeMetric(row.label, language)}
                         </span>
                         <span className="text-right font-semibold tabular-nums text-slate-200">
                           {row.seasonValue ?? "—"}
@@ -648,12 +797,18 @@ function PlayerSnapshotCard({
         </details>
 
         <p className="text-[10px] text-slate-600">
-          Season totals and per-90 rates come from the latest available source snapshot. A dash means that metric was not supplied for this player.
+          {translate({
+            en: "Season totals and per-90 rates come from the latest available source snapshot. A dash means that metric was not supplied for this player.",
+            th: "ยอดรวมฤดูกาลและอัตราต่อ 90 นาทีมาจากข้อมูลล่าสุดที่มี เครื่องหมายขีดหมายถึงไม่มีข้อมูลตัวชี้วัดนั้นสำหรับผู้เล่นรายนี้",
+          })}
         </p>
 
         {error && (
           <div className="rounded-lg border border-amber-500/20 bg-amber-500/[0.06] px-3 py-2 text-[10px] text-amber-300">
-            Full profile could not be loaded. Showing the available search data.
+            {translate({
+              en: "Full profile could not be loaded. Showing the available search data.",
+              th: "โหลดโปรไฟล์ฉบับเต็มไม่ได้ จึงแสดงข้อมูลการค้นหาที่มีอยู่",
+            })}
           </div>
         )}
       </CardContent>
@@ -662,6 +817,7 @@ function PlayerSnapshotCard({
 }
 
 export default function DashboardPage() {
+  const { language, translate } = useLanguage();
   type ResultTab = "overview" | "profile" | "tactical" | "similar" | "report";
   // shared data
   const [teams, setTeams] = useState<Team[]>([]);
@@ -696,6 +852,7 @@ export default function DashboardPage() {
   const searchRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const browseRequestRef = useRef(0);
+  const reportRequestRef = useRef<string | null>(null);
 
   useEffect(() => {
     getTeams()
@@ -715,9 +872,11 @@ export default function DashboardPage() {
       .then((player) => {
         if (active) setSelectedPlayerDetail(player);
       })
-      .catch((err: unknown) => {
+      .catch(() => {
         if (!active) return;
-        setPlayerDetailError(err instanceof Error ? err.message : "Failed to load player profile.");
+        setPlayerDetailError(
+          translate({ en: "Failed to load player profile.", th: "โหลดโปรไฟล์ผู้เล่นไม่สำเร็จ" }),
+        );
       })
       .finally(() => {
         if (active) setPlayerDetailLoading(false);
@@ -726,7 +885,7 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [selectedPlayerId]);
+  }, [language, selectedPlayerId, translate]);
 
   const handleSelectPlayer = (player: Player) => {
     setSelectedPlayer(player);
@@ -801,11 +960,17 @@ export default function DashboardPage() {
 
   const handleAnalyze = async () => {
     if (!selectedPlayer) {
-      setSetupError("Select a player before running the analysis.");
+      setSetupError(translate({
+        en: "Select a player before running the analysis.",
+        th: "กรุณาเลือกผู้เล่นก่อนเริ่มวิเคราะห์",
+      }));
       return;
     }
     if (!selectedTeam) {
-      setSetupError("Choose the target Thai League team in the first field above.");
+      setSetupError(translate({
+        en: "Choose the target Thai League team in the first field above.",
+        th: "กรุณาเลือกทีมไทยลีกเป้าหมายในช่องแรก",
+      }));
       return;
     }
     setSetupError(null);
@@ -823,8 +988,10 @@ export default function DashboardPage() {
       getSimilarityReport(selectedPlayer.id, 10, selectedTeam, similarityBudget)
         .then(setSimilarityReport).catch(() => {}).finally(() => setLoadingSimilar(false));
 
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to compute compatibility score.");
+    } catch {
+      setError(
+        translate({ en: "Failed to compute compatibility score.", th: "คำนวณคะแนนความเข้ากันไม่สำเร็จ" }),
+      );
     } finally {
       setLoading(false);
     }
@@ -842,33 +1009,53 @@ export default function DashboardPage() {
 
   const handleTabChange = (tab: ResultTab) => {
     setActiveTab(tab);
-    if (
-      tab === "report"
-      && !explanation
-      && !isExplaining
-      && selectedPlayer
-      && selectedTeam
-    ) {
-      setIsExplaining(true);
-      setExplainError(null);
-      getCompatibilityReport(selectedPlayer.id, selectedTeam)
-        .then((result) => setExplanation(result.markdown))
-        .catch((err: unknown) => {
-          setExplainError(err instanceof Error ? err.message : "Failed to build report.");
-        })
-        .finally(() => setIsExplaining(false));
-    }
   };
 
+  useEffect(() => {
+    if (activeTab !== "report" || !selectedPlayerId || !selectedTeam) return;
+
+    const requestKey = `${selectedPlayerId}:${selectedTeam}:${language}`;
+    if (reportRequestRef.current === requestKey) return;
+    reportRequestRef.current = requestKey;
+
+    let active = true;
+    setExplanation(null);
+    setIsExplaining(true);
+    setExplainError(null);
+    getCompatibilityReport(selectedPlayerId, selectedTeam, language)
+      .then((result) => {
+        if (active) setExplanation(result.markdown);
+      })
+      .catch(() => {
+        if (active) {
+          setExplainError(
+            translate({ en: "Failed to build report.", th: "สร้างรายงานไม่สำเร็จ" }),
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsExplaining(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [activeTab, language, selectedPlayerId, selectedTeam, translate]);
+
   const radarData = compatibility?.dim_alignment.map((d) => ({
-    dimension: d.dimension.length > 14 ? d.dimension.substring(0, 12) + "…" : d.dimension,
+    dimension: (() => {
+      const localized = localizeDimension(d.dimension, language);
+      return localized.length > 18 ? `${localized.substring(0, 16)}…` : localized;
+    })(),
     Player: Math.round(d.player_projected),
     Threshold: Math.round(d.team_requirement),
   })) ?? [];
 
   const similarPlayers: SimilarCompatPlayer[] = similarityReport?.results ?? [];
-  const selectedTeamName = teams.find((team) => team.id === selectedTeam)?.name ?? "Selected team";
-  const playerRole = compatibility?.player_profile?.role ?? "attacker";
+  const selectedTeamName = teams.find((team) => team.id === selectedTeam)?.name
+    ?? translate({ en: "Selected team", th: "ทีมที่เลือก" });
+  const playerRole = compatibility?.player_profile?.role
+    ?? translate({ en: "attacker", th: "ผู้เล่นเกมรุก" });
   const orderedDimensions = compatibility
     ? [...compatibility.dim_alignment].sort((a, b) => (b.importance ?? 0) - (a.importance ?? 0))
     : [];
@@ -893,9 +1080,14 @@ export default function DashboardPage() {
           <Target className="h-5 w-5 text-blue-400" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Team Compatibility Engine</h1>
+          <h1 className="text-2xl font-bold text-white tracking-tight">
+            {translate({ en: "Team Compatibility Engine", th: "ระบบวิเคราะห์ความเข้ากันกับทีม" })}
+          </h1>
           <p className="text-sm text-[var(--muted-foreground)] mt-0.5">
-            Analyse how well a player fits a team&apos;s tactical identity
+            {translate({
+              en: "Analyse how well a player fits a team's tactical identity",
+              th: "วิเคราะห์ว่าผู้เล่นเข้ากับรูปแบบแท็กติกของทีมเพียงใด",
+            })}
           </p>
         </div>
       </div>
@@ -909,7 +1101,7 @@ export default function DashboardPage() {
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold text-slate-300 flex items-center gap-2">
                 <Target className="h-4 w-4 text-blue-400" />
-                Analysis Setup
+                {translate({ en: "Analysis Setup", th: "ตั้งค่าการวิเคราะห์" })}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -917,7 +1109,9 @@ export default function DashboardPage() {
 
               {/* Target Team */}
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Select Team</label>
+                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">
+                  {translate({ en: "Select Team", th: "เลือกทีมเป้าหมาย" })}
+                </label>
                 <Select
                   value={selectedTeam ?? ""}
                   onValueChange={(v) => {
@@ -926,8 +1120,11 @@ export default function DashboardPage() {
                   }}
                   disabled={teamsLoading}
                 >
-                  <SelectTrigger aria-label="Target team" className="h-10 text-sm bg-[#1e293b]/50 border-[var(--card-border)]">
-                    <SelectValue placeholder="Choose a team…" />
+                  <SelectTrigger
+                    aria-label={translate({ en: "Target team", th: "ทีมเป้าหมาย" })}
+                    className="h-10 text-sm bg-[#1e293b]/50 border-[var(--card-border)]"
+                  >
+                    <SelectValue placeholder={translate({ en: "Choose a team…", th: "เลือกทีม…" })} />
                   </SelectTrigger>
                   <SelectContent>
                     {teams.map((t) => (
@@ -939,7 +1136,9 @@ export default function DashboardPage() {
 
               {/* Player search */}
               <div className="space-y-1.5" ref={searchRef}>
-                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Search Player</label>
+                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">
+                  {translate({ en: "Search Player", th: "ค้นหาผู้เล่น" })}
+                </label>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 pointer-events-none" />
                   <input
@@ -947,7 +1146,7 @@ export default function DashboardPage() {
                     value={playerQuery}
                     onChange={(e) => handlePlayerSearch(e.target.value)}
                     onFocus={() => playerResults.length > 0 && setShowDropdown(true)}
-                    placeholder="Search by name…"
+                    placeholder={translate({ en: "Search by name…", th: "ค้นหาด้วยชื่อ…" })}
                     className="w-full h-10 pl-9 pr-3 rounded-lg text-sm bg-[#1e293b]/50 border border-[var(--card-border)] text-slate-200 placeholder:text-slate-500 outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/30 transition-colors"
                   />
                   {showDropdown && playerResults.length > 0 && (
@@ -964,7 +1163,7 @@ export default function DashboardPage() {
                           <div>
                             <p className="text-sm text-slate-200 font-medium">{p.name}</p>
                             <p className="text-[10px] text-slate-500">
-                              {p.nationality ?? "—"}{p.age ? ` · ${p.age}y` : ""}
+                              {p.nationality ?? "—"}{p.age ? ` · ${p.age} ${translate({ en: "years", th: "ปี" })}` : ""}
                             </p>
                           </div>
                         </button>
@@ -983,7 +1182,9 @@ export default function DashboardPage() {
               {/* Divider */}
               <div className="flex items-center gap-3">
                 <div className="flex-1 h-px bg-[var(--card-border)]" />
-                <span className="text-[10px] text-slate-500 uppercase tracking-wider">or browse by team</span>
+                <span className="text-[10px] text-slate-500 uppercase tracking-wider">
+                  {translate({ en: "or browse by team", th: "หรือเลือกผู้เล่นตามทีม" })}
+                </span>
                 <div className="flex-1 h-px bg-[var(--card-border)]" />
               </div>
 
@@ -994,8 +1195,8 @@ export default function DashboardPage() {
                   team={browseTeam || undefined}
                   onLeagueChange={handleBrowseLeagueChange}
                   onTeamChange={handleBrowseTeamChange}
-                  leagueLabel="Player League"
-                  teamLabel="Player Team"
+                  leagueLabel={translate({ en: "Player League", th: "ลีกของผู้เล่น" })}
+                  teamLabel={translate({ en: "Player Team", th: "ทีมของผู้เล่น" })}
                   allowAllLeagues={false}
                 />
 
@@ -1005,7 +1206,9 @@ export default function DashboardPage() {
                       <div className="h-4 w-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
                     </div>
                   ) : teamPlayers.length === 0 ? (
-                    <p className="text-xs text-muted-foreground py-2">No players found.</p>
+                    <p className="text-xs text-muted-foreground py-2">
+                      {translate({ en: "No players found.", th: "ไม่พบผู้เล่น" })}
+                    </p>
                   ) : (
                     <div className="max-h-48 overflow-y-auto rounded-lg border border-[var(--card-border)] bg-[#111827]/60 divide-y divide-[var(--card-border)]">
                       {teamPlayers.map((p) => (
@@ -1022,7 +1225,7 @@ export default function DashboardPage() {
                           <div className="flex-1 min-w-0">
                             <p className="text-xs text-slate-200 font-medium truncate">{p.name}</p>
                             <p className="text-[10px] text-slate-500">
-                              {p.nationality ?? "—"}{p.age ? ` · ${p.age}y` : ""}
+                              {p.nationality ?? "—"}{p.age ? ` · ${p.age} ${translate({ en: "years", th: "ปี" })}` : ""}
                             </p>
                           </div>
                           {selectedPlayer?.id === p.id && (
@@ -1044,12 +1247,12 @@ export default function DashboardPage() {
                 {loading ? (
                   <>
                     <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Analysing…
+                    {translate({ en: "Analysing…", th: "กำลังวิเคราะห์…" })}
                   </>
                 ) : (
                   <>
                     <Target className="h-4 w-4" />
-                    Analyse Compatibility
+                    {translate({ en: "Analyse Compatibility", th: "วิเคราะห์ความเข้ากัน" })}
                   </>
                 )}
               </Button>
@@ -1058,10 +1261,19 @@ export default function DashboardPage() {
                 selectedPlayer && selectedTeam ? "text-emerald-400" : "text-slate-500"
               }`}>
                 {selectedPlayer && selectedTeam
-                  ? `Ready to analyse ${selectedPlayer.name} for ${selectedTeamName}.`
+                  ? translate({
+                      en: `Ready to analyse ${selectedPlayer.name} for ${selectedTeamName}.`,
+                      th: `พร้อมวิเคราะห์ ${selectedPlayer.name} สำหรับ ${selectedTeamName}`,
+                    })
                   : selectedPlayer
-                    ? "Player selected. Choose the target team above to continue."
-                    : "Choose a target team and a player to run compatibility analysis."}
+                    ? translate({
+                        en: "Player selected. Choose the target team above to continue.",
+                        th: "เลือกผู้เล่นแล้ว กรุณาเลือกทีมเป้าหมายด้านบนเพื่อดำเนินการต่อ",
+                      })
+                    : translate({
+                        en: "Choose a target team and a player to run compatibility analysis.",
+                        th: "เลือกทีมเป้าหมายและผู้เล่นเพื่อเริ่มวิเคราะห์ความเข้ากัน",
+                      })}
               </p>
 
               {setupError && (
@@ -1084,7 +1296,12 @@ export default function DashboardPage() {
 
         {/* ── Right Panel — Results ──────────────────────────────────── */}
         <div className="space-y-5">
-          {loading && <Spinner label="Computing compatibility score…" />}
+          {loading && (
+            <Spinner label={translate({
+              en: "Computing compatibility score…",
+              th: "กำลังคำนวณคะแนนความเข้ากัน…",
+            })} />
+          )}
 
           {!loading && !compatibility && !error && (
             <div className="flex flex-col items-center justify-center h-full min-h-[400px] text-center space-y-4 rounded-xl border border-dashed border-[var(--card-border)] bg-[var(--card)]/30 p-12">
@@ -1092,14 +1309,22 @@ export default function DashboardPage() {
                 <Target className="h-7 w-7 text-blue-400/60" />
               </div>
               <div>
-                <p className="text-slate-300 font-medium">Select a team and player to begin</p>
+                <p className="text-slate-300 font-medium">
+                  {translate({ en: "Select a team and player to begin", th: "เลือกทีมและผู้เล่นเพื่อเริ่มต้น" })}
+                </p>
                 <p className="text-sm text-slate-500 mt-1">
-                  The engine will compare a role profile with the team&apos;s tactical requirements
+                  {translate({
+                    en: "The engine will compare a role profile with the team's tactical requirements",
+                    th: "ระบบจะเปรียบเทียบโปรไฟล์ตามบทบาทกับความต้องการเชิงแท็กติกของทีม",
+                  })}
                 </p>
               </div>
               <div className="flex items-center gap-2 text-xs text-slate-600">
                 <ChevronRight className="h-3.5 w-3.5" />
-                Role-aware percentiles · transparent requirement gaps · data confidence
+                {translate({
+                  en: "Role-aware percentiles · transparent requirement gaps · data confidence",
+                  th: "เปอร์เซ็นไทล์ตามบทบาท · แสดงช่องว่างอย่างโปร่งใส · ระดับความมั่นใจของข้อมูล",
+                })}
               </div>
             </div>
           )}
@@ -1109,11 +1334,11 @@ export default function DashboardPage() {
 
               <div className="flex gap-1 overflow-x-auto rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-1.5">
                 {([
-                  ["overview", "Overview"],
-                  ["profile", "Player Profile"],
-                  ["tactical", "Tactical Alignment"],
-                  ["similar", "Similar Players"],
-                  ["report", "Report"],
+                  ["overview", translate({ en: "Overview", th: "ภาพรวม" })],
+                  ["profile", translate({ en: "Player Profile", th: "โปรไฟล์ผู้เล่น" })],
+                  ["tactical", translate({ en: "Tactical Alignment", th: "ความเข้ากันเชิงแท็กติก" })],
+                  ["similar", translate({ en: "Similar Players", th: "ผู้เล่นที่คล้ายกัน" })],
+                  ["report", translate({ en: "Report", th: "รายงาน" })],
                 ] as const).map(([tab, label]) => (
                   <button
                     key={tab}
@@ -1150,20 +1375,40 @@ export default function DashboardPage() {
                         verdict={compatibility.verdict}
                       />
                       <p className="text-center text-[11px] text-slate-500">
-                        Tactical scouting index — not a transfer-success probability
+                        {translate({
+                          en: "Tactical scouting index — not a transfer-success probability",
+                          th: "ดัชนีช่วยสเกาต์ด้านแท็กติก — ไม่ใช่ความน่าจะเป็นของความสำเร็จในการย้ายทีม",
+                        })}
                       </p>
                     </div>
                     <div className="space-y-4">
                       <div>
-                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Supporting Context</p>
+                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
+                          {translate({ en: "Supporting Context", th: "ข้อมูลประกอบ" })}
+                        </p>
                         <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
-                          Tactical Requirement Fit is the headline score. The radar and Dimension Alignment table explain how it was calculated.
+                          {translate({
+                            en: "Tactical Requirement Fit is the headline score. The radar and role requirements explain how it was calculated.",
+                            th: "คะแนนหลักคือความเข้ากันกับความต้องการเชิงแท็กติก โดยกราฟเรดาร์และรายการความต้องการตามบทบาทช่วยอธิบายที่มาของคะแนน",
+                          })}
                         </p>
                       </div>
-                      <ComponentBar label="Role Quality" value={compatibility.components.quality_score} weight="context only" color="#8b5cf6" />
-                      <ComponentBar label="Sample Reliability" value={compatibility.components.readiness_score} weight="not scored" color="#06b6d4" />
+                      <ComponentBar
+                        label={translate({ en: "Role Quality", th: "คุณภาพตามบทบาท" })}
+                        value={compatibility.components.quality_score}
+                        weight={translate({ en: "context only", th: "ข้อมูลประกอบ" })}
+                        color="#8b5cf6"
+                      />
+                      <ComponentBar
+                        label={translate({ en: "Sample Reliability", th: "ความน่าเชื่อถือของตัวอย่าง" })}
+                        value={compatibility.components.readiness_score}
+                        weight={translate({ en: "not scored", th: "ไม่คิดคะแนน" })}
+                        color="#06b6d4"
+                      />
                       <div className="flex items-center justify-between border-t border-[var(--card-border)] pt-3 text-xs">
-                        <span className="text-slate-500">Data Confidence (not scored)</span>
+                        <span className="text-slate-500">
+                          {translate({ en: "Data Confidence (not scored)", th: "ความมั่นใจของข้อมูล (ไม่คิดคะแนน)" })}
+                        </span>
                         <span className="font-mono text-slate-300">{compatibility.components.data_confidence.toFixed(0)}%</span>
                       </div>
                     </div>
@@ -1179,18 +1424,27 @@ export default function DashboardPage() {
                   <CardHeader className="pb-0">
                     <CardTitle className="text-sm font-semibold text-slate-300 flex items-center gap-2">
                       <Activity className="h-4 w-4 text-blue-400" />
-                      Role Fit Profile
+                      {translate({ en: "Role Fit Profile", th: "โปรไฟล์ความเหมาะสมตามบทบาท" })}
                     </CardTitle>
                     <p className="text-xs text-[var(--muted-foreground)]">
-                      Blue is {selectedPlayer?.name}&apos;s percentile; orange is the {selectedTeamName} threshold for {playerRole}
+                      {translate({
+                        en: `Blue is ${selectedPlayer?.name}'s percentile; orange is the ${selectedTeamName} threshold for ${playerRole}`,
+                        th: `สีน้ำเงินคือเปอร์เซ็นไทล์ของ ${selectedPlayer?.name} ส่วนสีส้มคือเกณฑ์ของ ${selectedTeamName} สำหรับบทบาท ${playerRole}`,
+                      })}
                     </p>
                     <div className="flex flex-wrap gap-2 pt-2">
                       <Badge className="bg-emerald-500/10 border-emerald-500/20 text-emerald-400 text-[11px]">
-                        {metThresholdCount}/8 thresholds met
+                        {translate({
+                          en: `${metThresholdCount}/8 thresholds met`,
+                          th: `ผ่านเกณฑ์ ${metThresholdCount}/8 ด้าน`,
+                        })}
                       </Badge>
                       {majorGapCount > 0 && (
                         <Badge className="bg-amber-500/10 border-amber-500/20 text-amber-400 text-[11px]">
-                          {majorGapCount} major {majorGapCount === 1 ? "gap" : "gaps"}
+                          {translate({
+                            en: `${majorGapCount} major ${majorGapCount === 1 ? "gap" : "gaps"}`,
+                            th: `ช่องว่างสำคัญ ${majorGapCount} ด้าน`,
+                          })}
                         </Badge>
                       )}
                     </div>
@@ -1199,7 +1453,10 @@ export default function DashboardPage() {
                     <div
                       className="min-w-0 w-full"
                       role="img"
-                      aria-label={`${selectedPlayer?.name} percentile profile compared with the ${selectedTeamName} ${playerRole} role threshold`}
+                      aria-label={translate({
+                        en: `${selectedPlayer?.name} percentile profile compared with the ${selectedTeamName} ${playerRole} role threshold`,
+                        th: `เปรียบเทียบโปรไฟล์เปอร์เซ็นไทล์ของ ${selectedPlayer?.name} กับเกณฑ์บทบาท ${playerRole} ของ ${selectedTeamName}`,
+                      })}
                     >
                       <ResponsiveContainer
                         width="100%"
@@ -1211,8 +1468,22 @@ export default function DashboardPage() {
                           <PolarGrid stroke="#1e293b" />
                           <PolarAngleAxis dataKey="dimension" tick={{ fill: "#94a3b8", fontSize: 11 }} />
                           <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                          <Radar name="Player percentile" dataKey="Player" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.22} strokeWidth={2} />
-                          <Radar name="Role threshold" dataKey="Threshold" stroke="#f97316" fill="#f97316" fillOpacity={0.10} strokeWidth={2} />
+                          <Radar
+                            name={translate({ en: "Player percentile", th: "เปอร์เซ็นไทล์ผู้เล่น" })}
+                            dataKey="Player"
+                            stroke="#3b82f6"
+                            fill="#3b82f6"
+                            fillOpacity={0.22}
+                            strokeWidth={2}
+                          />
+                          <Radar
+                            name={translate({ en: "Role threshold", th: "เกณฑ์ตามบทบาท" })}
+                            dataKey="Threshold"
+                            stroke="#f97316"
+                            fill="#f97316"
+                            fillOpacity={0.10}
+                            strokeWidth={2}
+                          />
                           <Tooltip
                             contentStyle={{ background: "#111827", border: "1px solid #1e293b", borderRadius: 8, fontSize: 12 }}
                             itemStyle={{ color: "#e2e8f0" }}
@@ -1223,7 +1494,10 @@ export default function DashboardPage() {
                       </ResponsiveContainer>
                     </div>
                     <p className="text-[11px] text-slate-500 text-center">
-                      The lines do not need to overlap. Blue above orange meets the role threshold; high-priority axes affect the score more.
+                      {translate({
+                        en: "The lines do not need to overlap. Blue above orange meets the role threshold; high-priority axes affect the score more.",
+                        th: "เส้นไม่จำเป็นต้องทับกัน หากสีน้ำเงินสูงกว่าสีส้มแปลว่าผ่านเกณฑ์ตามบทบาท และแกนที่มีความสำคัญสูงจะส่งผลต่อคะแนนมากกว่า",
+                      })}
                     </p>
                   </CardContent>
                 </Card>
@@ -1232,65 +1506,72 @@ export default function DashboardPage() {
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-semibold text-slate-300 flex items-center gap-2">
                       <TrendingUp className="h-4 w-4 text-blue-400" />
-                      Role Requirements
+                      {translate({ en: "Role Requirements", th: "ความต้องการตามบทบาท" })}
                     </CardTitle>
                     <p className="text-xs text-[var(--muted-foreground)]">
-                      Sorted by importance. Lower-priority gaps affect the score less.
+                      {translate({
+                        en: "Sorted by importance. Lower-priority gaps affect the score less.",
+                        th: "เรียงตามความสำคัญ ช่องว่างในด้านที่มีลำดับต่ำจะกระทบคะแนนน้อยกว่า",
+                      })}
                     </p>
                   </CardHeader>
                   <CardContent className="p-0">
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-xs">
-                        <thead>
-                          <tr className="border-b border-[var(--card-border)]">
-                            <th className="text-left px-4 py-2.5 text-slate-500 font-medium w-[28%]">Dimension</th>
-                            <th className="text-left px-4 py-2.5 text-slate-500 font-medium w-[27%]">Player</th>
-                            <th className="text-left px-4 py-2.5 text-slate-500 font-medium w-[27%]">Target</th>
-                            <th className="text-right px-4 py-2.5 text-slate-500 font-medium w-[18%]">Match</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[var(--card-border)]">
-                          {orderedDimensions.map((dim) => {
-                            const gapColor =
-                              dim.match === "strong" ? "text-emerald-400"
-                                : dim.match === "moderate" ? "text-amber-400"
-                                  : "text-red-400";
-                            return (
-                              <tr key={dim.dimension} className="hover:bg-[#1e293b]/30 transition-colors">
-                                <td className="px-4 py-2.5">
-                                  <p className="text-slate-300 font-medium">{dim.dimension}</p>
-                                  <p className="text-[11px] text-slate-600">Priority {(dim.importance ?? 0).toFixed(0)}%</p>
-                                </td>
-                                <td className="px-4 py-3">
-                                  <div className="flex items-center gap-2">
-                                    <div className="flex-1 h-1.5 bg-[#0c0f1a] rounded-full overflow-hidden min-w-[60px]">
-                                      <div className="h-full bg-blue-500 rounded-full" style={{ width: `${dim.player_projected}%` }} />
-                                    </div>
-                                    <span className="text-slate-300 font-mono w-8 text-right">{dim.player_projected.toFixed(0)}</span>
-                                  </div>
-                                </td>
-                                <td className="px-4 py-3">
-                                  <div className="flex items-center gap-2">
-                                    <div className="flex-1 h-1.5 bg-[#0c0f1a] rounded-full overflow-hidden min-w-[60px]">
-                                      <div className="h-full bg-orange-500 rounded-full" style={{ width: `${dim.team_requirement}%` }} />
-                                    </div>
-                                    <span className="text-slate-300 font-mono w-8 text-right">{dim.team_requirement.toFixed(0)}</span>
-                                  </div>
-                                </td>
-                                <td className="px-4 py-3">
-                                  <div className="flex items-center justify-end gap-2">
-                                    <span className={`font-mono text-[10px] ${gapColor}`}>
-                                      {dim.gap >= 0 ? "+" : ""}{dim.gap.toFixed(1)}
-                                    </span>
-                                    <MatchBadge match={dim.match as "strong" | "moderate" | "weak"} />
-                                  </div>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
+                    <ul
+                      className="divide-y divide-[var(--card-border)]"
+                      aria-label={translate({ en: "Role requirement comparison", th: "การเปรียบเทียบความต้องการตามบทบาท" })}
+                    >
+                      {orderedDimensions.map((dim) => {
+                        const gapColor =
+                          dim.match === "strong" ? "text-emerald-400"
+                            : dim.match === "moderate" ? "text-amber-400"
+                              : "text-red-400";
+                        return (
+                          <li key={dim.dimension} className="px-4 py-3 hover:bg-[#1e293b]/30 transition-colors">
+                            <div className="flex min-w-0 items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="text-xs font-medium text-slate-300">
+                                  {localizeDimension(dim.dimension, language)}
+                                </p>
+                                <p className="text-[11px] text-slate-600">
+                                  {translate({ en: "Priority", th: "ความสำคัญ" })} {(dim.importance ?? 0).toFixed(0)}%
+                                </p>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-2">
+                                <span className={`font-mono text-[10px] ${gapColor}`}>
+                                  {dim.gap >= 0 ? "+" : ""}{dim.gap.toFixed(1)}
+                                </span>
+                                <MatchBadge match={dim.match as "strong" | "moderate" | "weak"} />
+                              </div>
+                            </div>
+
+                            <div className="mt-3 grid min-w-0 grid-cols-2 gap-4">
+                              <div className="min-w-0">
+                                <div className="mb-1.5 flex items-center justify-between gap-2">
+                                  <span className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                                    {translate({ en: "Player", th: "ผู้เล่น" })}
+                                  </span>
+                                  <span className="shrink-0 font-mono text-xs text-slate-300">{dim.player_projected.toFixed(0)}</span>
+                                </div>
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#0c0f1a]">
+                                  <div className="h-full rounded-full bg-blue-500" style={{ width: `${dim.player_projected}%` }} />
+                                </div>
+                              </div>
+                              <div className="min-w-0">
+                                <div className="mb-1.5 flex items-center justify-between gap-2">
+                                  <span className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                                    {translate({ en: "Target", th: "เป้าหมาย" })}
+                                  </span>
+                                  <span className="shrink-0 font-mono text-xs text-slate-300">{dim.team_requirement.toFixed(0)}</span>
+                                </div>
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#0c0f1a]">
+                                  <div className="h-full rounded-full bg-orange-500" style={{ width: `${dim.team_requirement}%` }} />
+                                </div>
+                              </div>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </CardContent>
                 </Card>
               </div>
@@ -1302,28 +1583,34 @@ export default function DashboardPage() {
                 <CardContent className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                   <div>
                     <p className="text-xs font-semibold text-emerald-400 flex items-center gap-2 mb-2">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Best matched qualities
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      {translate({ en: "Best matched qualities", th: "คุณสมบัติที่เข้ากันที่สุด" })}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {compatibility.strengths.length === 0 ? (
-                        <span className="text-xs text-slate-500">No clear strength</span>
+                        <span className="text-xs text-slate-500">
+                          {translate({ en: "No clear strength", th: "ยังไม่พบจุดเด่นที่ชัดเจน" })}
+                        </span>
                       ) : compatibility.strengths.map((strength) => (
                         <Badge key={strength} className="bg-emerald-500/10 border-emerald-500/20 text-emerald-400 text-[11px]">
-                          {strength}
+                          {localizeDimension(strength, language)}
                         </Badge>
                       ))}
                     </div>
                   </div>
                   <div className="md:border-l md:border-[var(--card-border)] md:pl-6">
                     <p className="text-xs font-semibold text-amber-400 flex items-center gap-2 mb-2">
-                      <AlertTriangle className="h-3.5 w-3.5" /> Areas to review
+                      <AlertTriangle className="h-3.5 w-3.5" />
+                      {translate({ en: "Areas to review", th: "ด้านที่ควรพิจารณา" })}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {compatibility.weaknesses.length === 0 ? (
-                        <span className="text-xs text-slate-500">No major gap</span>
+                        <span className="text-xs text-slate-500">
+                          {translate({ en: "No major gap", th: "ไม่พบช่องว่างสำคัญ" })}
+                        </span>
                       ) : compatibility.weaknesses.map((weakness) => (
                         <Badge key={weakness} className="bg-amber-500/10 border-amber-500/20 text-amber-400 text-[11px]">
-                          {weakness}
+                          {localizeDimension(weakness, language)}
                         </Badge>
                       ))}
                     </div>
@@ -1339,10 +1626,13 @@ export default function DashboardPage() {
                       <div>
                         <CardTitle className="text-sm font-semibold text-slate-300 flex items-center gap-2">
                           <Users className="h-4 w-4 text-cyan-400" />
-                          Current Squad Context
+                          {translate({ en: "Current Squad Context", th: "บริบทขุมกำลังปัจจุบัน" })}
                         </CardTitle>
                         <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                          Observed competition for the {compatibility.squad_context.candidate_role} role. This does not change the compatibility score.
+                          {translate({
+                            en: `Observed competition for the ${compatibility.squad_context.candidate_role} role. This does not change the compatibility score.`,
+                            th: `ภาพการแข่งขันภายในทีมสำหรับบทบาท ${compatibility.squad_context.candidate_role} ข้อมูลนี้ไม่เปลี่ยนคะแนนความเข้ากัน`,
+                          })}
                         </p>
                       </div>
                       <Badge className={`text-[10px] ${
@@ -1352,22 +1642,36 @@ export default function DashboardPage() {
                             ? "bg-amber-500/10 border-amber-500/20 text-amber-400"
                             : "bg-red-500/10 border-red-500/20 text-red-400"
                       }`}>
-                        {compatibility.squad_context.depth_label}
+                        {translate({
+                          en: compatibility.squad_context.depth_label,
+                          th:
+                            compatibility.squad_context.depth_status === "thin"
+                              ? "ขุมกำลังในบทบาทนี้ค่อนข้างบาง"
+                              : compatibility.squad_context.depth_status === "balanced"
+                                ? "ขุมกำลังในบทบาทนี้สมดุล"
+                                : "การแข่งขันในบทบาทนี้สูง",
+                        })}
                       </Badge>
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                       <div className="rounded-lg border border-[var(--card-border)] bg-[#1e293b]/30 p-3">
-                        <p className="text-[11px] text-slate-500">Observed role players</p>
+                        <p className="text-[11px] text-slate-500">
+                          {translate({ en: "Observed role players", th: "ผู้เล่นในบทบาทที่พบ" })}
+                        </p>
                         <p className="mt-1 font-mono text-xl font-semibold text-slate-200">{compatibility.squad_context.comparable_role_players}</p>
                       </div>
                       <div className="rounded-lg border border-[var(--card-border)] bg-[#1e293b]/30 p-3">
-                        <p className="text-[11px] text-slate-500">Established (450+ min)</p>
+                        <p className="text-[11px] text-slate-500">
+                          {translate({ en: "Established (450+ min)", th: "มีข้อมูลเพียงพอ (450+ นาที)" })}
+                        </p>
                         <p className="mt-1 font-mono text-xl font-semibold text-slate-200">{compatibility.squad_context.reliable_comparable_role_players}</p>
                       </div>
                       <div className="rounded-lg border border-[var(--card-border)] bg-[#1e293b]/30 p-3">
-                        <p className="text-[11px] text-slate-500">Candidate vs median</p>
+                        <p className="text-[11px] text-slate-500">
+                          {translate({ en: "Candidate vs median", th: "ผู้เล่นเทียบค่ามัธยฐาน" })}
+                        </p>
                         <p className={`mt-1 font-mono text-xl font-semibold ${(compatibility.squad_context.candidate_vs_median ?? 0) >= 0 ? "text-emerald-400" : "text-amber-400"}`}>
                           {compatibility.squad_context.candidate_vs_median === null
                             ? "n/a"
@@ -1375,7 +1679,9 @@ export default function DashboardPage() {
                         </p>
                       </div>
                       <div className="rounded-lg border border-[var(--card-border)] bg-[#1e293b]/30 p-3">
-                        <p className="text-[11px] text-slate-500">Opportunity context</p>
+                        <p className="text-[11px] text-slate-500">
+                          {translate({ en: "Opportunity context", th: "บริบทของโอกาส" })}
+                        </p>
                         <p className="mt-1 font-mono text-xl font-semibold text-cyan-400">{compatibility.squad_context.squad_opportunity_score.toFixed(0)}</p>
                       </div>
                     </div>
@@ -1390,7 +1696,10 @@ export default function DashboardPage() {
                     )}
                     <p className="flex items-start gap-2 text-[11px] text-slate-600">
                       <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                      {compatibility.squad_context.coverage_note}
+                      {translate({
+                        en: compatibility.squad_context.coverage_note,
+                        th: "ข้อมูลนี้อ้างอิงจากผู้เล่นเกมรุกที่พบในชุดข้อมูล และไม่ใช่รายชื่อผู้เล่นที่ลงทะเบียนอย่างเป็นทางการหรือครบถ้วน",
+                      })}
                     </p>
                   </CardContent>
                 </Card>
@@ -1401,8 +1710,11 @@ export default function DashboardPage() {
                   markdown={explanation}
                   isLoading={isExplaining}
                   error={explainError}
-                  title="รายงานความเข้ากัน"
-                  description="สรุปคะแนน จุดที่เข้ากัน ช่องว่าง และข้อจำกัดจาก Compatibility Index"
+                  title={translate({ en: "Compatibility Report", th: "รายงานความเข้ากัน" })}
+                  description={translate({
+                    en: "A summary of the score, matched qualities, gaps, and Compatibility Index limitations",
+                    th: "สรุปคะแนน จุดที่เข้ากัน ช่องว่าง และข้อจำกัดจาก Compatibility Index",
+                  })}
                 />
               )}
 
@@ -1411,10 +1723,13 @@ export default function DashboardPage() {
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-semibold text-slate-300 flex items-center gap-2">
                     <Users className="h-4 w-4 text-blue-400" />
-                    Similar Players · Learned V3
+                    {translate({ en: "Similar Players · Learned V3", th: "ผู้เล่นที่คล้ายกัน · Learned V3" })}
                   </CardTitle>
                   <p className="text-xs text-[var(--muted-foreground)]">
-                    ML ranking from 23 role-normalized features for players most similar to {selectedPlayer?.name}
+                    {translate({
+                      en: `ML ranking from 23 role-normalized features for players most similar to ${selectedPlayer?.name}`,
+                      th: `จัดอันดับผู้เล่นที่คล้าย ${selectedPlayer?.name} ด้วย ML จาก 23 ฟีเจอร์ที่ปรับตามบทบาท`,
+                    })}
                   </p>
                   <div className="mt-3">
                     <SimilarityBudgetFilter
@@ -1426,21 +1741,28 @@ export default function DashboardPage() {
                     />
                   </div>
                   <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
-                    Estimated values are dated snapshots, not asking prices. The value screen is an explainable
-                    decision-support index—not a financial ROI or transfer-success prediction.
+                    {translate({
+                      en: "Estimated values are dated snapshots, not asking prices. The value screen is an explainable decision-support index—not a financial ROI or transfer-success prediction.",
+                      th: "มูลค่าประเมินเป็นข้อมูล ณ วันที่บันทึก ไม่ใช่ราคาที่สโมสรตั้งขาย การประเมินความคุ้มค่าเป็นดัชนีช่วยตัดสินใจที่อธิบายได้ ไม่ใช่การคาดการณ์ผลตอบแทนทางการเงินหรือความสำเร็จของการย้ายทีม",
+                    })}
                   </p>
                 </CardHeader>
                 <CardContent>
                   {loadingSimilar ? (
                     <div className="flex items-center gap-3 py-6 justify-center">
                       <div className="h-5 w-5 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
-                      <span className="text-sm text-slate-500">Finding similar players…</span>
+                      <span className="text-sm text-slate-500">
+                        {translate({ en: "Finding similar players…", th: "กำลังค้นหาผู้เล่นที่คล้ายกัน…" })}
+                      </span>
                     </div>
                   ) : similarPlayers.length === 0 ? (
                     <p className="text-sm text-slate-500 py-4 text-center">
                       {similarityReport?.budget_filter?.active
-                        ? "ไม่พบผู้เล่นที่มีข้อมูลราคาประเมินและอยู่ภายในงบนี้ ลองเพิ่มงบหรือล้างตัวกรอง"
-                        : "No similar players found."}
+                        ? translate({
+                            en: "No players with an estimated value were found within this budget. Try increasing the budget or clearing the filter.",
+                            th: "ไม่พบผู้เล่นที่มีข้อมูลราคาประเมินและอยู่ภายในงบนี้ ลองเพิ่มงบหรือล้างตัวกรอง",
+                          })
+                        : translate({ en: "No similar players found.", th: "ไม่พบผู้เล่นที่คล้ายกัน" })}
                     </p>
                   ) : (
                     <div className="space-y-6">

@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Legend,
   PolarAngleAxis,
@@ -9,6 +11,7 @@ import {
   Tooltip,
 } from "recharts";
 
+import { useLanguage } from "@/components/i18n";
 import type { SimilarityReport } from "@/lib/types";
 
 const SERIES = [
@@ -28,6 +31,17 @@ const SHORT_LABELS: Record<string, string> = {
   Pressing: "Pressing",
 };
 
+const SHORT_LABELS_TH: Record<string, string> = {
+  Finishing: "จบสกอร์",
+  Shooting: "การยิง",
+  Creativity: "สร้างสรรค์",
+  Passing: "จ่ายบอล",
+  Progression: "ขึ้นหน้า*",
+  Dribbling: "เลี้ยงบอล",
+  "Box Presence": "ในกรอบ",
+  Pressing: "เพรสซิ่ง",
+};
+
 interface CompareRow {
   id: string;
   name: string;
@@ -41,6 +55,9 @@ interface CompareRow {
 }
 
 export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
+  const { language, translate } = useLanguage();
+  const axisLabel = (axis: string) =>
+    language === "th" ? SHORT_LABELS_TH[axis] ?? axis : SHORT_LABELS[axis] ?? axis;
   const rows: CompareRow[] = [
     {
       id: report.target.id,
@@ -67,7 +84,7 @@ export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
 
   const chartData = report.axes.map((axis) => {
     const point: Record<string, string | number> = {
-      axis: SHORT_LABELS[axis] ?? axis,
+      axis: axisLabel(axis),
     };
     rows.forEach((row, index) => {
       point[`player_${index}`] = row.axes[axis] ?? 50;
@@ -78,24 +95,32 @@ export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
   return (
     <div className="space-y-5">
       <div className="rounded-lg border border-blue-500/20 bg-blue-500/[0.05] px-3 py-2 text-[11px] leading-5 text-slate-400">
-        <span className="font-semibold text-blue-300">อ่านกราฟอย่างไร:</span>{" "}
-        Learned V3 จัดอันดับจากฟีเจอร์ Core23 ส่วน Radar ย่อข้อมูลเหลือ 8 แกนเพื่ออธิบายภาพรวม
-        เส้นจึงไม่จำเป็นต้องทับกัน และคะแนน ML ไม่ได้หมายถึงเปอร์เซ็นต์ที่สไตล์เหมือนกันทุกมิติ
+        <span className="font-semibold text-blue-300">
+          {translate({ en: "How to read this chart:", th: "อ่านกราฟอย่างไร:" })}
+        </span>{" "}
+        {translate({
+          en: "Learned V3 ranks players from Core23 features, while the radar summarizes them into eight axes for an overview. The lines do not need to overlap, and the ML score is not the percentage of identical style across every dimension.",
+          th: "Learned V3 จัดอันดับจากฟีเจอร์ Core23 ส่วน Radar ย่อข้อมูลเหลือ 8 แกนเพื่ออธิบายภาพรวม เส้นจึงไม่จำเป็นต้องทับกัน และคะแนน ML ไม่ได้หมายถึงเปอร์เซ็นต์ที่สไตล์เหมือนกันทุกมิติ",
+        })}
       </div>
       <div className="overflow-x-auto rounded-lg border border-[var(--card-border)]">
         <table className="min-w-[980px] w-full text-xs">
           <thead>
             <tr className="border-b border-[var(--card-border)] bg-[#0c0f1a]/55">
               <th className="sticky left-0 z-10 bg-[#0c0f1a] px-3 py-2.5 text-left font-medium text-slate-400">
-                Player percentile
+                {translate({ en: "Player percentile", th: "เปอร์เซ็นไทล์ผู้เล่น" })}
               </th>
               {report.axes.map((axis) => (
                 <th key={axis} className="px-3 py-2.5 text-center font-medium text-slate-400 whitespace-nowrap">
-                  {SHORT_LABELS[axis] ?? axis}
+                  {axisLabel(axis)}
                 </th>
               ))}
-              <th className="px-3 py-2.5 text-center font-medium text-slate-400">Minutes</th>
-              <th className="px-3 py-2.5 text-center font-medium text-slate-400">Confidence</th>
+              <th className="px-3 py-2.5 text-center font-medium text-slate-400">
+                {translate({ en: "Minutes", th: "นาที" })}
+              </th>
+              <th className="px-3 py-2.5 text-center font-medium text-slate-400">
+                {translate({ en: "Confidence", th: "ความมั่นใจ" })}
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--card-border)]">
@@ -109,9 +134,13 @@ export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
                     />
                      <div>
                        <p className="font-semibold text-slate-200">{row.name}</p>
-                       <p className="text-[11px] text-slate-500">{row.role ?? "Attacker"}</p>
+                       <p className="text-[11px] text-slate-500">
+                         {row.role ?? translate({ en: "Attacker", th: "ผู้เล่นเกมรุก" })}
+                       </p>
                        {rowIndex === 0 ? (
-                         <p className="mt-1 text-[10px] text-blue-300">ผู้เล่นอ้างอิง</p>
+                         <p className="mt-1 text-[10px] text-blue-300">
+                           {translate({ en: "Reference player", th: "ผู้เล่นอ้างอิง" })}
+                         </p>
                        ) : (
                          <>
                            <p className="mt-1 text-[10px] text-slate-400">
@@ -121,7 +150,8 @@ export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
                            </p>
                            {row.visualGaps?.length ? (
                              <p className="mt-0.5 text-[10px] text-amber-300">
-                               ต่างชัด: {row.visualGaps.join(", ")}
+                               {translate({ en: "Clear differences", th: "ต่างชัด" })}:{" "}
+                               {row.visualGaps.map(axisLabel).join(", ")}
                              </p>
                            ) : null}
                          </>
@@ -135,7 +165,7 @@ export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
                   </td>
                 ))}
                 <td className="px-3 py-3 text-center font-mono text-slate-300">
-                  {Math.round(row.minutes).toLocaleString()}
+                  {Math.round(row.minutes).toLocaleString(language === "th" ? "th-TH" : "en-US")}
                 </td>
                 <td className="px-3 py-3 text-center font-mono text-slate-300">
                   {row.confidence.toFixed(0)}%
@@ -184,10 +214,10 @@ export function SimilarPlayersRadar({ report }: { report: SimilarityReport }) {
       </div>
 
       <p className="text-[11px] text-slate-500">
-        Core23 ML similarity เป็นดัชนีจัดอันดับที่เรียนรู้จาก same-player adjacent-season proxy
-        ไม่ใช่เปอร์เซ็นต์ความเหมือนจากผู้เชี่ยวชาญ ส่วน 8-axis agreement อธิบายความใกล้กันของรูป Radar เท่านั้น
-        * Progression เป็น proxy จาก dribbles, crosses, long balls, fouls won และ touches
-        เพราะชุดข้อมูลนี้ไม่มี progressive passes/carries โดยตรง
+        {translate({
+          en: "Core23 ML similarity is a ranking index learned from a same-player adjacent-season proxy, not an expert-rated similarity percentage. The 8-axis agreement only describes how close the radar shapes are. * Progression is a proxy from dribbles, crosses, long balls, fouls won, and touches because this dataset does not provide progressive passes/carries directly.",
+          th: "Core23 ML similarity เป็นดัชนีจัดอันดับที่เรียนรู้จาก same-player adjacent-season proxy ไม่ใช่เปอร์เซ็นต์ความเหมือนจากผู้เชี่ยวชาญ ส่วน 8-axis agreement อธิบายความใกล้กันของรูป Radar เท่านั้น * Progression เป็น proxy จาก dribbles, crosses, long balls, fouls won และ touches เพราะชุดข้อมูลนี้ไม่มี progressive passes/carries โดยตรง",
+        })}
       </p>
     </div>
   );

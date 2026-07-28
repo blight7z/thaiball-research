@@ -75,7 +75,7 @@ def compatibility_report(req: CompatibilityRequest) -> dict[str, str]:
     if not team:
         raise HTTPException(status_code=404, detail=f"Team '{req.team_id}' not found")
     result = compute_compatibility(player, team)
-    return {"markdown": build_compatibility_report(player, team, result)}
+    return {"markdown": build_compatibility_report(player, team, result, language=req.language)}
 
 
 # ---------------------------------------------------------------------------

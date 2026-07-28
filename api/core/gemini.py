@@ -27,7 +27,8 @@ SYSTEM_PROMPT = (
     "IMPORTANT — LANGUAGE: For conversational replies, respond in the SAME "
     "language the user wrote in (Thai in -> Thai out, English in -> English "
     "out). For standalone reports/summaries with no user message (explanation "
-    "panels, scouting reports, tactical profiles), WRITE IN THAI by default, "
+    "panels, scouting reports, tactical profiles), WRITE IN THAI by default "
+    "unless the request explicitly specifies English, "
     "using natural, professional Thai football-scouting vocabulary. Keep "
     "player names, team names, position codes (ST/LW/etc.), and metric labels "
     "in their original form."
@@ -265,7 +266,7 @@ async def stream_chat(
 # --------------------------------------------------------------------------- #
 # Prompt builders
 # --------------------------------------------------------------------------- #
-def local_team_summary(team: dict[str, Any]) -> str:
+def local_team_summary(team: dict[str, Any], language: str = "th") -> str:
     """Deterministic tactical summary used when Gemini is unavailable."""
     poss = team.get("average_possession") or 0
     gpm = team.get("goals_per_match") or 0
@@ -274,6 +275,28 @@ def local_team_summary(team: dict[str, Any]) -> str:
     bc = team.get("big_chances") or 0
     sot = team.get("shots_on_target_per_match") or 0
     box = team.get("touches_in_opposition_box") or 0
+
+    if language == "en":
+        style_en = (
+            "a possession-led attacking approach" if poss >= 58 else
+            "a balanced mix of possession and direct attacking play" if poss >= 50 else
+            "a transition-led, direct approach"
+        )
+        defence_en = (
+            "an excellent defensive record" if gcpm <= 1.0 else
+            "a relatively strong defensive record" if gcpm <= 1.4 else
+            "defensive numbers that require further review"
+        )
+        danger_level = "high" if box >= 700 else "moderate"
+        return (
+            f"### {team.get('name', 'This team')} — Tactical Profile\n\n"
+            f"{team.get('name', 'This team')} use **{style_en}**, averaging {poss:.0f}% possession "
+            f"and **{gpm:.2f} goals per match**, with {defence_en} at {gcpm:.2f} goals conceded per match. "
+            f"They created **{bc:.0f} big chances**, produced {sot:.1f} shots on target per match and "
+            f"recorded {box:.0f} touches in the opposition box across the season, indicating a {danger_level} "
+            f"level of penalty-area presence. Their FotMob rating is **{rating:.2f}**.\n\n"
+            "*Summary based on the displayed team-stat snapshot; it is not a match-outcome prediction.*"
+        )
 
     style = (
         "เน้นครองบอลและควบคุมเกมรุก" if poss >= 58 else
@@ -557,6 +580,9 @@ def _local_scouting_report(context: dict[str, Any]) -> dict[str, Any]:
     This is a useful deterministic fallback, not a fabricated AI prediction.
     It uses the same compatibility payload shown in the dashboard.
     """
+    if context.get("language") == "en":
+        return _local_scouting_report_en(context)
+
     player = context.get("player") or {}
     team = context.get("team")
     compatibility = context.get("compatibility") or {}
@@ -709,6 +735,167 @@ def _local_scouting_report(context: dict[str, Any]) -> dict[str, Any]:
     return {"sections": sections, "markdown": "\n".join(markdown_lines), "is_mock": True}
 
 
+def _local_scouting_report_en(context: dict[str, Any]) -> dict[str, Any]:
+    """English deterministic report for the bilingual interface."""
+    player = context.get("player") or {}
+    team = context.get("team")
+    compatibility = context.get("compatibility") or {}
+    percentiles = context.get("percentiles") or {}
+
+    name = str(player.get("name") or "Player")
+    position = str(player.get("position_code") or player.get("position") or "—")
+    age = player.get("age")
+    team_name = str(team.get("name") or "target team") if team else ""
+    score = _f(compatibility.get("compatibility_score"))
+    verdict = str(compatibility.get("verdict") or "")
+    components = compatibility.get("components") or {}
+    axes = compatibility.get("player_style_vector") or {}
+    alignments = compatibility.get("dim_alignment") or []
+    strengths = list(compatibility.get("strengths") or [])
+    weaknesses = list(compatibility.get("weaknesses") or [])
+
+    numeric_axes = sorted(
+        ((str(key), float(value)) for key, value in axes.items() if _f(value) is not None),
+        key=lambda item: item[1],
+        reverse=True,
+    )
+    if not numeric_axes:
+        numeric_axes = sorted(
+            ((str(key), float(value)) for key, value in percentiles.items() if _f(value) is not None),
+            key=lambda item: item[1],
+            reverse=True,
+        )
+
+    strongest_axes = numeric_axes[:3]
+    lowest_axes = numeric_axes[-3:] if len(numeric_axes) >= 3 else []
+    best_alignment = sorted(
+        (row for row in alignments if row.get("match") == "strong"),
+        key=lambda row: float(row.get("importance") or 0),
+        reverse=True,
+    )[:3]
+    biggest_gaps = sorted(
+        (row for row in alignments if float(row.get("gap") or 0) < 0),
+        key=lambda row: float(row.get("gap") or 0),
+    )[:3]
+
+    def bullets(items: list[str], fallback: str) -> str:
+        return "\n".join(f"- {item}" for item in items) if items else fallback
+
+    profile_bits = [position]
+    if age is not None:
+        profile_bits.append(f"age {age}")
+    if player.get("new_team") or player.get("old_club"):
+        profile_bits.append(str(player.get("new_team") or player.get("old_club")))
+
+    if team and score is not None:
+        summary = (
+            f"**{name}** ({', '.join(profile_bits)}) has a Tactical Alignment of "
+            f"**{score:.1f}/100 ({verdict})** with **{team_name}**. This is a screening "
+            "index built from player statistics and team-role requirements, not a "
+            "probability of transfer success."
+        )
+    else:
+        summary = (
+            f"**{name}** ({', '.join(profile_bits)}) is summarised from the latest "
+            "available season snapshot. Select a target team to add tactical-alignment evidence."
+        )
+
+    style_text = bullets(
+        [f"**{axis}**: {value:.0f}th percentile" for axis, value in strongest_axes],
+        "- There is insufficient evidence to summarise the playing-style dimensions.",
+    )
+    strength_items = strengths or [axis for axis, _ in strongest_axes]
+    strength_text = bullets(
+        [f"**{item}** stands out within the comparable role cohort." for item in strength_items[:3]],
+        "- No dimension clearly stands out in the available data.",
+    )
+    review_items = weaknesses or [axis for axis, _ in lowest_axes]
+    review_text = bullets(
+        [f"**{item}** should be checked with role-specific video and match context." for item in review_items[:3]],
+        "- No major statistical gap is evident, but video validation is still required.",
+    )
+
+    if team and score is not None:
+        tactical_items = [
+            f"Tactical Alignment is **{score:.1f}/100** and equals Tactical Requirement Fit. "
+            f"Role Quality is **{_f(components.get('quality_score')) or 0:.1f}/100** "
+            "and is reported separately rather than included in the main score.",
+        ]
+        tactical_items.extend(
+            f"**{row.get('dimension')}**: player {float(row.get('player_projected') or 0):.0f}, "
+            f"team requirement {float(row.get('team_requirement') or 0):.0f}"
+            for row in best_alignment
+        )
+        tactical_text = bullets(tactical_items, "- No tactical-alignment evidence is available.")
+    else:
+        tactical_text = (
+            "Select a target team to calculate Tactical Alignment from the role profile "
+            "and the team's requirements."
+        )
+
+    reliability = _f(components.get("readiness_score"))
+    confidence = _f(components.get("data_confidence"))
+    reliability_text = (
+        f"Sample Reliability is **{reliability:.1f}/100** and Data Confidence is "
+        f"**{confidence:.1f}%**. Both are reported separately from the main score; "
+        "reliability reflects sample size and age, not injury status or fitness."
+        if reliability is not None and confidence is not None
+        else "This report uses only the available snapshot; missing metrics are not invented."
+    )
+
+    risk_items = [
+        "Formation, manager changes, injuries, contract details and video evidence are outside the index.",
+        "Per-90 values may be volatile when the player has limited minutes.",
+        "Market value is a dated estimate, not a club's asking price.",
+    ]
+    risk_items.extend(
+        f"**{row.get('dimension')}** gap: {float(row.get('gap') or 0):+.1f} points"
+        for row in biggest_gaps
+    )
+
+    age_num = _f(age)
+    if age_num is None:
+        development = "Age evidence is unavailable; assess development from multiple seasons and video."
+    elif age_num <= 22:
+        development = f"At {age_num:.0f}, the player may have development runway, but a multi-season trend is needed."
+    elif age_num <= 28:
+        development = f"At {age_num:.0f}, the player is in a typical prime-age range; prioritise readiness and consistency."
+    else:
+        development = f"At {age_num:.0f}, review workload, injury history and contract suitability in more detail."
+
+    if team and score is not None:
+        tier = "leading candidate" if score >= 62 else "candidate requiring further review"
+        recommendation = (
+            f"Treat {name} as a **{tier}** for {team_name} based on the {score:.1f}/100 "
+            "index, then verify role-specific video, medical, contract and squad context."
+        )
+    else:
+        recommendation = (
+            "Select a target team, then combine the result with Similar Players, video "
+            "and contract information to build the shortlist."
+        )
+
+    sections = [
+        {"title": "Executive Summary", "content": summary},
+        {"title": "Playing Style", "content": style_text},
+        {"title": "Strengths", "content": strength_text},
+        {"title": "Review Areas", "content": review_text},
+        {"title": "Tactical Fit", "content": tactical_text},
+        {"title": "Evidence Reliability", "content": reliability_text},
+        {"title": "Risks and Limitations", "content": bullets(risk_items, "- No evidence available.")},
+        {"title": "Development Potential", "content": development},
+        {"title": "Recommendation", "content": recommendation},
+    ]
+    markdown_lines = [f"# Scouting Report — {name}"]
+    for section in sections:
+        markdown_lines.extend(["", f"## {section['title']}", "", section["content"]])
+    markdown_lines.extend([
+        "",
+        "*Local evidence report — Gemini was unavailable, so this report was generated directly from the displayed data and methodology.*",
+    ])
+    return {"sections": sections, "markdown": "\n".join(markdown_lines), "is_mock": True}
+
+
 def scouting_report(context: dict[str, Any]) -> dict[str, Any]:
     """Generate the 9-section scouting report.
 
@@ -805,10 +992,24 @@ def _build_report_prompt(context: dict[str, Any]) -> str:
             f"DIMENSION ALIGNMENT:\n{alignment_lines}\n"
         )
 
-    return f"""Write a comprehensive football scouting report in MARKDOWN for a Thai League
-recruitment analyst. Use EXACTLY these 9 section headers (as ## headings), in Thai:
-
-## สรุปผู้บริหาร
+    language = context.get("language", "th")
+    if language == "en":
+        section_headers = """## Executive Summary
+## Playing Style
+## Strengths
+## Review Areas
+## Tactical Fit
+## Evidence Reliability
+## Risks and Limitations
+## Development Potential
+## Recommendation"""
+        output_instruction = (
+            "\nWrite all prose and section headings in clear professional English. "
+            "Keep player names, team names, position codes and metric labels unchanged."
+        )
+        language_name = "English"
+    else:
+        section_headers = """## สรุปผู้บริหาร
 ## สไตล์การเล่น
 ## จุดแข็ง
 ## ประเด็นที่ต้องตรวจสอบ
@@ -816,7 +1017,14 @@ recruitment analyst. Use EXACTLY these 9 section headers (as ## headings), in Th
 ## ความน่าเชื่อถือของหลักฐาน
 ## ความเสี่ยงและข้อจำกัด
 ## ศักยภาพในการพัฒนา
-## ข้อเสนอแนะ
+## ข้อเสนอแนะ"""
+        output_instruction = THAI_OUTPUT_INSTRUCTION
+        language_name = "Thai"
+
+    return f"""Write a comprehensive football scouting report in MARKDOWN for a Thai League
+recruitment analyst. Use EXACTLY these 9 section headers (as ## headings), in {language_name}:
+
+{section_headers}
 
 Be specific, cite the numbers, and keep each section to 2-4 sentences. Do not invent stats.
 The compatibility score is a transparent decision-support index, NOT a success
@@ -839,7 +1047,7 @@ MOST SIMILAR PLAYERS IN POOL:
 {similar_lines}
 
 {team_block}
-""" + THAI_OUTPUT_INSTRUCTION
+""" + output_instruction
 
 
 def _build_explanation_prompt(context: dict[str, Any]) -> str:

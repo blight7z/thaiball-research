@@ -3,6 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LeagueTeamPicker } from "@/components/players/LeagueTeamPicker";
+import { useLanguage } from "@/components/i18n";
 import { ALL_POSITIONS } from "@/lib/positions";
 import { useState } from "react";
 import { ChevronDown, ChevronUp, SlidersHorizontal, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
@@ -10,11 +11,7 @@ import { ChevronDown, ChevronUp, SlidersHorizontal, ArrowUpDown, ArrowUp, ArrowD
 const POSITIONS = ALL_POSITIONS;
 const FOOT_OPTIONS = ["Left", "Right"];
 const QUOTA_OPTIONS = ["thai", "asean", "foreign"];
-const SORT_OPTIONS = [
-  { value: "", label: "Default" },
-  { value: "age", label: "Age" },
-  { value: "market_value", label: "Market Value" },
-];
+const SORT_OPTIONS = ["", "age", "market_value"] as const;
 
 const EUR_TO_THB = 38;
 
@@ -26,6 +23,7 @@ interface FilterPanelProps {
 }
 
 export function FilterPanel({ filters, onChange, onReset, hasActiveFilters }: FilterPanelProps) {
+  const { language, translate } = useLanguage();
   const [open, setOpen] = useState(true);
 
   // Market value THB helper
@@ -48,7 +46,7 @@ export function FilterPanel({ filters, onChange, onReset, hasActiveFilters }: Fi
         <CardTitle className="text-sm font-medium text-slate-300 flex items-center justify-between">
           <span className="flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4" />
-            Advanced Filters
+            {translate({ th: "ตัวกรองขั้นสูง", en: "Advanced Filters" })}
             {hasActiveFilters && <span className="h-2 w-2 rounded-full bg-blue-400" />}
           </span>
           {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -57,7 +55,7 @@ export function FilterPanel({ filters, onChange, onReset, hasActiveFilters }: Fi
       {open && (
         <CardContent className="space-y-4 pt-0">
           {/* Position (multi-select via checkboxes as chips) */}
-          <Field label="Position">
+          <Field label={translate({ th: "ตำแหน่ง", en: "Position" })}>
             <div className="flex flex-wrap gap-1.5">
               {POSITIONS.map((pos) => {
                 const isActive = (filters.position as string || "")
@@ -91,28 +89,38 @@ export function FilterPanel({ filters, onChange, onReset, hasActiveFilters }: Fi
 
           {/* Row: Foot + Quota */}
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Preferred Foot">
+            <Field label={translate({ th: "เท้าถนัด", en: "Preferred Foot" })}>
               <Select value={filters.preferred_foot as string || "_"} onValueChange={(v) => onChange("preferred_foot", v === "_" ? undefined : v)}>
                 <SelectTrigger className="h-8 text-xs">
-                  <SelectValue placeholder="Any" />
+                  <SelectValue placeholder={translate({ th: "ทั้งหมด", en: "Any" })} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="_">Any</SelectItem>
+                  <SelectItem value="_">{translate({ th: "ทั้งหมด", en: "Any" })}</SelectItem>
                   {FOOT_OPTIONS.map((f) => (
-                    <SelectItem key={f} value={f}>{f}</SelectItem>
+                    <SelectItem key={f} value={f}>
+                      {language === "th" ? (f === "Left" ? "ซ้าย" : "ขวา") : f}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Quota">
+            <Field label={translate({ th: "โควตา", en: "Quota" })}>
               <Select value={filters.quota_status as string || "_"} onValueChange={(v) => onChange("quota_status", v === "_" ? undefined : v)}>
                 <SelectTrigger className="h-8 text-xs">
-                  <SelectValue placeholder="Any" />
+                  <SelectValue placeholder={translate({ th: "ทั้งหมด", en: "Any" })} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="_">Any</SelectItem>
+                  <SelectItem value="_">{translate({ th: "ทั้งหมด", en: "Any" })}</SelectItem>
                   {QUOTA_OPTIONS.map((q) => (
-                    <SelectItem key={q} value={q}>{q.charAt(0).toUpperCase() + q.slice(1)}</SelectItem>
+                    <SelectItem key={q} value={q}>
+                      {language === "th"
+                        ? q === "thai"
+                          ? "ไทย"
+                          : q === "asean"
+                            ? "อาเซียน"
+                            : "ต่างชาติ"
+                        : q.charAt(0).toUpperCase() + q.slice(1)}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -120,13 +128,13 @@ export function FilterPanel({ filters, onChange, onReset, hasActiveFilters }: Fi
           </div>
 
           {/* Age range */}
-          <Field label={`Age${filters.age_min ? `: ${filters.age_min}` : ""}${filters.age_max ? `–${filters.age_max}` : ""}`}>
+          <Field label={`${translate({ th: "อายุ", en: "Age" })}${filters.age_min ? `: ${filters.age_min}` : ""}${filters.age_max ? `–${filters.age_max}` : ""}`}>
             <div className="flex items-center gap-2">
               <input
                 type="number"
                 min={14}
                 max={50}
-                placeholder="Min"
+                placeholder={translate({ th: "ต่ำสุด", en: "Min" })}
                 value={filters.age_min ?? ""}
                 onChange={(e) => onChange("age_min", e.target.value ? Number(e.target.value) : undefined)}
                 className="w-20 bg-[#1e293b] border border-[#1e293b] rounded px-2 py-1 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500/50"
@@ -136,7 +144,7 @@ export function FilterPanel({ filters, onChange, onReset, hasActiveFilters }: Fi
                 type="number"
                 min={14}
                 max={50}
-                placeholder="Max"
+                placeholder={translate({ th: "สูงสุด", en: "Max" })}
                 value={filters.age_max ?? ""}
                 onChange={(e) => onChange("age_max", e.target.value ? Number(e.target.value) : undefined)}
                 className="w-20 bg-[#1e293b] border border-[#1e293b] rounded px-2 py-1 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500/50"
@@ -145,28 +153,32 @@ export function FilterPanel({ filters, onChange, onReset, hasActiveFilters }: Fi
           </Field>
 
           {/* Market value max — show THB conversion */}
-          <Field label="Max Market Value">
+          <Field label={translate({ th: "มูลค่าตลาดสูงสุด", en: "Max Market Value" })}>
             <input
               type="number"
               min={0}
               step={10000}
-              placeholder="e.g. 500000 (EUR)"
+              placeholder={translate({ th: "เช่น 500000 (EUR)", en: "e.g. 500000 (EUR)" })}
               value={filters.market_value_max ?? ""}
               onChange={(e) => onChange("market_value_max", e.target.value ? Number(e.target.value) : undefined)}
               className="w-full bg-[#1e293b] border border-[#1e293b] rounded px-2 py-1 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500/50"
             />
             {marketValueThb != null && (
               <p className="text-[10px] text-slate-500 mt-0.5">
-                ≈ ฿{marketValueThb.toLocaleString()} THB (rate: 1€ ≈ {EUR_TO_THB}฿)
+                ≈ ฿{marketValueThb.toLocaleString(language === "th" ? "th-TH" : "en-US")}{" "}
+                {translate({
+                  th: `(อัตราแสดงผล €1 ≈ ฿${EUR_TO_THB})`,
+                  en: `THB (display rate: €1 ≈ ฿${EUR_TO_THB})`,
+                })}
               </p>
             )}
           </Field>
 
           {/* Nationality / current league */}
-          <Field label="Nationality">
+          <Field label={translate({ th: "สัญชาติ", en: "Nationality" })}>
             <input
               type="text"
-              placeholder="e.g. Thailand"
+              placeholder={translate({ th: "เช่น Thailand", en: "e.g. Thailand" })}
               value={filters.nationality ?? ""}
               onChange={(e) => onChange("nationality", e.target.value || undefined)}
               className="w-full bg-[#1e293b] border border-[#1e293b] rounded px-2 py-1 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500/50"
@@ -179,11 +191,15 @@ export function FilterPanel({ filters, onChange, onReset, hasActiveFilters }: Fi
             team={filters.new_team as string | undefined}
             onLeagueChange={(value) => onChange("league", value)}
             onTeamChange={(value) => onChange("new_team", value)}
+            leagueLabel={translate({ th: "ลีกปัจจุบัน", en: "Current League" })}
+            teamLabel={translate({ th: "กรองตามทีม", en: "Filter by Team" })}
           />
 
           {/* Sort + direction toggle */}
           <div className="space-y-1.5">
-            <label className="text-xs text-slate-400 font-medium">Sort by</label>
+            <label className="text-xs text-slate-400 font-medium">
+              {translate({ th: "เรียงตาม", en: "Sort by" })}
+            </label>
             <div className="flex items-center gap-2">
               <Select
                 value={currentSort || "_"}
@@ -198,12 +214,18 @@ export function FilterPanel({ filters, onChange, onReset, hasActiveFilters }: Fi
                   }
                 }}
               >
-                <SelectTrigger aria-label="Sort by" className="h-8 text-xs flex-1">
-                  <SelectValue placeholder="Default" />
+                <SelectTrigger aria-label={translate({ th: "เรียงตาม", en: "Sort by" })} className="h-8 text-xs flex-1">
+                  <SelectValue placeholder={translate({ th: "ค่าเริ่มต้น", en: "Default" })} />
                 </SelectTrigger>
                 <SelectContent>
                   {SORT_OPTIONS.map((s) => (
-                    <SelectItem key={s.value || "_"} value={s.value || "_"}>{s.label}</SelectItem>
+                    <SelectItem key={s || "_"} value={s || "_"}>
+                      {s === ""
+                        ? translate({ th: "ค่าเริ่มต้น", en: "Default" })
+                        : s === "age"
+                          ? translate({ th: "อายุ", en: "Age" })
+                          : translate({ th: "มูลค่าตลาด", en: "Market Value" })}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -217,7 +239,9 @@ export function FilterPanel({ filters, onChange, onReset, hasActiveFilters }: Fi
                     ? "border-blue-500/40 bg-blue-600/15 text-blue-300 hover:bg-blue-600/25"
                     : "border-[var(--card-border)] text-slate-600 cursor-not-allowed"
                 }`}
-                title={currentSortDir === "asc" ? "Ascending (click to switch)" : "Descending (click to switch)"}
+                title={currentSortDir === "asc"
+                  ? translate({ th: "น้อยไปมาก (คลิกเพื่อสลับ)", en: "Ascending (click to switch)" })
+                  : translate({ th: "มากไปน้อย (คลิกเพื่อสลับ)", en: "Descending (click to switch)" })}
               >
                 {!currentSort ? (
                   <ArrowUpDown className="h-3.5 w-3.5" />
@@ -230,7 +254,9 @@ export function FilterPanel({ filters, onChange, onReset, hasActiveFilters }: Fi
             </div>
             {currentSort && (
               <p className="text-[10px] text-slate-500">
-                {currentSortDir === "asc" ? "↑ Low to High" : "↓ High to Low"}
+                {currentSortDir === "asc"
+                  ? translate({ th: "↑ น้อยไปมาก", en: "↑ Low to High" })
+                  : translate({ th: "↓ มากไปน้อย", en: "↓ High to Low" })}
               </p>
             )}
           </div>
@@ -241,7 +267,7 @@ export function FilterPanel({ filters, onChange, onReset, hasActiveFilters }: Fi
               onClick={onReset}
               className="text-xs text-red-400 hover:text-red-300 transition-colors"
             >
-              Clear all filters
+              {translate({ th: "ล้างตัวกรองทั้งหมด", en: "Clear all filters" })}
             </button>
           )}
         </CardContent>
