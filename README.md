@@ -6,9 +6,9 @@ Repository: [blight7z/thaiball-research](https://github.com/blight7z/thaiball-re
 
 ThaiBall เป็นระบบสนับสนุนการตัดสินใจสำหรับการสเกาต์นักฟุตบอลตัวรุก โดยมีองค์ประกอบหลัก 3 ส่วน:
 
-1. **Player-Team Compatibility** - ประเมินความสอดคล้องเชิงแท็กติกระหว่างโปรไฟล์นักเตะกับความต้องการของทีม
+1. **Tactical Alignment** - ประเมินความสอดคล้องเชิงแท็กติกระหว่างโปรไฟล์นักเตะกับความต้องการของทีม
 2. **Learned Similarity V3** - ใช้แมชชีนเลิร์นนิงค้นหาและจัดอันดับนักเตะที่มีรูปแบบการเล่นใกล้เคียงกัน
-3. **Scout Chat RAG** - ตอบคำถามจากหลักฐานของนักเตะ ทีม Compatibility และ Similarity พร้อมแสดงแหล่งอ้างอิง
+3. **Scout Chat RAG** - ตอบคำถามจากหลักฐานของนักเตะ ทีม Tactical Alignment และ Similarity พร้อมแสดงแหล่งอ้างอิง
 
 โมเดลทำนายผลงานหลังย้ายทีมไม่อยู่ในขอบเขตหลักของงานวิจัยและถูกปิดในระบบสาธิต ขอบเขตฉบับส่งจริงระบุไว้ใน [FINAL_RESEARCH_SCOPE.md](FINAL_RESEARCH_SCOPE.md)
 
@@ -18,11 +18,11 @@ ThaiBall เป็นระบบสนับสนุนการตัดส�
 
 | ส่วน | วิธีการ | สถานะ |
 |---|---|---|
-| Tactical Compatibility V3.1 | Rule-based tactical alignment จาก percentile 8 แกน | ใช้งานหลัก |
+| Tactical Requirement Fit V3.1 | Rule-based tactical alignment จาก percentile 8 แกน | ใช้งานหลัก |
 | Learned Similarity V3 | Logistic Regression จาก absolute Core23 differences | ใช้งานหลัก |
 | Scout Chat RAG V1 | Structured retrieval + evidence-grounded explanation | ใช้งานหลัก |
 
-## Tactical Compatibility V3.1
+## Tactical Requirement Fit V3.1
 
 ระบบแปลงสถิตินักเตะเป็น percentile ภายในกลุ่มตำแหน่งตัวรุกที่เข้ากันได้ ได้แก่ ST, SS, AM, LW และ RW จากนั้นสรุปเป็น 8 แกน:
 
@@ -95,7 +95,7 @@ Scout Chat ใช้ Structured RAG ตามลำดับดังนี้:
 
 1. ตรวจจับผู้เล่น ทีม ตำแหน่ง และเงื่อนไขจากคำถามภาษาไทยหรืออังกฤษ
 2. ดึงข้อมูลจาก static research snapshot
-3. คำนวณ Compatibility หรือ Similarity ด้วยโค้ดของระบบ
+3. คำนวณ Tactical Alignment หรือ Similarity ด้วยโค้ดของระบบ
 4. ส่งเฉพาะ evidence records ที่มี source ID ให้ Gemini อธิบาย
 5. แสดง citation เช่น `[S1]` และ source cards ที่ตรวจสอบย้อนกลับได้
 
@@ -125,7 +125,8 @@ thaiball-research/
 │   ├── models/                  Learned Similarity V3 artifact
 │   └── routers/                 API routes
 ├── web/                         Next.js 16 และ React 19
-├── Scripts/                     data build, training และ validation scripts
+├── Clean/                       data cleaning, training และ validation
+├── scripts/                     backend snapshot build utilities
 ├── RawData/                     source collectors ที่คัดไว้เพื่อ reproducibility
 ├── tests/                       automated API และ model contract tests
 ├── Dockerfile                   backend container
@@ -168,6 +169,7 @@ npm run dev
 Backend tests:
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-research.txt
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
@@ -184,8 +186,8 @@ npm run build
 
 ไฟล์ [render.yaml](render.yaml) สร้าง 2 services:
 
-- `thaiball-api-blight7z` - FastAPI backend แบบ Docker
-- `thaiball-demo-blight7z` - Next.js frontend
+- `thaiball-public-api-blight7z` - FastAPI backend แบบ Docker
+- `thaiball-public-demo` - Next.js frontend
 
 ขั้นตอน:
 

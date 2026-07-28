@@ -18,6 +18,7 @@ web/
 # Data collection / training scripts (not needed in production)
 RawData/Fotmob/
 RawData/ProfileThaiLeague/
+Clean/
 scripts/
 _thesis/
 Model/models_muti/

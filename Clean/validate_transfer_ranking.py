@@ -1,4 +1,4 @@
-"""Historical transfer-choice ranking benchmark for Compatibility V3.
+"""Historical transfer-choice ranking benchmark for Tactical Requirement Fit.
 
 This benchmark evaluates *revealed historical recruitment choices*, not player
 success.  It asks two complementary questions:
@@ -54,9 +54,8 @@ from validate_compatibility_historical import (  # noqa: E402
 
 DEFAULT_OUTPUT = CLEAN_DIR / "output_multileague" / "transfer_ranking"
 SCORE_VARIANTS = {
-    "compatibility_v3": "score_compatibility_v3",
+    "tactical_requirement_fit": "score_tactical_requirement_fit",
     "quality_only": "score_quality_only",
-    "tactical_only": "score_tactical_only",
 }
 METRIC_COLUMNS = (
     "hit_at_1",
@@ -121,7 +120,7 @@ def _score_profile_team(
     team_profile: dict[str, Any],
     role: str,
 ) -> dict[str, float]:
-    """Apply the exact V3 score formula to pre-built profiles."""
+    """Score tactical alignment and keep role quality as an unscored baseline."""
     axes = player_profile["axes"]
     axis_fit: dict[str, float] = {}
     for axis in ATTACKER_AXES:
@@ -142,11 +141,9 @@ def _score_profile_team(
     tactical_fit = 0.70 * style_fit + 0.30 * need_fit
     role_weights = ROLE_AXIS_WEIGHTS.get(role, ROLE_AXIS_WEIGHTS["AM"])
     quality_score = sum(float(axes[axis]) * role_weights[axis] for axis in ATTACKER_AXES)
-    compatibility = 0.75 * tactical_fit + 0.25 * quality_score
     return {
-        "score_compatibility_v3": float(np.clip(compatibility, 0.0, 100.0)),
+        "score_tactical_requirement_fit": float(np.clip(tactical_fit, 0.0, 100.0)),
         "score_quality_only": float(np.clip(quality_score, 0.0, 100.0)),
-        "score_tactical_only": float(np.clip(tactical_fit, 0.0, 100.0)),
     }
 
 
@@ -638,23 +635,23 @@ def _permutation_p_values(
 
 
 def _paired_quality_bootstrap(
-    compatibility: pd.DataFrame,
+    tactical: pd.DataFrame,
     quality: pd.DataFrame,
     *,
     repeats: int,
     seed: int,
 ) -> dict[str, float]:
-    """Estimate the paired V3-minus-quality rank gain by player clusters."""
-    paired = compatibility[["query_id", "group_player_id", "normalized_rank"]].merge(
+    """Estimate the paired tactical-fit-minus-quality gain by player clusters."""
+    paired = tactical[["query_id", "group_player_id", "normalized_rank"]].merge(
         quality[["query_id", "normalized_rank"]],
         on="query_id",
         how="inner",
         validate="one_to_one",
-        suffixes=("_v3", "_quality"),
+        suffixes=("_tactical", "_quality"),
     )
     if paired.empty:
         return {}
-    paired["gain"] = paired["normalized_rank_v3"] - paired["normalized_rank_quality"]
+    paired["gain"] = paired["normalized_rank_tactical"] - paired["normalized_rank_quality"]
     output = {
         "normalized_rank_gain_vs_quality": float(paired["gain"].mean()),
     }
@@ -738,7 +735,7 @@ def aggregate_metrics(
                             seed=seed + len(rows) * 1009,
                         )
                     )
-                    if variant == "compatibility_v3":
+                    if variant == "tactical_requirement_fit":
                         quality_frame = split_frame[
                             (split_frame["direction"] == direction)
                             & (split_frame["score_variant"] == "quality_only")
@@ -782,45 +779,45 @@ def build_summary(
     gate_passes = 0
     for split in ("all_seasons", "temporal_holdout"):
         for direction in ("player_to_team", "team_to_player"):
-            v3 = _metric_row(metrics, "pooled", split, direction, "compatibility_v3")
+            tactical = _metric_row(metrics, "pooled", split, direction, "tactical_requirement_fit")
             quality = _metric_row(metrics, "pooled", split, direction, "quality_only")
-            if v3 is None or quality is None:
+            if tactical is None or quality is None:
                 continue
             passes = bool(
-                v3["normalized_rank"] > v3["random_normalized_rank"]
-                and v3["normalized_rank"] > quality["normalized_rank"]
-                and v3.get("normalized_rank_gain_ci_low", -math.inf) > 0.0
-                and v3.get("normalized_rank_gain_vs_quality_ci_low", -math.inf) > 0.0
-                and v3.get("normalized_rank_permutation_p_one_sided", 1.0) < 0.05
+                tactical["normalized_rank"] > tactical["random_normalized_rank"]
+                and tactical["normalized_rank"] > quality["normalized_rank"]
+                and tactical.get("normalized_rank_gain_ci_low", -math.inf) > 0.0
+                and tactical.get("normalized_rank_gain_vs_quality_ci_low", -math.inf) > 0.0
+                and tactical.get("normalized_rank_permutation_p_one_sided", 1.0) < 0.05
             )
             gate_passes += int(passes)
             primary_rows.append(
                 {
                     "split": split,
                     "direction": direction,
-                    "queries": int(v3["queries"]),
-                    "mean_candidates": round(float(v3["mean_candidate_count"]), 2),
-                    "hit_at_1": round(float(v3["hit_at_1"]), 4),
-                    "hit_at_3": round(float(v3["hit_at_3"]), 4),
-                    "hit_at_5": round(float(v3["hit_at_5"]), 4),
-                    "mrr": round(float(v3["mrr"]), 4),
-                    "normalized_rank": round(float(v3["normalized_rank"]), 4),
-                    "random_normalized_rank": round(float(v3["random_normalized_rank"]), 4),
+                    "queries": int(tactical["queries"]),
+                    "mean_candidates": round(float(tactical["mean_candidate_count"]), 2),
+                    "hit_at_1": round(float(tactical["hit_at_1"]), 4),
+                    "hit_at_3": round(float(tactical["hit_at_3"]), 4),
+                    "hit_at_5": round(float(tactical["hit_at_5"]), 4),
+                    "mrr": round(float(tactical["mrr"]), 4),
+                    "normalized_rank": round(float(tactical["normalized_rank"]), 4),
+                    "random_normalized_rank": round(float(tactical["random_normalized_rank"]), 4),
                     "quality_normalized_rank": round(float(quality["normalized_rank"]), 4),
                     "normalized_rank_95_ci": [
-                        round(float(v3["normalized_rank_ci_low"]), 4),
-                        round(float(v3["normalized_rank_ci_high"]), 4),
+                        round(float(tactical["normalized_rank_ci_low"]), 4),
+                        round(float(tactical["normalized_rank_ci_high"]), 4),
                     ],
                     "gain_vs_random_95_ci": [
-                        round(float(v3["normalized_rank_gain_ci_low"]), 4),
-                        round(float(v3["normalized_rank_gain_ci_high"]), 4),
+                        round(float(tactical["normalized_rank_gain_ci_low"]), 4),
+                        round(float(tactical["normalized_rank_gain_ci_high"]), 4),
                     ],
-                    "gain_vs_quality": round(float(v3["normalized_rank_gain_vs_quality"]), 4),
+                    "gain_vs_quality": round(float(tactical["normalized_rank_gain_vs_quality"]), 4),
                     "gain_vs_quality_95_ci": [
-                        round(float(v3["normalized_rank_gain_vs_quality_ci_low"]), 4),
-                        round(float(v3["normalized_rank_gain_vs_quality_ci_high"]), 4),
+                        round(float(tactical["normalized_rank_gain_vs_quality_ci_low"]), 4),
+                        round(float(tactical["normalized_rank_gain_vs_quality_ci_high"]), 4),
                     ],
-                    "permutation_p": round(float(v3["normalized_rank_permutation_p_one_sided"]), 6),
+                    "permutation_p": round(float(tactical["normalized_rank_permutation_p_one_sided"]), 6),
                     "passes_gate": passes,
                 }
             )
@@ -836,7 +833,7 @@ def build_summary(
         decision = "no_temporal_evidence_of_transfer_choice_ranking_advantage"
 
     return {
-        "research_question": "Does Compatibility V3 rank historically observed transfer pairs above counterfactual alternatives?",
+        "research_question": "Does Tactical Requirement Fit rank historically observed transfer pairs above counterfactual alternatives?",
         "interpretation": "revealed recruitment choice benchmark, not transfer success prediction",
         "holdout_season": holdout_season,
         "settings": settings,
@@ -847,7 +844,7 @@ def build_summary(
             "checks_total": len(primary_rows),
             "holdout_directions_passed": int(holdout_passes),
             "decision": decision,
-            "rule": "V3 normalized rank > random and quality-only, both player-group bootstrap gain CIs above zero, and one-sided permutation p < 0.05",
+            "rule": "Tactical Requirement Fit normalized rank > random and quality-only, both player-group bootstrap gain CIs above zero, and one-sided permutation p < 0.05",
         },
         "limitations": [
             "A completed transfer is an organisational choice, not proof of optimal tactical compatibility.",
@@ -862,19 +859,19 @@ def build_summary(
 
 def _plot_hit_at_k(metrics: pd.DataFrame, out_dir: Path) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), sharey=True)
-    colors = {"compatibility_v3": "#2f80ed", "quality_only": "#8b5cf6", "random": "#9ca3af"}
+    colors = {"tactical_requirement_fit": "#2f80ed", "quality_only": "#8b5cf6", "random": "#9ca3af"}
     for ax, direction in zip(axes, ("player_to_team", "team_to_player")):
-        v3 = _metric_row(metrics, "pooled", "all_seasons", direction, "compatibility_v3")
+        tactical = _metric_row(metrics, "pooled", "all_seasons", direction, "tactical_requirement_fit")
         quality = _metric_row(metrics, "pooled", "all_seasons", direction, "quality_only")
-        if v3 is None or quality is None:
+        if tactical is None or quality is None:
             continue
         labels = ["Hit@1", "Hit@3", "Hit@5"]
         x = np.arange(len(labels))
         width = 0.24
         series = {
-            "Compatibility V3": ([v3["hit_at_1"], v3["hit_at_3"], v3["hit_at_5"]], colors["compatibility_v3"]),
+            "Tactical Requirement Fit": ([tactical["hit_at_1"], tactical["hit_at_3"], tactical["hit_at_5"]], colors["tactical_requirement_fit"]),
             "Quality only": ([quality["hit_at_1"], quality["hit_at_3"], quality["hit_at_5"]], colors["quality_only"]),
-            "Random": ([v3["random_hit_at_1"], v3["random_hit_at_3"], v3["random_hit_at_5"]], colors["random"]),
+            "Random": ([tactical["random_hit_at_1"], tactical["random_hit_at_3"], tactical["random_hit_at_5"]], colors["random"]),
         }
         for offset, (name, (values, color)) in enumerate(series.items()):
             bars = ax.bar(x + (offset - 1) * width, values, width, label=name, color=color)
@@ -898,16 +895,16 @@ def _plot_normalized_rank(metrics: pd.DataFrame, out_dir: Path) -> None:
     x = np.arange(len(scopes))
     width = 0.25
     for ax, direction in zip(axes, ("player_to_team", "team_to_player")):
-        v3_values, quality_values, random_values = [], [], []
+        tactical_values, quality_values, random_values = [], [], []
         for scope in scopes:
-            v3 = _metric_row(metrics, scope, "all_seasons", direction, "compatibility_v3")
+            tactical = _metric_row(metrics, scope, "all_seasons", direction, "tactical_requirement_fit")
             quality = _metric_row(metrics, scope, "all_seasons", direction, "quality_only")
-            v3_values.append(float(v3["normalized_rank"]) if v3 is not None else np.nan)
+            tactical_values.append(float(tactical["normalized_rank"]) if tactical is not None else np.nan)
             quality_values.append(float(quality["normalized_rank"]) if quality is not None else np.nan)
-            random_values.append(float(v3["random_normalized_rank"]) if v3 is not None else 0.5)
+            random_values.append(float(tactical["random_normalized_rank"]) if tactical is not None else 0.5)
         for offset, (name, values, color) in enumerate(
             [
-                ("Compatibility V3", v3_values, "#2f80ed"),
+                ("Tactical Requirement Fit", tactical_values, "#2f80ed"),
                 ("Quality only", quality_values, "#8b5cf6"),
                 ("Random", random_values, "#9ca3af"),
             ]
@@ -936,7 +933,7 @@ def _plot_temporal(metrics: pd.DataFrame, out_dir: Path) -> None:
     for ax, direction in zip(axes, ("player_to_team", "team_to_player")):
         series = []
         for variant, color, label in (
-            ("compatibility_v3", "#2f80ed", "Compatibility V3"),
+            ("tactical_requirement_fit", "#2f80ed", "Tactical Requirement Fit"),
             ("quality_only", "#8b5cf6", "Quality only"),
         ):
             values = []
@@ -946,7 +943,7 @@ def _plot_temporal(metrics: pd.DataFrame, out_dir: Path) -> None:
             series.append((label, values, color))
         random_values = []
         for scope in scopes:
-            row = _metric_row(metrics, scope, "temporal_holdout", direction, "compatibility_v3")
+            row = _metric_row(metrics, scope, "temporal_holdout", direction, "tactical_requirement_fit")
             random_values.append(float(row["random_mrr"]) if row is not None else np.nan)
         series.append(("Random", random_values, "#9ca3af"))
         for offset, (label, values, color) in enumerate(series):
@@ -967,7 +964,7 @@ def _plot_temporal(metrics: pd.DataFrame, out_dir: Path) -> None:
 
 def _plot_rank_distribution(queries: pd.DataFrame, out_dir: Path) -> None:
     selected = queries[
-        (queries["score_variant"] == "compatibility_v3")
+        (queries["score_variant"] == "tactical_requirement_fit")
     ]
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), sharey=True)
     bins = np.linspace(0, 1, 11)
@@ -987,7 +984,7 @@ def _plot_rank_distribution(queries: pd.DataFrame, out_dir: Path) -> None:
 
 
 def _plot_actual_score_advantage(queries: pd.DataFrame, out_dir: Path) -> None:
-    selected = queries[queries["score_variant"] == "compatibility_v3"].copy()
+    selected = queries[queries["score_variant"] == "tactical_requirement_fit"].copy()
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), sharey=True)
     for ax, direction in zip(axes, ("player_to_team", "team_to_player")):
         frame = selected[selected["direction"] == direction]
@@ -1008,7 +1005,7 @@ def _plot_actual_score_advantage(queries: pd.DataFrame, out_dir: Path) -> None:
         ax.set_xlabel("Destination league")
         ax.grid(axis="y", alpha=0.2)
     axes[0].set_ylabel("Actual-pair score minus candidate mean")
-    fig.suptitle("Compatibility score advantage of actual transfer pairs")
+    fig.suptitle("Tactical Requirement Fit advantage of actual transfer pairs")
     plt.tight_layout()
     plt.savefig(out_dir / "actual_pair_score_advantage.png", dpi=180, bbox_inches="tight")
     plt.close()
@@ -1024,7 +1021,7 @@ def _write_report(out_dir: Path, summary: dict[str, Any], metrics: pd.DataFrame)
         "",
         "## Research question",
         "",
-        "Does Compatibility V3 rank historically observed transfer pairs above counterfactual teams or plausible same-season player alternatives? This is a revealed recruitment-choice benchmark, not a success label.",
+        "Does Tactical Requirement Fit rank historically observed transfer pairs above counterfactual teams or plausible same-season player alternatives? This is a revealed recruitment-choice benchmark, not a success label.",
         "",
         "## Protocol",
         "",
@@ -1055,7 +1052,7 @@ def _write_report(out_dir: Path, summary: dict[str, Any], metrics: pd.DataFrame)
         "",
         "## Robustness gate",
         "",
-        "| Split | Direction | V3 - random 95% CI | V3 - quality | V3 - quality 95% CI | Pass |",
+        "| Split | Direction | Tactical fit - random 95% CI | Tactical fit - quality | Tactical fit - quality 95% CI | Pass |",
         "|---|---|---:|---:|---:|---:|",
     ]
     for row in summary["primary_results"]:
@@ -1126,6 +1123,9 @@ def main() -> int:
         "source_league_rating_window": max(0.0, args.league_rating_window),
         "role_compatibility_threshold": 0.72,
         "minimum_before_minutes": 90,
+        "headline_score": "tactical_requirement_fit",
+        "headline_score_formula": "0.70 * role_style_fit + 0.30 * team_need_fit",
+        "role_quality_in_headline_score": False,
         "bootstrap_repeats": max(0, args.bootstrap),
         "permutation_repeats": max(0, args.permutations),
         "team_candidate_definition": "all clubs in destination league using previous completed season",
@@ -1151,7 +1151,7 @@ def main() -> int:
         "candidate_count",
         *[f"random_{metric}" for metric in METRIC_COLUMNS],
     ]
-    queries[queries["score_variant"] == "compatibility_v3"][baseline_columns].to_csv(
+    queries[queries["score_variant"] == "tactical_requirement_fit"][baseline_columns].to_csv(
         out_dir / "random_query_baselines.csv", index=False, encoding="utf-8-sig"
     )
     team_source_audit.to_csv(out_dir / "team_source_audit.csv", index=False, encoding="utf-8-sig")

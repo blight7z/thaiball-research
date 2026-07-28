@@ -1,19 +1,21 @@
-# Final System Test Report — Step 3
+# Final Release Verification Report
 
-วันที่ทดสอบ: **23 กรกฎาคม 2026**  
-ขอบเขตส่งจริง: **Compatibility V3 + Learned Similarity V3 + Scout Chat RAG V1**
+วันที่ตรวจระบบอัตโนมัติรอบสุดท้าย: **28 กรกฎาคม 2026**
+
+หลักฐาน UI smoke test เดิม: **23 กรกฎาคม 2026**
+ขอบเขตส่งจริง: **Tactical Requirement Fit + Learned Similarity V3 + Scout Chat RAG V1**
 
 ## สรุปผล
 
 **ผ่าน (PASS) — ไม่พบข้อผิดพลาดระดับ blocking ในขอบเขตส่งจริง**
 
-ระบบพร้อมเข้าสู่ขั้นที่ 4 คือสร้าง Git commit/tag สำหรับเวอร์ชันสอบ อย่างไรก็ตาม ผลนี้เป็นการตรวจสอบเชิงเทคนิคของระบบ ไม่ใช่ผล usability test หรือการรับรองความถูกต้องเชิงฟุตบอลโดยผู้เชี่ยวชาญ
+ระบบพร้อมสร้าง Git commit/tag และ deploy เวอร์ชันสอบ อย่างไรก็ตาม ผลนี้เป็นการตรวจสอบเชิงเทคนิคของระบบ ไม่ใช่ผล usability test หรือการรับรองความถูกต้องเชิงฟุตบอลโดยผู้เชี่ยวชาญ
 
 ## 1. Automated checks
 
 | รายการ | ผล |
 |---|---:|
-| Backend unit/integration tests | **65/65 ผ่าน** |
+| Backend unit/integration tests | **71/71 ผ่าน** |
 | TypeScript type check | **ผ่าน** |
 | ESLint | **ผ่าน** |
 | Next.js production build | **ผ่าน** |
@@ -25,7 +27,7 @@
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 
 cd web
-npm exec tsc -- --noEmit
+npm exec tsc -- --noEmit --incremental false
 npm run lint
 npm run build
 ```
@@ -38,18 +40,19 @@ npm run build
 | Player data | โหลดสำเร็จ **2,571 คน** |
 | Team data | โหลดสำเร็จ **16 ทีม** |
 | Learned Similarity V3 artifact | โหลดสำเร็จ |
-| Public OpenAPI | 20 paths |
+| Public OpenAPI | 21 paths |
 | Outcome/experimental paths ใน OpenAPI | **ไม่พบ** `/predict`, `/compare`, `/recommendations` หรือ `/experimental` |
 
 ตรวจสัญญา API ด้วยกรณี **Bissoli × Buriram United**:
 
-- Compatibility score = **77.7/100**
-- Engine version = `attacker-fit-v3`
+- Tactical Alignment = **81.3/100**
+- Headline score = `tactical_requirement_fit`
+- Engine version = `attacker-fit-v3.1-tactical-only`
 - response ไม่มี `ml_experiment` หรือ `ml_predictions`
 - Similarity ใช้ `attacker-similarity-v3`
 - `learned_model_active=true`
 - ผลลัพธ์ที่ตรวจ 5 รายการใช้ `scoring_method=learned-v3`
-- Compatibility report ระบุชัดว่าเป็น scouting index ไม่ใช่ success probability
+- Tactical Alignment report ระบุชัดว่าเป็น scouting index ไม่ใช่ success probability
 
 ## 3. Scout Chat RAG
 
@@ -99,22 +102,23 @@ npm run build
 
 ## 6. จุดที่แก้ระหว่าง Step 3
 
-1. ปรับข้อความใน Report จากคำว่า model/prediction ให้ตรงขอบเขตเป็น **scouting index/analysis**
-2. แก้ initial sizing ของ Tactical Fit radar และ Similar Players radar
-3. แก้ RAG player entity matching ไม่ให้คำทั่วไปชนกับชื่อผู้เล่น
-4. เพิ่ม regression test ทำให้ backend test suite เพิ่มเป็น 65 tests
+1. กำหนดคะแนนหลักเป็น **Tactical Requirement Fit เพียงค่าเดียว** และแสดง Role Quality, Sample Reliability กับ Data Confidence แยกจากคะแนน
+2. ปรับข้อความจากคำว่า model/prediction ให้ตรงขอบเขตเป็น **tactical scouting index/analysis**
+3. แก้ initial sizing ของ Tactical Fit radar และ Similar Players radar
+4. แก้ RAG player entity matching ไม่ให้คำทั่วไปชนกับชื่อผู้เล่น
+5. ปิด public outcome experiment และเพิ่ม regression test ของ tactical-only contract ทำให้ backend test suite รอบสุดท้ายเป็น **71 tests**
 
 ## 7. ข้อจำกัดที่ยังต้องระบุ
 
 - การทดสอบ UI รอบนี้ใช้ Chromium ใน Codex browser เป็นหลัก ยังไม่ใช่ cross-browser matrix
 - Gemini เป็น external service จึงขึ้นกับ API key และ network แต่ระบบมี deterministic evidence-grounded fallback
-- Compatibility เป็น explainable decision-support index ไม่ใช่โมเดลทำนายความสำเร็จหลังย้ายทีม
+- Tactical Requirement Fit เป็น explainable decision-support index ไม่ใช่โมเดลทำนายความสำเร็จหลังย้ายทีม
 - Similarity V3 วัดความคล้ายเชิงสถิติ ไม่ได้รับรองคุณภาพ ราคา หรือความสำเร็จของการย้ายทีม
 - ข้อมูลเป็น static research snapshot; ก่อน deploy สาธารณะต้องยืนยันสิทธิ์ข้อมูลและโลโก้
 - Usability test 5–8 คนเป็นงานคนละส่วนกับ system test นี้ และยังต้องทำในขั้นถัดไปตามแผน
 
 ## Release verdict
 
-**ผ่าน Step 3 และพร้อม freeze เวอร์ชันด้วย Git commit/tag ใน Step 4**
+**ผ่าน Final Release Verification และพร้อม freeze เวอร์ชันด้วย Git commit/tag**
 
-ก่อนเปิดสาธารณะยังต้องทำ usability evaluation, private deployment evidence และตรวจสิทธิ์ข้อมูลตามลำดับงานที่กำหนดไว้
+Usability evaluation เป็นงานประเมินแยกจาก technical release verification และยังไม่รวมอยู่ในผล 71/71 รายการนี้ ก่อนนำไปใช้เชิงพาณิชย์ต้องยืนยันสิทธิ์ข้อมูลและโลโก้หรือเปลี่ยนไปใช้ผู้ให้บริการข้อมูลที่มีใบอนุญาตเหมาะสม

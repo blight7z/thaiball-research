@@ -5,8 +5,14 @@ import unittest
 import numpy as np
 import pandas as pd
 
+from api.ml.attacker_profiles import ATTACKER_AXES
+from Clean.validate_compatibility_historical import (
+    SCORE_VARIANTS as HISTORICAL_SCORE_VARIANTS,
+)
 from Clean.validate_transfer_ranking import (
+    SCORE_VARIANTS,
     _paired_quality_bootstrap,
+    _score_profile_team,
     plausible_player_candidates,
     random_baseline,
     tie_aware_rank_metrics,
@@ -14,6 +20,33 @@ from Clean.validate_transfer_ranking import (
 
 
 class TransferRankingTests(unittest.TestCase):
+    def test_headline_score_is_tactical_requirement_fit_only(self) -> None:
+        uniform_weight = 1.0 / len(ATTACKER_AXES)
+        result = _score_profile_team(
+            {"axes": {axis: 90.0 for axis in ATTACKER_AXES}},
+            {
+                "requirements": {axis: 100.0 for axis in ATTACKER_AXES},
+                "demand_weights": {axis: uniform_weight for axis in ATTACKER_AXES},
+                "need_weights": {axis: uniform_weight for axis in ATTACKER_AXES},
+            },
+            "ST",
+        )
+
+        # Every axis has a 10-point shortfall, so each axis fit is
+        # 100 - 1.6 * 10 = 84. Role quality is deliberately not blended in.
+        self.assertAlmostEqual(result["score_tactical_requirement_fit"], 84.0)
+        self.assertAlmostEqual(result["score_quality_only"], 90.0)
+        self.assertNotIn("score_compatibility_v3", result)
+        self.assertEqual(
+            SCORE_VARIANTS,
+            {
+                "tactical_requirement_fit": "score_tactical_requirement_fit",
+                "quality_only": "score_quality_only",
+            },
+        )
+        self.assertNotIn("compatibility_v3", HISTORICAL_SCORE_VARIANTS)
+        self.assertNotIn("tactical_only", HISTORICAL_SCORE_VARIANTS)
+
     def test_equal_scores_match_random_tie_breaking_baseline(self) -> None:
         scores = [50.0] * 16
         metrics = tie_aware_rank_metrics(scores, actual_index=0)

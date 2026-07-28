@@ -1,4 +1,4 @@
-"""Historical validation and ablation study for Compatibility V3.
+"""Historical validation and ablation study for Tactical Requirement Fit.
 
 The scorer is not fitted to the outcome labels.  This script asks a narrower
 research question: does the fixed, interpretable team-aware index rank later
@@ -27,6 +27,8 @@ from scipy.stats import pearsonr, rankdata, spearmanr
 
 CLEAN_DIR = Path(__file__).resolve().parent
 CODE_ROOT = CLEAN_DIR.parent
+if str(CLEAN_DIR) not in sys.path:
+    sys.path.insert(0, str(CLEAN_DIR))
 if str(CODE_ROOT) not in sys.path:
     sys.path.insert(0, str(CODE_ROOT))
 
@@ -51,9 +53,8 @@ TARGETS: dict[str, str] = {
     "goal_contributions_per90": "label_goal_contributions_per90_strict",
 }
 SCORE_VARIANTS: dict[str, str] = {
-    "compatibility_v3": "score_compatibility_v3",
+    "tactical_requirement_fit": "score_tactical_requirement_fit",
     "quality_only": "score_quality_only",
-    "tactical_only": "score_tactical_only",
     "role_style_only": "score_role_style_only",
     "team_need_only": "score_team_need_only",
 }
@@ -223,9 +224,8 @@ def build_event_scores(labels: pd.DataFrame, raw_teams: pd.DataFrame) -> tuple[p
                 "transfer_season": row.get("input_season"),
                 "team_source_season": row.get("team_source_season"),
                 "before_minutes": row.get("before_minutes"),
-                "score_compatibility_v3": fit["compatibility_score"],
+                "score_tactical_requirement_fit": components["tactical_fit"],
                 "score_quality_only": components["quality_score"],
-                "score_tactical_only": components["tactical_fit"],
                 "score_role_style_only": components["style_fit"],
                 "score_team_need_only": components["team_need_fit"],
                 "player_data_confidence": fit["player_profile"]["data_confidence"],
@@ -391,7 +391,7 @@ def expert_review_template(scores: pd.DataFrame) -> pd.DataFrame:
         "destination_team",
         "destination_league",
         "transfer_season",
-        "score_compatibility_v3",
+        "score_tactical_requirement_fit",
     ]
     template = scores[columns].copy()
     template.insert(0, "expert_id", "")
@@ -413,13 +413,13 @@ def _plot_baseline(metrics: pd.DataFrame, out_dir: Path, split: str, filename: s
         (metrics["scope"] == "pooled")
         & (metrics["split"] == split)
         & metrics["target"].isin(["appearance_share", "minutes_share", "starts_share"])
-        & metrics["score_variant"].isin(["compatibility_v3", "quality_only", "tactical_only"])
+        & metrics["score_variant"].isin(["tactical_requirement_fit", "quality_only"])
     ].copy()
     if selected.empty:
         return
     pivot = selected.pivot(index="target", columns="score_variant", values="spearman")
     pivot = pivot.reindex(["appearance_share", "minutes_share", "starts_share"])
-    ax = pivot.plot(kind="bar", figsize=(9, 5), color=["#2f80ed", "#8b5cf6", "#10b981"])
+    ax = pivot.plot(kind="bar", figsize=(9, 5), color=["#2f80ed", "#8b5cf6"])
     ax.axhline(0, color="#6b7280", linewidth=0.8)
     ax.set_title(f"Historical rank association — {split.replace('_', ' ')}")
     ax.set_xlabel("")
@@ -436,22 +436,22 @@ def _plot_binned_outcomes(scores: pd.DataFrame, out_dir: Path) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(14, 4.5), sharex=True)
     for ax, target_name in zip(axes, targets):
         target = TARGETS[target_name]
-        frame = scores[["score_compatibility_v3", target]].dropna().copy()
-        if frame["score_compatibility_v3"].nunique() >= 5:
-            frame["score_bin"] = pd.qcut(frame["score_compatibility_v3"], q=5, duplicates="drop")
+        frame = scores[["score_tactical_requirement_fit", target]].dropna().copy()
+        if frame["score_tactical_requirement_fit"].nunique() >= 5:
+            frame["score_bin"] = pd.qcut(frame["score_tactical_requirement_fit"], q=5, duplicates="drop")
             grouped = frame.groupby("score_bin", observed=True).agg(
-                score=("score_compatibility_v3", "mean"), outcome=(target, "mean"), n=(target, "size")
+                score=("score_tactical_requirement_fit", "mean"), outcome=(target, "mean"), n=(target, "size")
             )
             ax.plot(grouped["score"], grouped["outcome"], marker="o", color="#2f80ed", linewidth=2)
             for _, row in grouped.iterrows():
                 ax.annotate(f"n={int(row['n'])}", (row["score"], row["outcome"]), xytext=(0, 7), textcoords="offset points", ha="center", fontsize=8)
         ax.set_title(target_name.replace("_", " ").title())
-        ax.set_xlabel("Mean Compatibility V3 score")
+        ax.set_xlabel("Mean Tactical Requirement Fit")
         ax.grid(alpha=0.2)
     axes[0].set_ylabel("Mean destination-season outcome")
-    fig.suptitle("Observed outcome by Compatibility V3 score quintile", y=1.02)
+    fig.suptitle("Observed outcome by Tactical Requirement Fit quintile", y=1.02)
     plt.tight_layout()
-    plt.savefig(out_dir / "compatibility_score_quintiles.png", dpi=180, bbox_inches="tight")
+    plt.savefig(out_dir / "tactical_requirement_fit_quintiles.png", dpi=180, bbox_inches="tight")
     plt.close()
 
 
@@ -459,7 +459,7 @@ def _summary(metrics: pd.DataFrame, audit: dict[str, Any], holdout_season: str) 
     primary = metrics[
         (metrics["scope"] == "pooled")
         & metrics["target"].isin(["appearance_share", "minutes_share", "starts_share"])
-        & (metrics["score_variant"] == "compatibility_v3")
+        & (metrics["score_variant"] == "tactical_requirement_fit")
     ].copy()
 
     def split_summary(split: str) -> list[dict[str, Any]]:
@@ -532,11 +532,11 @@ def _write_research_report(out_dir: Path, summary: dict[str, Any]) -> None:
         return result
 
     lines = [
-        "# Historical Validation of Compatibility V3",
+        "# Historical Validation of Tactical Requirement Fit",
         "",
         "## Research question",
         "",
-        "Does the fixed team-aware Compatibility V3 index rank destination-season playing-time outcomes better than player role quality alone? The scorer was not fitted to these labels.",
+        "Does the fixed team-aware Tactical Requirement Fit index rank destination-season playing-time outcomes better than player role quality alone? The scorer was not fitted to these labels.",
         "",
         "## Protocol",
         "",
@@ -550,13 +550,13 @@ def _write_research_report(out_dir: Path, summary: dict[str, Any]) -> None:
         "",
         "## All-season results",
         "",
-        "| Target | Rows | Compatibility Spearman | Quality-only Spearman | Delta | Delta 95% CI | Top-bottom quartile lift |",
+        "| Target | Rows | Tactical-fit Spearman | Quality-only Spearman | Delta | Delta 95% CI | Top-bottom quartile lift |",
         "|---|---:|---:|---:|---:|---:|---:|",
         *table_rows(summary["primary_all_seasons"]),
         "",
         "## Temporal holdout results",
         "",
-        "| Target | Rows | Compatibility Spearman | Quality-only Spearman | Delta | Delta 95% CI | Top-bottom quartile lift |",
+        "| Target | Rows | Tactical-fit Spearman | Quality-only Spearman | Delta | Delta 95% CI | Top-bottom quartile lift |",
         "|---|---:|---:|---:|---:|---:|---:|",
         *table_rows(summary["primary_temporal_holdout"]),
         "",
@@ -564,7 +564,7 @@ def _write_research_report(out_dir: Path, summary: dict[str, Any]) -> None:
         "",
         f"Gate decision: **{summary['gate']['decision']}**.",
         "",
-        "Compatibility V3 did not outperform the quality-only baseline on the three playing-time-share targets. It may remain an interpretable scouting view, but this experiment does not support a claim that its tactical component predicts later playing time. Playing time is also an incomplete proxy for tactical compatibility, so expert pair ratings are the next required validation source.",
+        "Tactical Requirement Fit did not outperform the quality-only baseline on the three playing-time-share targets. It may remain an interpretable scouting view, but this experiment does not support a claim that tactical alignment predicts later playing time. Playing time is also an incomplete proxy for tactical compatibility, so direct pair-level validation is still needed.",
         "",
         "## Files",
         "",
@@ -574,7 +574,7 @@ def _write_research_report(out_dir: Path, summary: dict[str, Any]) -> None:
         "- `expert_review_template.csv`: blank expert judgement sheet",
         "- `validation_summary.json`: machine-readable audit and gate",
         "- `baseline_comparison_all_seasons.png` and `baseline_comparison_temporal_holdout.png`",
-        "- `compatibility_score_quintiles.png`",
+        "- `tactical_requirement_fit_quintiles.png`",
         "",
         "## Limitations",
         "",
@@ -586,7 +586,7 @@ def _write_research_report(out_dir: Path, summary: dict[str, Any]) -> None:
     expert_lines = [
         "# Expert Review Protocol",
         "",
-        "Use `expert_review_template.csv` without showing experts the Compatibility V3 score while they rate each pair. The score column is included for later joining and should be hidden during assessment.",
+        "Use `expert_review_template.csv` without showing experts the Tactical Requirement Fit score while they rate each pair. The score column is included for later joining and should be hidden during assessment.",
         "",
         "Recommended design:",
         "",
@@ -595,7 +595,7 @@ def _write_research_report(out_dir: Path, summary: dict[str, Any]) -> None:
         "3. Ask for 1-5 ratings on role fit, team style fit, team need fit, overall fit, and confidence.",
         "4. Randomise row order and remove outcome labels and model scores.",
         "5. Measure inter-rater agreement (ICC or Krippendorff alpha) before averaging expert scores.",
-        "6. Compare Compatibility V3 with expert overall fit using player-group bootstrap Spearman correlation.",
+        "6. Compare Tactical Requirement Fit with expert overall fit using player-group bootstrap Spearman correlation.",
         "7. Report disagreements and qualitative comments; do not discard them silently.",
         "",
         "Formation, manager, injury, and official squad context should only be rated when a dated source is available for the transfer event.",
@@ -623,7 +623,7 @@ def main() -> int:
 
     scores.to_csv(out_dir / "event_scores.csv", index=False, encoding="utf-8-sig")
     metrics.to_csv(out_dir / "validation_metrics.csv", index=False, encoding="utf-8-sig")
-    metrics[metrics["score_variant"].isin(["tactical_only", "role_style_only", "team_need_only"])].to_csv(
+    metrics[metrics["score_variant"].isin(["role_style_only", "team_need_only"])].to_csv(
         out_dir / "ablation_metrics.csv", index=False, encoding="utf-8-sig"
     )
     expert_review_template(scores).to_csv(

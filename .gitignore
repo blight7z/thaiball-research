@@ -33,6 +33,7 @@ Thumbs.db
 logs/
 tmp/
 outputs/
+Report/
 
 # Raw and generated data
 RawData/**/*.csv

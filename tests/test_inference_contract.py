@@ -1,13 +1,11 @@
 from __future__ import annotations
 
 import unittest
-from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
 from api import data
-from api.core.config import get_settings
-from api.main import app, create_app
+from api.main import app
 from api.ml.predict import _build_row_for_model
 
 
@@ -84,31 +82,13 @@ class InferenceContractTests(unittest.TestCase):
             "attacker-similarity-v3",
         )
 
-    def test_epl_outlook_is_hidden_by_default_but_archived_route_is_reproducible(self) -> None:
+    def test_epl_outlook_is_not_publicly_exposed(self) -> None:
         client = TestClient(app)
         hidden = client.post(
             "/experimental/epl-outlook",
             json={"player_id": "bissoli", "target_season": "2026-2027"},
         )
         self.assertEqual(hidden.status_code, 404)
-
-        with patch.dict("os.environ", {"ENABLE_OUTCOME_EXPERIMENTS": "true"}):
-            get_settings.cache_clear()
-            archived_client = TestClient(create_app())
-            response = archived_client.post(
-                "/experimental/epl-outlook",
-                json={"player_id": "bissoli", "target_season": "2026-2027"},
-            )
-
-        get_settings.cache_clear()
-        self.assertEqual(response.status_code, 200)
-        payload = response.json()
-        self.assertEqual(payload["destination_scope"], "English Premier League")
-        self.assertEqual(len(payload["predictions"]), 3)
-        self.assertGreaterEqual(payload["overall_feature_coverage"], 80)
-        self.assertTrue(all(0 <= row["predicted_share"] <= 1 for row in payload["predictions"]))
-        self.assertTrue(all("temporal_epl_validation" in row for row in payload["predictions"]))
-        self.assertFalse(payload["methodology"]["team_specific"])
 
     def test_similarity_api_exposes_value_screening_without_roi_claims(self) -> None:
         client = TestClient(app)
