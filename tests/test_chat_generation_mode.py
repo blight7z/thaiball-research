@@ -48,7 +48,7 @@ class ChatGenerationModeTests(unittest.IsolatedAsyncioTestCase):
         events = await _events(client)
 
         self.assertEqual(events[0]["generation_mode"], "gemini")
-        self.assertEqual(events[0]["generation_model"], "gemini-3.5-flash")
+        self.assertEqual(events[0]["generation_model"], "gemini-2.5-flash")
         self.assertIsNone(events[0]["fallback_reason"])
         self.assertEqual(
             "".join(event.get("delta", "") for event in events),
