@@ -172,6 +172,9 @@ npm run dev
 
 เปิด `http://localhost:3000`
 
+การพัฒนาในเครื่องใช้ Webpack เพื่อความเสถียรบน Windows หาก development
+cache มีปัญหา ให้ลบเฉพาะโฟลเดอร์ `web/.next` แล้วรัน `npm run dev` ใหม่
+
 ค่า environment variables ดูได้จาก [.env.example](.env.example) ห้าม commit API key หรือไฟล์ `.env` ที่มี secret
 
 ## ตรวจสอบระบบ
