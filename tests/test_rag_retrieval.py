@@ -49,6 +49,99 @@ class ScoutRagRetrievalTests(unittest.TestCase):
             any("Evidence Makgopa" in row for row in context["named_players"])
         )
 
+    def test_thai_alias_resolves_suphanat_without_stale_history(self) -> None:
+        question = "ศุภานัทอยู่ทีมอะไร"
+        context = retrieve_context(
+            question,
+            messages=[
+                {"role": "user", "content": "Bissoli เหมาะกับ Buriram ไหม"},
+                {"role": "assistant", "content": "คำตอบก่อนหน้า"},
+                {"role": "user", "content": question},
+            ],
+        )
+
+        player_sources = [
+            source["title"]
+            for source in context["sources"]
+            if source["kind"] == "player"
+        ]
+        self.assertEqual(player_sources, ["Suphanat Mueanta"])
+        self.assertEqual(context["debug"]["named_player_count"], 1)
+        self.assertTrue(
+            any(
+                "Current club: Buriram United" in fact
+                for record in context["evidence"]
+                if record["kind"] == "player"
+                for fact in record["facts"]
+            )
+        )
+
+    def test_ronaldo_messi_comparison_resolves_only_canonical_players(self) -> None:
+        question = "Ronaldo กับ Messi ใครโหดกว่ากัน"
+        context = retrieve_context(
+            question,
+            messages=[
+                {"role": "user", "content": "Suphanat อยู่ทีมอะไร"},
+                {"role": "assistant", "content": "Suphanat อยู่ Buriram United"},
+                {"role": "user", "content": question},
+            ],
+        )
+
+        player_sources = [
+            source["title"]
+            for source in context["sources"]
+            if source["kind"] == "player"
+        ]
+        self.assertEqual(player_sources, ["Cristiano Ronaldo", "Lionel Messi"])
+        self.assertEqual(context["debug"]["named_player_count"], 2)
+        self.assertNotIn("Suphanat Mueanta", player_sources)
+        self.assertNotIn("Ronaldo Martínez", player_sources)
+        self.assertNotIn("Ahmed Adel Messi", player_sources)
+
+        prompt = retrieval_to_prompt_block(context)
+        self.assertIn("compare like-for-like metrics only", prompt)
+        self.assertIn("Do not declare one player universally better", prompt)
+
+    def test_thai_ronaldo_messi_aliases_resolve_both_players(self) -> None:
+        context = retrieve_context("โรนัลโด้โหดกว่าเมสซี่มั้ย")
+
+        player_sources = [
+            source["title"]
+            for source in context["sources"]
+            if source["kind"] == "player"
+        ]
+        self.assertEqual(player_sources, ["Cristiano Ronaldo", "Lionel Messi"])
+
+    def test_explicit_ronaldo_martinez_is_not_rewritten_as_cristiano(self) -> None:
+        context = retrieve_context("Ronaldo Martinez เทียบกับ Messi")
+
+        player_sources = [
+            source["title"]
+            for source in context["sources"]
+            if source["kind"] == "player"
+        ]
+        self.assertEqual(player_sources, ["Ronaldo Martínez", "Lionel Messi"])
+
+    def test_follow_up_pronoun_uses_only_the_latest_named_turn(self) -> None:
+        question = "แล้วเขาอยู่ทีมอะไร"
+        context = retrieve_context(
+            question,
+            messages=[
+                {"role": "user", "content": "Bissoli เหมาะกับ Buriram ไหม"},
+                {"role": "assistant", "content": "คำตอบแรก"},
+                {"role": "user", "content": "Suphanat มีสไตล์แบบไหน"},
+                {"role": "assistant", "content": "คำตอบล่าสุด"},
+                {"role": "user", "content": question},
+            ],
+        )
+
+        player_sources = [
+            source["title"]
+            for source in context["sources"]
+            if source["kind"] == "player"
+        ]
+        self.assertEqual(player_sources, ["Suphanat Mueanta"])
+
     def test_thai_candidate_retrieval_respects_role_quota_and_current_team(self) -> None:
         team = data.get_team("buriram-united")
         self.assertIsNotNone(team)

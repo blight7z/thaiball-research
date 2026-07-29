@@ -10,6 +10,7 @@ from __future__ import annotations
 from functools import lru_cache
 import math
 import re
+import unicodedata
 from typing import Any, Iterable
 
 from api import data
@@ -27,7 +28,7 @@ from api.ml.attacker_profiles import (
 from api.ml.similar_compat import build_similarity_report
 
 
-RAG_VERSION = "scout-rag-v1"
+RAG_VERSION = "scout-rag-v1.1"
 
 POSITION_KEYWORDS: dict[str, tuple[str, ...]] = {
     "ST": (
@@ -94,6 +95,12 @@ PLAYER_TOKEN_STOPWORDS = {
     "united",
 }
 
+FOLLOW_UP_ENTITY_TERMS = (
+    "he", "him", "his", "that player", "this player", "both", "they", "them",
+    "what about", "แล้วเขา", "เขาล่ะ", "เขาละ", "คนนี้", "คนนั้น", "รายนี้",
+    "ทั้งคู่", "สองคนนี้", "พวกเขา", "แล้วคนนี้", "แล้วทั้งคู่",
+)
+
 
 def _fnum(value: Any) -> float | None:
     try:
@@ -115,7 +122,31 @@ def _contains_thai(text: str) -> bool:
 
 
 def _normalise_text(text: str) -> str:
-    return re.sub(r"\s+", " ", text.casefold()).strip()
+    text = unicodedata.normalize("NFKC", str(text or "")).casefold()
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _latin_fold(text: str) -> str:
+    """Remove Latin diacritics for matching without altering stored names."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+
+def _phrase_in_text(text: str, phrase: str) -> bool:
+    """Match a phrase with token boundaries for Latin text and substring for Thai."""
+    phrase = _normalise_text(phrase)
+    if not phrase:
+        return False
+    if not _contains_thai(phrase):
+        haystack = _latin_fold(text)
+        needle = _latin_fold(phrase)
+        return bool(
+            re.search(
+                rf"(?<![a-z0-9]){re.escape(needle)}(?![a-z0-9])",
+                haystack,
+            )
+        )
+    return phrase in text
 
 
 def _detect_positions(query: str) -> list[str]:
@@ -151,39 +182,124 @@ def detect_named_team(query: str) -> dict[str, Any] | None:
     return ranked[0][1] if ranked else None
 
 
-def _detect_named_players(query: str, messages: Iterable[dict[str, str]] = ()) -> list[dict[str, Any]]:
-    user_history = " ".join(
-        message.get("content", "")
-        for message in list(messages)[-6:]
-        if message.get("role") == "user"
-    )
-    q = _normalise_text(f"{user_history} {query}")
-    ranked: list[tuple[int, dict[str, Any]]] = []
-    for player in data.players():
-        name = _normalise_text(str(player.get("name") or ""))
-        if len(name) < 3:
+def _detect_named_players_in_text(text: str) -> list[dict[str, Any]]:
+    """Resolve full names, curated aliases and only unambiguous name tokens."""
+    q = _normalise_text(text)
+    if not q:
+        return []
+
+    players = data.players()
+    by_id = {str(player.get("id") or ""): player for player in players}
+    normalised_names = {
+        player_id: _normalise_text(str(player.get("name") or ""))
+        for player_id, player in by_id.items()
+    }
+
+    scores: dict[str, int] = {}
+    explicit_ids: set[str] = set()
+    for player_id, name in normalised_names.items():
+        if len(name) >= 3 and _phrase_in_text(q, name):
+            scores[player_id] = 4000 + len(name)
+            explicit_ids.add(player_id)
+
+    claimed_latin_tokens: set[str] = set()
+    for player_id, aliases in data.player_aliases().items():
+        player = by_id.get(player_id)
+        if player is None:
             continue
-        tokens = [token for token in re.split(r"[^\w]+", name) if len(token) >= 4]
+        best_alias_length = 0
+        for alias in aliases:
+            normalised_alias = _normalise_text(alias)
+            if not _phrase_in_text(q, normalised_alias):
+                continue
+
+            # A short alias such as "Ronaldo" must not override an explicitly
+            # named different player such as "Ronaldo Martínez".
+            shadowed_by_explicit_name = any(
+                explicit_id != player_id
+                and normalised_alias in normalised_names.get(explicit_id, "")
+                for explicit_id in explicit_ids
+            )
+            if shadowed_by_explicit_name:
+                continue
+
+            best_alias_length = max(best_alias_length, len(normalised_alias))
+            if not _contains_thai(normalised_alias):
+                claimed_latin_tokens.update(
+                    token
+                    for token in re.split(r"[^a-z0-9]+", _latin_fold(normalised_alias))
+                    if len(token) >= 4
+                )
+        if best_alias_length:
+            scores[player_id] = max(
+                scores.get(player_id, 0),
+                3000 + best_alias_length,
+            )
+
+    token_owners: dict[str, set[str]] = {}
+    player_tokens: dict[str, list[str]] = {}
+    for player_id, name in normalised_names.items():
+        tokens = [
+            _latin_fold(token)
+            for token in re.split(r"[^\w]+", name)
+            if len(token) >= 4
+        ]
+        usable = [
+            token
+            for token in tokens
+            if token not in PLAYER_TOKEN_STOPWORDS
+        ]
+        player_tokens[player_id] = usable
+        for token in set(usable):
+            token_owners.setdefault(token, set()).add(player_id)
+
+    for player_id, tokens in player_tokens.items():
+        if player_id in scores:
+            continue
         token_hits = [
             token
             for token in tokens
-            if token not in PLAYER_TOKEN_STOPWORDS and token in q
+            if token not in claimed_latin_tokens
+            and len(token_owners.get(token, set())) == 1
+            and _phrase_in_text(q, token)
         ]
-        score = 1000 + len(name) if name in q else sum(len(token) for token in token_hits)
-        if score:
-            ranked.append((score, player))
-    ranked.sort(key=lambda item: item[0], reverse=True)
-    seen: set[str] = set()
-    output: list[dict[str, Any]] = []
-    for _, player in ranked:
-        player_id = str(player.get("id") or "")
-        if not player_id or player_id in seen:
+        if token_hits:
+            scores[player_id] = sum(len(token) for token in token_hits)
+
+    ranked = sorted(
+        (
+            (score, str(by_id[player_id].get("name") or ""), by_id[player_id])
+            for player_id, score in scores.items()
+            if player_id in by_id
+        ),
+        key=lambda item: (-item[0], item[1]),
+    )
+    return [player for _, _, player in ranked[:3]]
+
+
+def _detect_named_players(
+    query: str,
+    messages: Iterable[dict[str, str]] = (),
+) -> list[dict[str, Any]]:
+    """Prefer current-query entities; consult one prior turn only for follow-ups."""
+    current = _detect_named_players_in_text(query)
+    if current:
+        return current
+
+    q = _normalise_text(query)
+    if not any(term in q for term in FOLLOW_UP_ENTITY_TERMS):
+        return []
+
+    for message in reversed(list(messages)[-6:]):
+        if message.get("role") != "user":
             continue
-        seen.add(player_id)
-        output.append(player)
-        if len(output) == 3:
-            break
-    return output
+        content = str(message.get("content") or "")
+        if _normalise_text(content) == q:
+            continue
+        previous = _detect_named_players_in_text(content)
+        if previous:
+            return previous
+    return []
 
 
 def _current_team_name(player: dict[str, Any]) -> str:
@@ -660,6 +776,14 @@ def retrieval_to_prompt_block(ctx: dict[str, Any]) -> str:
         "Never call a fit/similarity/quality index a probability, prediction of success, or financial ROI.",
         "Do not use or mention legacy post-transfer model outputs.",
     ]
+    if int((ctx.get("debug") or {}).get("named_player_count") or 0) >= 2:
+        lines.extend(
+            [
+                "This is a multi-player comparison: compare like-for-like metrics only.",
+                "State material differences in league, season, age and sample minutes.",
+                "Do not declare one player universally better when the evidence supports only specific dimensions.",
+            ]
+        )
     for record in ctx.get("evidence", []):
         lines.append(f"\n[{record['source_id']}] {record['title']}")
         lines.extend(f"- {fact}" for fact in record.get("facts", []))

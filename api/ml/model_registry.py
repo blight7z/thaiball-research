@@ -104,7 +104,7 @@ def model_registry() -> dict[str, Any]:
             "relative_value_screening_version": "recruitment-value-screening-v1",
             "financial_roi_prediction_enabled": False,
             "scout_rag_enabled": True,
-            "scout_rag_version": "scout-rag-v1",
+            "scout_rag_version": "scout-rag-v1.1",
             "scout_rag_requires_evidence_citations": True,
             "scout_rag_uses_post_transfer_predictions": False,
         },

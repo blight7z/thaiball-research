@@ -26,6 +26,21 @@ def _load_players(_version: int) -> list[dict[str, Any]]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+@lru_cache(maxsize=4)
+def _load_player_aliases(_version: int) -> dict[str, list[str]]:
+    path = get_settings().data_path / "player_aliases.json"
+    if not path.exists():
+        return {}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        return {}
+    return {
+        str(player_id): [str(alias) for alias in aliases if str(alias).strip()]
+        for player_id, aliases in payload.items()
+        if isinstance(aliases, list)
+    }
+
+
 def teams() -> list[dict[str, Any]]:
     path = get_settings().data_path / "teams.json"
     return _load_teams(path.stat().st_mtime_ns if path.exists() else 0)
@@ -34,6 +49,12 @@ def teams() -> list[dict[str, Any]]:
 def players() -> list[dict[str, Any]]:
     path = get_settings().data_path / "players.json"
     return _load_players(path.stat().st_mtime_ns if path.exists() else 0)
+
+
+def player_aliases() -> dict[str, list[str]]:
+    """Return curated multilingual aliases keyed by the stable player ID."""
+    path = get_settings().data_path / "player_aliases.json"
+    return _load_player_aliases(path.stat().st_mtime_ns if path.exists() else 0)
 
 
 def players_version() -> int:
@@ -66,3 +87,4 @@ def reset_cache() -> None:
     """Test/rebuild helper."""
     _load_teams.cache_clear()
     _load_players.cache_clear()
+    _load_player_aliases.cache_clear()
