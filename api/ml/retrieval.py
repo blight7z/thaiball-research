@@ -28,7 +28,7 @@ from api.ml.attacker_profiles import (
 from api.ml.similar_compat import build_similarity_report
 
 
-RAG_VERSION = "scout-rag-v1.1"
+RAG_VERSION = "scout-rag-v1.2"
 
 POSITION_KEYWORDS: dict[str, tuple[str, ...]] = {
     "ST": (
@@ -71,6 +71,24 @@ LEAGUE_TERMS = (
 AFFORDABLE_TERMS = (
     "affordable", "budget option", "budget replacement", "cheap", "low cost",
     "ไม่แพง", "ราคาถูก", "งบจำกัด", "ประหยัด", "คุ้มราคา",
+)
+
+_BUDGET_NUMBER_PATTERN = r"(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
+_BUDGET_MULTIPLIER_PATTERN = r"(?:ล้าน|พัน|m|k)"
+_BUDGET_CURRENCY_PATTERN = (
+    r"(?:€|฿|ยูโร|บาท|(?<![a-z])eur(?![a-z])|(?<![a-z])thb(?![a-z]))"
+)
+_BUDGET_PATTERNS = (
+    re.compile(
+        rf"(?P<currency>{_BUDGET_CURRENCY_PATTERN})\s*"
+        rf"(?P<amount>{_BUDGET_NUMBER_PATTERN})"
+        rf"(?:\s*(?P<multiplier>{_BUDGET_MULTIPLIER_PATTERN}))?"
+    ),
+    re.compile(
+        rf"(?P<amount>{_BUDGET_NUMBER_PATTERN})"
+        rf"(?:\s*(?P<multiplier>{_BUDGET_MULTIPLIER_PATTERN}))?\s*"
+        rf"(?P<currency>{_BUDGET_CURRENCY_PATTERN})"
+    ),
 )
 
 # Common scouting-question words must never be treated as a partial player-name
@@ -164,6 +182,37 @@ def _detect_quota(query: str) -> str | None:
         if any(pattern in q for pattern in patterns):
             return quota
     return None
+
+
+def _detect_numeric_budget(query: str) -> tuple[float, str] | None:
+    """Return an explicit money ceiling without treating bare numbers as budgets.
+
+    A currency marker is mandatory, so ages, seasons and requested result counts
+    cannot silently become transfer-budget filters.
+    """
+    q = _normalise_text(query)
+    matches = [
+        match
+        for pattern in _BUDGET_PATTERNS
+        if (match := pattern.search(q)) is not None
+    ]
+    if not matches:
+        return None
+
+    match = min(matches, key=lambda item: item.start())
+    amount = _fnum(match.group("amount").replace(",", ""))
+    if amount is None or amount <= 0:
+        return None
+
+    multiplier = str(match.group("multiplier") or "").casefold()
+    if multiplier in {"ล้าน", "m"}:
+        amount *= 1_000_000
+    elif multiplier in {"พัน", "k"}:
+        amount *= 1_000
+
+    currency_token = str(match.group("currency") or "").casefold()
+    currency = "EUR" if currency_token in {"eur", "ยูโร", "€"} else "THB"
+    return amount, currency
 
 
 def detect_named_team(query: str) -> dict[str, Any] | None:
@@ -545,7 +594,10 @@ def retrieve_context(
     wants_similarity = any(term in q for term in SIMILARITY_TERMS)
     wants_methodology = any(term in q for term in METHODOLOGY_TERMS)
     wants_league = any(term in q for term in LEAGUE_TERMS)
-    wants_affordable = any(term in q for term in AFFORDABLE_TERMS)
+    numeric_budget = _detect_numeric_budget(query) if wants_similarity else None
+    wants_affordable = numeric_budget is not None or any(
+        term in q for term in AFFORDABLE_TERMS
+    )
 
     evidence: list[dict[str, Any]] = []
     sources: list[dict[str, Any]] = []
@@ -587,13 +639,17 @@ def retrieve_context(
         )
 
         if wants_similarity:
-            qualitative_budget_eur = (
-                _fnum(player.get("market_value_eur")) if wants_affordable else None
-            )
+            if numeric_budget is not None:
+                budget_amount, budget_currency = numeric_budget
+            else:
+                budget_amount = (
+                    _fnum(player.get("market_value_eur")) if wants_affordable else None
+                )
+                budget_currency = "EUR"
             report = build_similarity_report(
                 str(player.get("id")), top_k=5, team_id=str(team.get("id")) if team else None,
-                max_market_value=qualitative_budget_eur,
-                budget_currency="EUR",
+                max_market_value=budget_amount,
+                budget_currency=budget_currency,
             )
             if report:
                 for row in report.get("results", [])[:5]:
@@ -633,6 +689,9 @@ def retrieve_context(
                         "budget-screen",
                         f"Affordable replacement screen for {player.get('name')}",
                         (
+                            "Explicit numeric budget ceiling extracted from the question"
+                            if numeric_budget is not None
+                            else
                             "Qualitative budget request interpreted as candidates at or below "
                             "the reference player's estimated market-value snapshot"
                         ),
@@ -654,7 +713,12 @@ def retrieve_context(
                                 f"{int(budget.get('excluded_missing_value_count') or 0):,}"
                             ),
                             "Market values are dated estimates, not asking prices, wages or total transfer costs",
-                            "State the inferred ceiling in the answer and ask the user to provide a numeric budget if they want a different limit",
+                            (
+                                "The explicit currency amount from the question was applied before top-k ranking"
+                                if numeric_budget is not None
+                                else
+                                "State the inferred ceiling in the answer and ask the user to provide a numeric budget if they want a different limit"
+                            ),
                         ],
                     )
 
@@ -744,6 +808,11 @@ def retrieve_context(
         "named_players": named_blocks,
         "positions_detected": positions,
         "quota_detected": quota,
+        "budget_detected": (
+            {"amount": numeric_budget[0], "currency": numeric_budget[1]}
+            if numeric_budget is not None
+            else None
+        ),
         "pool_size": len(data.players()),
         "evidence": evidence,
         "sources": sources,

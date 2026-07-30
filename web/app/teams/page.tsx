@@ -13,17 +13,58 @@ export default function TeamsPage() {
   const { translate } = useLanguage();
   const [teams, setTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retryToken, setRetryToken] = useState(0);
 
   useEffect(() => {
     getTeams()
       .then(setTeams)
-      .catch(() => setTeams([]))
+      .catch(() => {
+        setTeams([]);
+        setLoadError(true);
+      })
       .finally(() => setLoading(false));
-  }, []);
+  }, [retryToken]);
 
   if (loading) {
     return (
       <ServerLoading className="min-h-[50vh]" />
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="p-6 max-w-3xl mx-auto">
+        <Card>
+          <CardContent className="p-8 text-center space-y-4">
+            <div>
+              <p className="font-semibold text-slate-200">
+                {translate({
+                  en: "The data server is not ready yet.",
+                  th: "เซิร์ฟเวอร์ข้อมูลยังไม่พร้อมใช้งาน",
+                })}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {translate({
+                  en: "No data has been deleted. The free server may still be waking up.",
+                  th: "ข้อมูลไม่ได้ถูกลบ เซิร์ฟเวอร์แบบฟรีอาจยังกำลังเริ่มทำงาน",
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setLoading(true);
+                setLoadError(false);
+                setRetryToken((value) => value + 1);
+              }}
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
+            >
+              {translate({ en: "Try again", th: "ลองโหลดอีกครั้ง" })}
+            </button>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 

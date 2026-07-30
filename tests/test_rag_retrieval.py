@@ -5,14 +5,28 @@ import unittest
 from api import data
 from api.ml.retrieval import (
     RAG_VERSION,
+    _detect_numeric_budget,
     offline_chat_reply,
     retrieval_public_sources,
     retrieval_to_prompt_block,
     retrieve_context,
 )
+from api.ml.similar_compat import EUR_TO_THB
 
 
 class ScoutRagRetrievalTests(unittest.TestCase):
+    def test_numeric_budget_parser_supports_currency_and_scale_variants(self) -> None:
+        cases = {
+            "budget €500k": (500_000.0, "EUR"),
+            "งบ 500 พันยูโร": (500_000.0, "EUR"),
+            "budget ฿20m": (20_000_000.0, "THB"),
+            "งบ 20ล้านบาท": (20_000_000.0, "THB"),
+        }
+
+        for query, expected in cases.items():
+            with self.subTest(query=query):
+                self.assertEqual(_detect_numeric_budget(query), expected)
+
     def test_named_player_team_answer_is_grounded_and_focused(self) -> None:
         context = retrieve_context("Bissoli เหมาะกับ Buriram เพราะอะไร?")
 
@@ -215,6 +229,90 @@ class ScoutRagRetrievalTests(unittest.TestCase):
         self.assertIn(
             "Learned Similarity V3 methodology",
             [source["title"] for source in context["sources"]],
+        )
+
+    def test_explicit_eur_budget_is_applied_before_similarity_top_k(self) -> None:
+        ceiling_eur = 500_000.0
+        context = retrieve_context(
+            "Find players similar to Suphanat Mueanta with a budget of EUR 500,000"
+        )
+
+        self.assertEqual(
+            context["budget_detected"],
+            {"amount": ceiling_eur, "currency": "EUR"},
+        )
+        budget_sources = [
+            source
+            for source in context["sources"]
+            if source["kind"] == "budget-screen"
+        ]
+        self.assertEqual(len(budget_sources), 1)
+        self.assertEqual(
+            budget_sources[0]["description"],
+            "Explicit numeric budget ceiling extracted from the question",
+        )
+        budget_evidence = [
+            record
+            for record in context["evidence"]
+            if record["kind"] == "budget-screen"
+        ]
+        self.assertEqual(len(budget_evidence), 1)
+        self.assertIn("EUR 500,000", budget_evidence[0]["facts"][0])
+
+        similar = [
+            source
+            for source in context["sources"]
+            if source["kind"] == "similar-player"
+        ]
+        self.assertTrue(similar)
+        for source in similar:
+            candidate_id = str(source["href"]).rsplit("/", 1)[-1]
+            candidate = data.get_player(candidate_id)
+            self.assertIsNotNone(candidate)
+            assert candidate is not None
+            self.assertLessEqual(float(candidate["market_value_eur"]), ceiling_eur)
+
+    def test_explicit_thb_million_budget_is_converted_and_applied(self) -> None:
+        ceiling_thb = 20_000_000.0
+        context = retrieve_context(
+            "หาตัวแทน Suphanat Mueanta ภายใต้งบ THB 20 ล้านบาท"
+        )
+
+        self.assertEqual(
+            context["budget_detected"],
+            {"amount": ceiling_thb, "currency": "THB"},
+        )
+        budget_evidence = [
+            record
+            for record in context["evidence"]
+            if record["kind"] == "budget-screen"
+        ]
+        self.assertEqual(len(budget_evidence), 1)
+        self.assertIn("THB 20,000,000", budget_evidence[0]["facts"][0])
+
+        ceiling_eur = ceiling_thb / EUR_TO_THB
+        similar = [
+            source
+            for source in context["sources"]
+            if source["kind"] == "similar-player"
+        ]
+        self.assertTrue(similar)
+        for source in similar:
+            candidate_id = str(source["href"]).rsplit("/", 1)[-1]
+            candidate = data.get_player(candidate_id)
+            self.assertIsNotNone(candidate)
+            assert candidate is not None
+            self.assertLessEqual(float(candidate["market_value_eur"]), ceiling_eur)
+
+    def test_bare_age_and_season_numbers_are_not_treated_as_a_budget(self) -> None:
+        context = retrieve_context(
+            "Cristiano Ronaldo อายุ 41 ปี ฤดูกาล 2025-2026 "
+            "มีนักเตะที่คล้ายกันไหม"
+        )
+
+        self.assertIsNone(context["budget_detected"])
+        self.assertFalse(
+            any(record["kind"] == "budget-screen" for record in context["evidence"])
         )
 
     def test_methodology_only_question_does_not_return_player_rankings(self) -> None:

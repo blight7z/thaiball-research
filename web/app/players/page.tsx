@@ -34,6 +34,8 @@ export default function PlayersPage() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retryToken, setRetryToken] = useState(0);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   const hasActiveFilters = Object.values(filters).some(
@@ -55,6 +57,7 @@ export default function PlayersPage() {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       setLoading(true);
+      setLoadError(false);
       const params = {
         ...filters,
         page,
@@ -68,13 +71,14 @@ export default function PlayersPage() {
         .catch(() => {
           setResults([]);
           setTotal(0);
+          setLoadError(true);
         })
         .finally(() => setLoading(false));
     }, 300);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [filters, page]);
+  }, [filters, page, retryToken]);
 
   const totalPages = Math.ceil(total / PAGE_SIZE);
 
@@ -121,6 +125,28 @@ export default function PlayersPage() {
           <CardContent className="p-0">
             {loading ? (
               <ServerLoading />
+            ) : loadError ? (
+              <div className="py-16 px-6 text-center">
+                <p className="font-semibold text-slate-200">
+                  {translate({
+                    th: "เซิร์ฟเวอร์ข้อมูลยังไม่พร้อมใช้งาน",
+                    en: "The data server is not ready yet.",
+                  })}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {translate({
+                    th: "ข้อมูลไม่ได้ถูกลบ เซิร์ฟเวอร์แบบฟรีอาจยังกำลังเริ่มทำงาน",
+                    en: "No data has been deleted. The free server may still be waking up.",
+                  })}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setRetryToken((value) => value + 1)}
+                  className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
+                >
+                  {translate({ th: "ลองโหลดอีกครั้ง", en: "Try again" })}
+                </button>
+              </div>
             ) : results.length === 0 ? (
               <div className="text-center py-16 text-muted-foreground">
                 {translate({

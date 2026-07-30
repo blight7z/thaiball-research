@@ -12,22 +12,36 @@ import type {
 // supplied at runtime instead of being frozen into the browser bundle.
 const API = (process.env.NEXT_PUBLIC_API_URL || "/api/backend").replace(/\/$/, "");
 const API_TIMEOUT_MS = 60_000;
+const WAKE_RETRY_DELAYS_MS = [0, 2_500, 5_000, 10_000, 15_000, 20_000];
+
+function waitForRetry(delayMs: number) {
+  return new Promise<void>((resolve) => window.setTimeout(resolve, delayMs));
+}
 
 async function fetchJSON<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), API_TIMEOUT_MS);
 
   try {
-    const res = await fetch(`${API}${path}`, {
-      headers: { "Content-Type": "application/json" },
-      ...init,
-      signal: init?.signal ?? controller.signal,
-    });
-    if (!res.ok) {
+    for (let attempt = 0; attempt < WAKE_RETRY_DELAYS_MS.length; attempt += 1) {
+      const delayMs = WAKE_RETRY_DELAYS_MS[attempt];
+      if (delayMs > 0) await waitForRetry(delayMs);
+
+      const res = await fetch(`${API}${path}`, {
+        headers: { "Content-Type": "application/json" },
+        ...init,
+        signal: init?.signal ?? controller.signal,
+      });
+      if (res.ok) return res.json();
+
+      const retryableWakeStatus = [502, 503, 504].includes(res.status);
+      const hasAnotherAttempt = attempt < WAKE_RETRY_DELAYS_MS.length - 1;
+      if (retryableWakeStatus && hasAnotherAttempt) continue;
+
       const body = await res.text();
       throw new Error(`API ${res.status}: ${body}`);
     }
-    return res.json();
+    throw new Error("API remained unavailable after the wake-up window.");
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") {
       throw new Error("API request timed out. Please try again.");

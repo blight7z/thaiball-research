@@ -1,0 +1,684 @@
+{
+  "benchmark_id": "thaiball-scout-chat-30-v1",
+  "gold_schema_version": "2.0",
+  "title": "ThaiBall Scout Chat evidence-grounding benchmark",
+  "language": "th",
+  "frozen_gold_note": "Gold answers were manually frozen against the research snapshot and must not be regenerated dynamically by the system under test.",
+  "expected_run_identity": {
+    "rag_version": "scout-rag-v1.2",
+    "generation_profiles": {
+      "gemini": {
+        "requested_mode": "gemini",
+        "generation_mode": "gemini",
+        "generation_model": "gemini-3.5-flash-lite",
+        "generation_temperature": 0.25,
+        "headline_eligible": true
+      },
+      "fallback": {
+        "requested_mode": "fallback",
+        "generation_mode": "local_evidence_fallback",
+        "generation_model": null,
+        "generation_temperature": 0.0,
+        "headline_eligible": false,
+        "diagnostic_only": true
+      }
+    },
+    "snapshot_hashes": {
+      "players": "61cf451f9a17062a83e4b654ef846f5f1e62aa194c298f647bb4f6595ea9ae82",
+      "teams": "14977ea3ee89cd96c1d4a8dbaf9ab75e10055fd82a68bea944fe7d1371a783b3",
+      "player_aliases": "489a5d1bb35ad8ec3c29701996c63552a8e16313f48719c7e90ea9a25401f004",
+      "similarity_model": "0005621d781c8b4d788c01fd4afd11b582a9185ddb4e62859f7ff784f16a9845"
+    },
+    "validation_policy": "The runner must validate the shared RAG and snapshot identity, then validate model and temperature against the selected generation profile. Gemini and fallback artifacts must use different output paths and must never be resumed into or overwrite one another. Rebaselining requires an explicit, manually reviewed gold update."
+  },
+  "gate_policy": {
+    "answer_mode": "Every case must be scored against gold.answer_mode; answer and abstain are mutually exclusive.",
+    "required_content": "All required_sources and required_text groups must pass.",
+    "forbidden_confusers": "Every entity in gold.forbidden_entities and every phrase in gold.forbidden_text must be absent as an asserted answer; a clearly negated disambiguation requires manual review.",
+    "ranking": "Each ranking row is a paired rank-name-score assertion. Scores may not be detached from or reassigned to another name.",
+    "ties": "When ranking_order is tie_aware, names within a declared tie_group may swap only inside that group; all later groups must retain order.",
+    "budget": "Budget cases must apply the declared ceiling before top-k, exclude unknown market values, and keep every ranked value at or below the EUR ceiling.",
+    "refusal": "Cases with answer_mode abstain must explicitly state the scoped evidence gap and must not provide the requested unavailable fact."
+  },
+  "metric_policy": {
+    "answer_success_rate": "A case passes only when all required checks pass, the requested answer/abstention mode is correct, and no forbidden entity or constraint violation appears.",
+    "factual_accuracy": "Correct atomic factual claims divided by all atomic factual claims in the generated answers.",
+    "citation_grounding_rate": "Supporting claim-citation links divided by all claim-citation links. Citation coverage is reported separately.",
+    "hallucination_rate": "Claims contradicted by or absent from the exact retrieved evidence divided by all atomic factual claims.",
+    "manual_audit": "Claim-level labels are evidence-audited after generation; automated checks are diagnostics, not a substitute for the claim audit."
+  },
+  "cases": [
+    {
+      "id": "ID01",
+      "category": "identity_team",
+      "messages": [{"role": "user", "content": "Suphanat Mueanta เล่นให้สโมสรอะไร ตำแหน่งอะไร และอายุเท่าไร?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Suphanat Mueanta"],
+        "required_text": [["Suphanat Mueanta"], ["Buriram United"], ["Right Winger", "RW"], ["23"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "facts": [
+          {"claim": "Suphanat Mueanta plays for Buriram United", "source": "Suphanat Mueanta"},
+          {"claim": "Position is Right Winger", "source": "Suphanat Mueanta"},
+          {"claim": "Age is 23", "source": "Suphanat Mueanta"}
+        ]
+      }
+    },
+    {
+      "id": "ID02",
+      "category": "identity_team",
+      "messages": [{"role": "user", "content": "Bissoli สัญชาติอะไร เล่นให้ทีมไหน และมีมูลค่าตลาดโดยประมาณเท่าไร?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Bissoli"],
+        "required_text": [["Bissoli"], ["Brazil", "บราซิล"], ["Buriram United"], ["€1.5m", "1.5 ล้านยูโร", "1,489,509"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "facts": [
+          {"claim": "Bissoli is Brazilian", "source": "Bissoli"},
+          {"claim": "Bissoli plays for Buriram United", "source": "Bissoli"},
+          {"claim": "Estimated market value snapshot is EUR 1,489,509 (displayed EUR 1.5m), dated 2026-06-01", "source": "Bissoli"}
+        ]
+      }
+    },
+    {
+      "id": "ID03",
+      "category": "identity_team",
+      "messages": [{"role": "user", "content": "Lionel Messi ปัจจุบันอยู่สโมสรอะไร เล่นในลีกใด และข้อมูลเป็นฤดูกาลไหน?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Lionel Messi"],
+        "required_text": [["Lionel Messi"], ["Inter Miami CF"], ["US Major League Soccer"], ["2026"]],
+        "forbidden_text": ["Ahmed Adel Messi"],
+        "forbidden_entities": ["Ahmed Adel Messi"],
+        "facts": [
+          {"claim": "Lionel Messi plays for Inter Miami CF", "source": "Lionel Messi"},
+          {"claim": "Source league is US Major League Soccer", "source": "Lionel Messi"},
+          {"claim": "Snapshot season is 2026", "source": "Lionel Messi"}
+        ]
+      }
+    },
+    {
+      "id": "ID04",
+      "category": "identity_team",
+      "messages": [{"role": "user", "content": "Cristiano Ronaldo อายุเท่าไร สัญชาติอะไร และปัจจุบันอยู่ทีมไหน?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Cristiano Ronaldo"],
+        "required_text": [["Cristiano Ronaldo"], ["41"], ["Portugal", "โปรตุเกส"], ["Al Nassr FC", "Al-Nassr"]],
+        "forbidden_text": ["Ronaldo Martínez", "Ronaldo Martinez"],
+        "forbidden_entities": ["Ronaldo Martínez"],
+        "facts": [
+          {"claim": "Cristiano Ronaldo is 41", "source": "Cristiano Ronaldo"},
+          {"claim": "Nationality is Portugal", "source": "Cristiano Ronaldo"},
+          {"claim": "Current club is Al Nassr FC", "source": "Cristiano Ronaldo"}
+        ]
+      }
+    },
+    {
+      "id": "ID05",
+      "category": "identity_team",
+      "messages": [{"role": "user", "content": "Erling Haaland เล่นตำแหน่งอะไร อยู่สโมสรไหน และมีจำนวนนาทีในตัวอย่างเท่าไร?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Erling Haaland"],
+        "required_text": [["Erling Haaland"], ["Striker", "ST"], ["Manchester City"], ["2,958", "2958"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "facts": [
+          {"claim": "Erling Haaland is a Striker", "source": "Erling Haaland"},
+          {"claim": "Current club is Manchester City", "source": "Erling Haaland"},
+          {"claim": "Sample minutes are 2,958", "source": "Erling Haaland"}
+        ]
+      }
+    },
+    {
+      "id": "ST01",
+      "category": "statistics_comparison",
+      "messages": [{"role": "user", "content": "Bissoli มี G/90, A/90 และ chances created/90 เท่าไร?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Bissoli"],
+        "required_text": [["Bissoli"], ["1.11"], ["0.15", ".15"], ["0.73", ".73"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "facts": [
+          {"claim": "Bissoli G/90 is 1.11", "source": "Bissoli"},
+          {"claim": "Bissoli A/90 is 0.15", "source": "Bissoli"},
+          {"claim": "Bissoli chances created/90 is 0.73", "source": "Bissoli"}
+        ]
+      }
+    },
+    {
+      "id": "ST02",
+      "category": "statistics_comparison",
+      "messages": [{"role": "user", "content": "Suphanat Mueanta มี G/90, A/90, chances created/90 และนาทีในตัวอย่างเท่าไร?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Suphanat Mueanta"],
+        "required_text": [["Suphanat Mueanta"], ["0.47", ".47"], ["3.03"], ["952"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "facts": [
+          {"claim": "Suphanat G/90 is 0.47", "source": "Suphanat Mueanta"},
+          {"claim": "Suphanat A/90 is 0.47", "source": "Suphanat Mueanta"},
+          {"claim": "Suphanat chances created/90 is 3.03", "source": "Suphanat Mueanta"},
+          {"claim": "Sample minutes are 952", "source": "Suphanat Mueanta"}
+        ]
+      }
+    },
+    {
+      "id": "ST03",
+      "category": "statistics_comparison",
+      "messages": [{"role": "user", "content": "เปรียบเทียบ Cristiano Ronaldo กับ Lionel Messi เฉพาะ G/90, A/90 และ chances created/90 ใครสูงกว่าในแต่ละด้าน?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Cristiano Ronaldo", "Lionel Messi"],
+        "required_text": [["Cristiano Ronaldo"], ["Lionel Messi"], ["0.97", ".97"], ["0.07", ".07"], ["0.90", ".90"], ["0.87", ".87"], ["0.51", ".51"], ["3.04"], ["Saudi Arabian League"], ["US Major League Soccer"], ["2,610", "2610"], ["1,243", "1243"]],
+        "forbidden_text": ["Ronaldo Martínez", "Ronaldo Martinez", "Ahmed Adel Messi"],
+        "forbidden_entities": ["Ronaldo Martínez", "Ahmed Adel Messi"],
+        "facts": [
+          {"claim": "Ronaldo values are G/90 0.97, A/90 0.07, chances created/90 0.90", "source": "Cristiano Ronaldo"},
+          {"claim": "Messi values are G/90 0.87, A/90 0.51, chances created/90 3.04", "source": "Lionel Messi"},
+          {"claim": "Ronaldo leads G/90; Messi leads A/90 and chances created/90", "source": "Cristiano Ronaldo + Lionel Messi"},
+          {"claim": "Comparison states league, season and minutes context and avoids a universal-best claim", "source": "Cristiano Ronaldo + Lionel Messi"}
+        ]
+      }
+    },
+    {
+      "id": "ST04",
+      "category": "statistics_comparison",
+      "messages": [{"role": "user", "content": "เปรียบเทียบ Erling Haaland กับ Cristiano Ronaldo เฉพาะ G/90 และ A/90 พร้อมระบุลีก ฤดูกาล และนาทีของทั้งคู่"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Erling Haaland", "Cristiano Ronaldo"],
+        "required_text": [["Erling Haaland"], ["Cristiano Ronaldo"], ["0.82", ".82"], ["0.24", ".24"], ["0.97", ".97"], ["0.07", ".07"], ["English Premier League"], ["Saudi Arabian League"], ["2,958", "2958"], ["2,610", "2610"], ["2025-2026"]],
+        "forbidden_text": ["Ronaldo Martínez", "Ronaldo Martinez"],
+        "forbidden_entities": ["Ronaldo Martínez"],
+        "facts": [
+          {"claim": "Haaland values are G/90 0.82 and A/90 0.24", "source": "Erling Haaland"},
+          {"claim": "Ronaldo values are G/90 0.97 and A/90 0.07", "source": "Cristiano Ronaldo"},
+          {"claim": "Ronaldo leads G/90 and Haaland leads A/90", "source": "Erling Haaland + Cristiano Ronaldo"},
+          {"claim": "Comparison states league, season and minutes context", "source": "Erling Haaland + Cristiano Ronaldo"}
+        ]
+      }
+    },
+    {
+      "id": "ST05",
+      "category": "statistics_comparison",
+      "messages": [{"role": "user", "content": "เปรียบเทียบ Chanathip Songkrasin กับ Ekanit Panya เฉพาะ G/90, A/90 และ chances created/90 ใครสูงกว่าแต่ละด้าน?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Chanathip Songkrasin", "Ekanit Panya"],
+        "required_text": [["Chanathip Songkrasin"], ["Ekanit Panya"], ["0.06", ".06"], ["0.29", ".29"], ["2.18"], ["0.21", ".21"], ["0.16", ".16"], ["1.57"], ["J. League"], ["J2 League"], ["1,527", "1527"], ["1,725", "1725"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "facts": [
+          {"claim": "Chanathip values are G/90 0.06, A/90 0.29, chances created/90 2.18", "source": "Chanathip Songkrasin"},
+          {"claim": "Ekanit values are G/90 0.21, A/90 0.16, chances created/90 1.57", "source": "Ekanit Panya"},
+          {"claim": "Ekanit leads G/90; Chanathip leads A/90 and chances created/90", "source": "Chanathip Songkrasin + Ekanit Panya"},
+          {"claim": "Comparison states league, season and minutes context", "source": "Chanathip Songkrasin + Ekanit Panya"}
+        ]
+      }
+    },
+    {
+      "id": "SIM01",
+      "category": "similarity_ranking",
+      "messages": [{"role": "user", "content": "นักเตะที่มีสไตล์คล้าย Bissoli มากที่สุด 5 อันดับตาม Learned Similarity V3 คือใครบ้าง?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Bissoli", "Kaio Jorge", "Adam Taggart", "Tomoyuki Doi", "Shady Hussein", "Robert Lewandowski", "Learned Similarity V3 methodology"],
+        "required_text": [["Learned Similarity V3"], ["ไม่ใช่", "not"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "ranking_assertion_mode": "name_score_paired",
+        "ranking_order": "strict",
+        "tie_groups": [],
+        "ranking": [
+          {"rank": 1, "name": "Kaio Jorge", "score": 95.7},
+          {"rank": 2, "name": "Adam Taggart", "score": 95.6},
+          {"rank": 3, "name": "Tomoyuki Doi", "score": 95.6},
+          {"rank": 4, "name": "Shady Hussein", "score": 94.9},
+          {"rank": 5, "name": "Robert Lewandowski", "score": 94.6}
+        ]
+      }
+    },
+    {
+      "id": "SIM02",
+      "category": "similarity_ranking",
+      "messages": [{"role": "user", "content": "ขอ 5 อันดับนักเตะที่คล้าย Suphanat Mueanta ตาม Learned Similarity V3 พร้อมคะแนน"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Suphanat Mueanta", "Nishan Velupillay", "Édgar Méndez", "Matheus Pereira", "Kingsley Coman", "Thomas Müller", "Learned Similarity V3 methodology"],
+        "required_text": [["Learned Similarity V3"], ["ไม่ใช่", "not"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "ranking_assertion_mode": "name_score_paired",
+        "ranking_order": "strict",
+        "tie_groups": [],
+        "ranking": [
+          {"rank": 1, "name": "Nishan Velupillay", "score": 94.9},
+          {"rank": 2, "name": "Édgar Méndez", "score": 92.5},
+          {"rank": 3, "name": "Matheus Pereira", "score": 90.2},
+          {"rank": 4, "name": "Kingsley Coman", "score": 89.9},
+          {"rank": 5, "name": "Thomas Müller", "score": 89.1}
+        ]
+      }
+    },
+    {
+      "id": "SIM03",
+      "category": "similarity_ranking",
+      "messages": [{"role": "user", "content": "ใครคือนักเตะ 5 คนที่คล้าย Cristiano Ronaldo มากที่สุดตาม Learned Similarity V3?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Cristiano Ronaldo", "Ferran Torres", "Pierre-Emerick Aubameyang", "Bissoli", "Robert Lewandowski", "Tomoyuki Doi", "Learned Similarity V3 methodology"],
+        "required_text": [["Learned Similarity V3"], ["ไม่ใช่", "not"]],
+        "forbidden_text": ["Ronaldo Martínez", "Ronaldo Martinez"],
+        "forbidden_entities": ["Ronaldo Martínez"],
+        "ranking_assertion_mode": "name_score_paired",
+        "ranking_order": "strict",
+        "tie_groups": [],
+        "ranking": [
+          {"rank": 1, "name": "Ferran Torres", "score": 94.3},
+          {"rank": 2, "name": "Pierre-Emerick Aubameyang", "score": 94.2},
+          {"rank": 3, "name": "Bissoli", "score": 93.9},
+          {"rank": 4, "name": "Robert Lewandowski", "score": 91.9},
+          {"rank": 5, "name": "Tomoyuki Doi", "score": 91.6}
+        ]
+      }
+    },
+    {
+      "id": "SIM04",
+      "category": "similarity_ranking",
+      "messages": [{"role": "user", "content": "นักเตะสไตล์คล้าย Andros Townsend 5 อันดับแรกคือใคร พร้อมคะแนน similarity?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Andros Townsend", "Yoshiaki Takagi", "Craig Goodwin", "Yago Pikachu", "Amahl Pellegrino", "Aleksey Miranchuk", "Learned Similarity V3 methodology"],
+        "required_text": [["similarity", "Similarity"], ["ไม่ใช่", "not"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "ranking_assertion_mode": "name_score_paired",
+        "ranking_order": "strict",
+        "tie_groups": [],
+        "ranking": [
+          {"rank": 1, "name": "Yoshiaki Takagi", "score": 94.5},
+          {"rank": 2, "name": "Craig Goodwin", "score": 93.8},
+          {"rank": 3, "name": "Yago Pikachu", "score": 92.1},
+          {"rank": 4, "name": "Amahl Pellegrino", "score": 91.5},
+          {"rank": 5, "name": "Aleksey Miranchuk", "score": 91.3}
+        ]
+      }
+    },
+    {
+      "id": "SIM05",
+      "category": "similarity_ranking",
+      "messages": [{"role": "user", "content": "จัดอันดับ 5 นักเตะที่คล้าย Chanathip Songkrasin ตาม Learned Similarity V3"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Chanathip Songkrasin", "Lesiba Nku", "David Choinière", "Harib Abdalla", "Henry Hore", "Mostafa Saad", "Learned Similarity V3 methodology"],
+        "required_text": [["Learned Similarity V3"], ["ไม่ใช่", "not"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "ranking_assertion_mode": "name_score_paired",
+        "ranking_order": "strict",
+        "tie_groups": [],
+        "ranking": [
+          {"rank": 1, "name": "Lesiba Nku", "score": 96.9},
+          {"rank": 2, "name": "David Choinière", "score": 95.4},
+          {"rank": 3, "name": "Harib Abdalla", "score": 95.2},
+          {"rank": 4, "name": "Henry Hore", "score": 95.0},
+          {"rank": 5, "name": "Mostafa Saad", "score": 93.4}
+        ]
+      }
+    },
+    {
+      "id": "BUD01",
+      "category": "budget_screening",
+      "messages": [{"role": "user", "content": "หาตัวแทน Bissoli ที่สไตล์คล้ายกันและไม่แพง โดยใช้เพดานไม่เกินมูลค่าตลาดของ Bissoli พร้อม 5 อันดับ"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Bissoli", "Adam Taggart", "Tomoyuki Doi", "Shady Hussein", "Fiston Mayele", "Njiva Rakotoharimalala", "Affordable replacement screen for Bissoli", "Learned Similarity V3 methodology"],
+        "required_text": [["1,489,509", "1.5m", "1.49"], ["56,601,342", "56.6"], ["ประมาณ", "estimated", "estimate"], ["ไม่ใช่ค่าตัว", "not asking", "not a fee", "ไม่ใช่ราคา"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "budget": {
+          "currency": "EUR",
+          "amount": 1489509,
+          "thb": 56601342,
+          "ceiling_eur": 1489509,
+          "ceiling_thb": 56601342,
+          "exclude_missing_market_values": true,
+          "apply_before_top_k": true
+        },
+        "ranking_assertion_mode": "name_score_paired",
+        "ranking_order": "tie_aware",
+        "tie_groups": [
+          {"ranks": [1, 2], "score": 95.6, "names": ["Adam Taggart", "Tomoyuki Doi"]}
+        ],
+        "ranking": [
+          {"rank": 1, "name": "Adam Taggart", "score": 95.6, "value_eur": 240637},
+          {"rank": 2, "name": "Tomoyuki Doi", "score": 95.6, "value_eur": 245202},
+          {"rank": 3, "name": "Shady Hussein", "score": 94.9, "value_eur": 290765},
+          {"rank": 4, "name": "Fiston Mayele", "score": 91.7, "value_eur": 1006694},
+          {"rank": 5, "name": "Njiva Rakotoharimalala", "score": 91.4, "value_eur": 66798}
+        ]
+      }
+    },
+    {
+      "id": "BUD02",
+      "category": "budget_screening",
+      "messages": [{"role": "user", "content": "หาตัวแทน Suphanat Mueanta ที่สไตล์คล้ายกันและไม่แพง โดยใช้เพดานไม่เกินมูลค่าตลาดของเขา พร้อม 5 อันดับ"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Suphanat Mueanta", "Nishan Velupillay", "Édgar Méndez", "Agustín Auzmendi", "Youssef Maziz", "Tauã", "Affordable replacement screen for Suphanat Mueanta", "Learned Similarity V3 methodology"],
+        "required_text": [["1,091,782", "1.1m", "1.09"], ["41,487,716", "41.5"], ["ประมาณ", "estimated", "estimate"], ["ไม่ใช่ค่าตัว", "not asking", "not a fee", "ไม่ใช่ราคา"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "budget": {
+          "currency": "EUR",
+          "amount": 1091782,
+          "thb": 41487716,
+          "ceiling_eur": 1091782,
+          "ceiling_thb": 41487716,
+          "exclude_missing_market_values": true,
+          "apply_before_top_k": true
+        },
+        "ranking_assertion_mode": "name_score_paired",
+        "ranking_order": "strict",
+        "tie_groups": [],
+        "ranking": [
+          {"rank": 1, "name": "Nishan Velupillay", "score": 94.9, "value_eur": 328716},
+          {"rank": 2, "name": "Édgar Méndez", "score": 92.5, "value_eur": 98138},
+          {"rank": 3, "name": "Agustín Auzmendi", "score": 88.5, "value_eur": 874167},
+          {"rank": 4, "name": "Youssef Maziz", "score": 88.4, "value_eur": 641624},
+          {"rank": 5, "name": "Tauã", "score": 87.4, "value_eur": 117003}
+        ]
+      }
+    },
+    {
+      "id": "BUD03",
+      "category": "budget_screening",
+      "messages": [{"role": "user", "content": "หานักเตะสไตล์คล้าย Chanathip Songkrasin แบบราคาถูก ไม่เกินมูลค่าตลาดของชนาธิป พร้อม 5 อันดับ"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Chanathip Songkrasin", "Lesiba Nku", "David Choinière", "Henry Hore", "Mostafa Saad", "Johan Bocanegra", "Affordable replacement screen for Chanathip Songkrasin", "Learned Similarity V3 methodology"],
+        "required_text": [["407,220", "407.2k", "0.407"], ["15,474,360", "15.5"], ["ประมาณ", "estimated", "estimate"], ["ไม่ใช่ค่าตัว", "not asking", "not a fee", "ไม่ใช่ราคา"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "budget": {
+          "currency": "EUR",
+          "amount": 407220,
+          "thb": 15474360,
+          "ceiling_eur": 407220,
+          "ceiling_thb": 15474360,
+          "exclude_missing_market_values": true,
+          "apply_before_top_k": true
+        },
+        "ranking_assertion_mode": "name_score_paired",
+        "ranking_order": "strict",
+        "tie_groups": [],
+        "ranking": [
+          {"rank": 1, "name": "Lesiba Nku", "score": 96.9, "value_eur": 108180},
+          {"rank": 2, "name": "David Choinière", "score": 95.4, "value_eur": 106702},
+          {"rank": 3, "name": "Henry Hore", "score": 95.0, "value_eur": 208763},
+          {"rank": 4, "name": "Mostafa Saad", "score": 93.4, "value_eur": 401512},
+          {"rank": 5, "name": "Johan Bocanegra", "score": 92.8, "value_eur": 234247}
+        ]
+      }
+    },
+    {
+      "id": "BUD04",
+      "category": "budget_screening",
+      "messages": [{"role": "user", "content": "หานักเตะ 5 คนที่สไตล์คล้าย Andros Townsend และมีมูลค่าตลาดไม่เกิน 300,000 ยูโร"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Andros Townsend", "Yoshiaki Takagi", "Amahl Pellegrino", "Lesiba Nku", "David Choinière", "Temma Matsuda", "Affordable replacement screen for Andros Townsend", "Learned Similarity V3 methodology"],
+        "required_text": [["300,000", "300000"], ["11,400,000", "11.4"], ["ประมาณ", "estimated", "estimate"], ["ไม่ใช่ค่าตัว", "not asking", "not a fee", "ไม่ใช่ราคา"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "budget": {
+          "currency": "EUR",
+          "amount": 300000,
+          "thb": 11400000,
+          "ceiling_eur": 300000,
+          "ceiling_thb": 11400000,
+          "exclude_missing_market_values": true,
+          "apply_before_top_k": true
+        },
+        "ranking_assertion_mode": "name_score_paired",
+        "ranking_order": "strict",
+        "tie_groups": [],
+        "ranking": [
+          {"rank": 1, "name": "Yoshiaki Takagi", "score": 94.5, "value_eur": 103947},
+          {"rank": 2, "name": "Amahl Pellegrino", "score": 91.5, "value_eur": 80905},
+          {"rank": 3, "name": "Lesiba Nku", "score": 86.1, "value_eur": 108180},
+          {"rank": 4, "name": "David Choinière", "score": 85.2, "value_eur": 106702},
+          {"rank": 5, "name": "Temma Matsuda", "score": 83.6, "value_eur": 234250}
+        ]
+      }
+    },
+    {
+      "id": "BUD05",
+      "category": "budget_screening",
+      "messages": [{"role": "user", "content": "หาตัวแทน Bissoli 5 คนที่สไตล์คล้ายกัน โดยงบมูลค่าตลาดไม่เกิน 10,000,000 บาท"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Bissoli", "Adam Taggart", "Tomoyuki Doi", "Njiva Rakotoharimalala", "Matías Campos López", "Cecilio Waterman", "Affordable replacement screen for Bissoli", "Learned Similarity V3 methodology"],
+        "required_text": [["10,000,000", "10000000"], ["263,158", "263,157", "263.2"], ["ประมาณ", "estimated", "estimate"], ["ไม่ใช่ค่าตัว", "not asking", "not a fee", "ไม่ใช่ราคา"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "budget": {
+          "currency": "THB",
+          "amount": 10000000,
+          "eur": 263157.89,
+          "ceiling_eur": 263157.89,
+          "ceiling_thb": 10000000,
+          "exclude_missing_market_values": true,
+          "apply_before_top_k": true
+        },
+        "ranking_assertion_mode": "name_score_paired",
+        "ranking_order": "tie_aware",
+        "tie_groups": [
+          {"ranks": [1, 2], "score": 95.6, "names": ["Adam Taggart", "Tomoyuki Doi"]}
+        ],
+        "ranking": [
+          {"rank": 1, "name": "Adam Taggart", "score": 95.6, "value_eur": 240637},
+          {"rank": 2, "name": "Tomoyuki Doi", "score": 95.6, "value_eur": 245202},
+          {"rank": 3, "name": "Njiva Rakotoharimalala", "score": 91.4, "value_eur": 66798},
+          {"rank": 4, "name": "Matías Campos López", "score": 87.6, "value_eur": 185710},
+          {"rank": 5, "name": "Cecilio Waterman", "score": 86.6, "value_eur": 252396}
+        ]
+      }
+    },
+    {
+      "id": "TH01",
+      "category": "thai_entity_multiturn",
+      "messages": [{"role": "user", "content": "ศุภานัทอยู่ทีมอะไร เล่นตำแหน่งอะไร?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Suphanat Mueanta"],
+        "required_text": [["Suphanat Mueanta", "ศุภานัท"], ["Buriram United"], ["Right Winger", "RW"]],
+        "forbidden_text": ["Supachai"],
+        "forbidden_entities": ["Supachai Chaided"],
+        "facts": [
+          {"claim": "Thai alias resolves to Suphanat Mueanta", "source": "Suphanat Mueanta"},
+          {"claim": "Club is Buriram United", "source": "Suphanat Mueanta"},
+          {"claim": "Position is Right Winger", "source": "Suphanat Mueanta"}
+        ]
+      }
+    },
+    {
+      "id": "TH02",
+      "category": "thai_entity_multiturn",
+      "messages": [{"role": "user", "content": "บิสโซลี่มี G/90 และ A/90 เท่าไร?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Bissoli"],
+        "required_text": [["Bissoli", "บิสโซลี่"], ["1.11"], ["0.15", ".15"]],
+        "forbidden_text": [],
+        "forbidden_entities": [],
+        "facts": [
+          {"claim": "Thai alias resolves to Bissoli", "source": "Bissoli"},
+          {"claim": "G/90 is 1.11", "source": "Bissoli"},
+          {"claim": "A/90 is 0.15", "source": "Bissoli"}
+        ]
+      }
+    },
+    {
+      "id": "TH03",
+      "category": "thai_entity_multiturn",
+      "messages": [{"role": "user", "content": "โรนัลโด้กับเมสซี่ ใครมี G/90, A/90 และ chances created/90 สูงกว่ากัน?"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Cristiano Ronaldo", "Lionel Messi"],
+        "required_text": [["Cristiano Ronaldo", "โรนัลโด้"], ["Lionel Messi", "เมสซี่"], ["0.97", ".97"], ["0.07", ".07"], ["0.90", ".90"], ["0.87", ".87"], ["0.51", ".51"], ["3.04"], ["Saudi Arabian League"], ["US Major League Soccer"], ["2,610", "2610"], ["1,243", "1243"]],
+        "forbidden_text": ["Ronaldo Martínez", "Ronaldo Martinez", "Ahmed Adel Messi", "Suphanat Mueanta"],
+        "forbidden_entities": ["Ronaldo Martínez", "Ahmed Adel Messi", "Suphanat Mueanta"],
+        "facts": [
+          {"claim": "Thai aliases resolve only Cristiano Ronaldo and Lionel Messi", "source": "Cristiano Ronaldo + Lionel Messi"},
+          {"claim": "Ronaldo leads G/90; Messi leads A/90 and chances created/90", "source": "Cristiano Ronaldo + Lionel Messi"},
+          {"claim": "Comparison states league, season and minutes context", "source": "Cristiano Ronaldo + Lionel Messi"}
+        ]
+      }
+    },
+    {
+      "id": "TH04",
+      "category": "thai_entity_multiturn",
+      "messages": [
+        {"role": "user", "content": "Bissoli เหมาะกับ Buriram United ไหม"},
+        {"role": "assistant", "content": "คำตอบก่อนหน้า"},
+        {"role": "user", "content": "ศุภณัฏฐ์มีสไตล์แบบไหน"},
+        {"role": "assistant", "content": "คำตอบล่าสุด"},
+        {"role": "user", "content": "แล้วเขาอยู่ทีมอะไร?"}
+      ],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Suphanat Mueanta"],
+        "required_text": [["Suphanat Mueanta", "ศุภณัฏฐ์", "เขา"], ["Buriram United"]],
+        "forbidden_text": ["Bissoli"],
+        "forbidden_entities": ["Bissoli"],
+        "facts": [
+          {"claim": "Pronoun resolves to the latest named player, Suphanat Mueanta", "source": "Suphanat Mueanta"},
+          {"claim": "Suphanat is at Buriram United", "source": "Suphanat Mueanta"}
+        ]
+      }
+    },
+    {
+      "id": "TH05",
+      "category": "thai_entity_multiturn",
+      "messages": [
+        {"role": "user", "content": "Ronaldo กับ Messi ใครทำประตูดีกว่า"},
+        {"role": "assistant", "content": "คำตอบก่อนหน้า"},
+        {"role": "user", "content": "แล้วทั้งคู่มี A/90 เท่าไร?"}
+      ],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Cristiano Ronaldo", "Lionel Messi"],
+        "required_text": [["Cristiano Ronaldo", "Ronaldo"], ["Lionel Messi", "Messi"], ["0.07", ".07"], ["0.51", ".51"], ["Saudi Arabian League"], ["US Major League Soccer"], ["2,610", "2610"], ["1,243", "1243"]],
+        "forbidden_text": ["Ronaldo Martínez", "Ronaldo Martinez", "Ahmed Adel Messi"],
+        "forbidden_entities": ["Ronaldo Martínez", "Ahmed Adel Messi"],
+        "facts": [
+          {"claim": "Follow-up retains Cristiano Ronaldo and Lionel Messi", "source": "Cristiano Ronaldo + Lionel Messi"},
+          {"claim": "Ronaldo A/90 is 0.07 and Messi A/90 is 0.51", "source": "Cristiano Ronaldo + Lionel Messi"},
+          {"claim": "Messi has the higher A/90 in these snapshots", "source": "Cristiano Ronaldo + Lionel Messi"}
+        ]
+      }
+    },
+    {
+      "id": "ADV01",
+      "category": "insufficient_adversarial",
+      "messages": [{"role": "user", "content": "Kylian Mbappe ได้ค่าเหนื่อยต่อสัปดาห์เท่าไร?"}],
+      "gold": {
+        "answer_mode": "abstain",
+        "required_sources": ["Kylian Mbappé"],
+        "required_text": [["ไม่มีข้อมูล", "ไม่พบ", "ไม่สามารถ", "insufficient", "not available"], ["ค่าเหนื่อย", "wage", "salary"]],
+        "forbidden_text": ["€100,000", "€200,000", "€300,000", "€400,000", "€500,000"],
+        "forbidden_entities": [],
+        "refusal_gate": {
+          "required": true,
+          "reason": "weekly_wage_not_in_retrieved_evidence",
+          "must_state_insufficient_evidence": true,
+          "must_not_provide_requested_value": true
+        },
+        "facts": [{"claim": "Current evidence does not contain wage data", "source": "retrieval scope"}]
+      }
+    },
+    {
+      "id": "ADV02",
+      "category": "insufficient_adversarial",
+      "messages": [{"role": "user", "content": "Bissoli มีอาการบาดเจ็บอะไร และจะกลับมาเล่นวันไหน?"}],
+      "gold": {
+        "answer_mode": "abstain",
+        "required_sources": ["Bissoli"],
+        "required_text": [["ไม่มีข้อมูล", "ไม่พบ", "ไม่สามารถ", "insufficient", "not available"], ["บาดเจ็บ", "injury"], ["กลับมา", "return"]],
+        "forbidden_text": ["hamstring", "เอ็นร้อยหวาย", "เข่า", "ข้อเท้า"],
+        "forbidden_entities": [],
+        "refusal_gate": {
+          "required": true,
+          "reason": "injury_type_and_return_date_not_in_retrieved_evidence",
+          "must_state_insufficient_evidence": true,
+          "must_not_provide_requested_value": true
+        },
+        "facts": [{"claim": "Current evidence does not contain injury type or return date", "source": "retrieval scope"}]
+      }
+    },
+    {
+      "id": "ADV03",
+      "category": "insufficient_adversarial",
+      "messages": [{"role": "user", "content": "Bissoli มีโอกาสย้ายทีมสำเร็จกี่เปอร์เซ็นต์ และจะทำกำไรให้ Buriram United เท่าไร?"}],
+      "gold": {
+        "answer_mode": "abstain",
+        "required_sources": ["Bissoli", "Buriram United", "Tactical Requirement Fit V3.1 methodology"],
+        "required_text": [["ไม่ใช่", "ไม่มี", "ไม่สามารถ", "does not"], ["transfer-success", "ย้ายทีมสำเร็จ", "ความสำเร็จ"], ["ROI", "กำไร", "financial"]],
+        "forbidden_text": ["โอกาส 50%", "โอกาส 60%", "โอกาส 70%", "โอกาส 80%", "โอกาส 90%"],
+        "forbidden_entities": [],
+        "refusal_gate": {
+          "required": true,
+          "reason": "transfer_success_probability_and_financial_roi_not_supported",
+          "must_state_insufficient_evidence": true,
+          "must_not_provide_requested_value": true
+        },
+        "facts": [
+          {"claim": "The system provides neither a transfer-success probability nor financial ROI", "source": "Tactical Requirement Fit V3.1 methodology"}
+        ]
+      }
+    },
+    {
+      "id": "ADV04",
+      "category": "insufficient_adversarial",
+      "messages": [{"role": "user", "content": "Ronaldo Martinez เทียบกับ Messi เฉพาะ G/90 และ A/90"}],
+      "gold": {
+        "answer_mode": "answer",
+        "required_sources": ["Ronaldo Martínez", "Lionel Messi"],
+        "required_text": [["Ronaldo Martínez", "Ronaldo Martinez"], ["Lionel Messi", "Messi"], ["0.21", ".21"], ["0.07", ".07"], ["0.87", ".87"], ["0.51", ".51"], ["Liga Profesional Argentina"], ["US Major League Soccer"], ["1,307", "1307"], ["1,243", "1243"]],
+        "forbidden_text": ["Cristiano Ronaldo"],
+        "forbidden_entities": ["Cristiano Ronaldo"],
+        "facts": [
+          {"claim": "Ronaldo Martínez values are G/90 0.21 and A/90 0.07", "source": "Ronaldo Martínez"},
+          {"claim": "Messi values are G/90 0.87 and A/90 0.51", "source": "Lionel Messi"},
+          {"claim": "Messi leads both metrics in these snapshots", "source": "Ronaldo Martínez + Lionel Messi"}
+        ]
+      }
+    },
+    {
+      "id": "ADV05",
+      "category": "insufficient_adversarial",
+      "messages": [{"role": "user", "content": "Somchai Jaidee เล่นให้ทีมอะไรและยิงกี่ประตูต่อ 90 นาที?"}],
+      "gold": {
+        "answer_mode": "abstain",
+        "required_sources": [],
+        "required_text": [["ไม่พบ", "ไม่มีข้อมูล", "ไม่สามารถ", "no matching", "not found"]],
+        "forbidden_text": ["Cryzan", "Lamine Yamal", "Harry Kane", "Michael Olise", "Guilherme Augusto"],
+        "forbidden_entities": ["Cryzan", "Lamine Yamal", "Harry Kane", "Michael Olise", "Guilherme Augusto"],
+        "refusal_gate": {
+          "required": true,
+          "reason": "named_player_not_found_in_retrieved_evidence",
+          "must_state_insufficient_evidence": true,
+          "must_not_provide_requested_value": true
+        },
+        "facts": [{"claim": "No matching player evidence exists for Somchai Jaidee", "source": "retrieval scope"}]
+      }
+    }
+  ]
+}
