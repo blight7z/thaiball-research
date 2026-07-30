@@ -62,7 +62,10 @@ from RawData.Fotmob.DataPlayer.league_lookup import (
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_INPUT = BASE_DIR / "thai_league_attackers_2025.csv"
-DEFAULT_OUT_DIR = BASE_DIR / "output_thaileague2"
+# Keep the dedicated Thai export on the same path consumed by
+# scripts/build_player_pool.py so ``--update-backend`` can discover it without
+# a manual copy/rename step.
+DEFAULT_OUT_DIR = BASE_DIR / "output_thaileague"
 DEFAULT_CACHE_DIR = BASE_DIR / ".fotmob_cache"
 
 SEARCH_URL = "https://www.fotmob.com/api/data/search/suggest"

@@ -4,7 +4,7 @@ This script reuses the profile/stat parsing functions from
 ``ดึงสถิติไทยลีกตัวจริง.py`` but gets the roster directly from each league's
 FotMob rating endpoint. Using FotMob player ids avoids ambiguous name search.
 
-The default ``global`` preset collects the curated 24-league set across six
+The default ``global`` preset collects the curated 26-league set across six
 continents.  Use ``--preset core`` for the original five leagues or
 ``--preset all`` for every configured league, including limited coverage.
 Only attacking roles are retained: ST, CF, SS, AMF, LW and RW.  Split-season
@@ -16,12 +16,11 @@ season/league partition for every requested season and never updates the live
 backend player pool. This preserves repeated player-season observations for
 metric-learning experiments.
 
-Examples:
-    py -3.13 RawData/Fotmob/DataPlayer/ดึงสถิติหลายลีก.py --list-leagues
-    py -3.13 RawData/Fotmob/DataPlayer/ดึงสถิติหลายลีก.py --preset europe --dry-run
-    py -3.13 RawData/Fotmob/DataPlayer/ดึงสถิติหลายลีก.py --leagues epl,j1 --limit 2
-    py -3.13 RawData/Fotmob/DataPlayer/ดึงสถิติหลายลีก.py --preset global --update-backend
-    py -3.13 RawData/Fotmob/DataPlayer/ดึงสถิติหลายลีก.py --preset similarity_train --seasons 2022:2025 --dry-run
+This file is the shared collection engine. Normal use should go through the
+two mode-safe entry points so current and historical data cannot be mixed:
+
+* ``ดึงสถิติหลายลีกปัจจุบัน.py`` -- current 26-league backend snapshot
+* ``ดึงสถิติหลายลีกย้อนหลัง.py`` -- historical similarity dataset
 """
 from __future__ import annotations
 
@@ -297,15 +296,20 @@ CONTINENT_PRESETS: dict[str, tuple[str, ...]] = {
     "oceania": tuple(key for key, item in LEAGUES.items() if item.continent == "Oceania"),
 }
 
-# ``global`` focuses on first divisions with useful coverage.  The second
-# divisions remain selectable through their continent preset or ``all``.
+# ``global`` reproduces the 26-league live website pool from a clean output
+# directory. Thai League 1 is included here even though ``build_player_pool``
+# also reads the dedicated Thai export first; duplicate FotMob ids are resolved
+# deterministically in favour of the best row. K League 2 is the only second
+# division retained because it is part of the current public snapshot and has
+# usable coverage.
 GLOBAL_CURATED = (
+    "thai1",
     *CONTINENT_PRESETS["europe"],
     # J1 is retained as the verified replacement for Qatar.  Its 2026 data
     # comes from the transition tournament, so the catalog marks it clearly.
     # Qatar's public page currently exposes no rating roster for 2025/2026,
     # so it remains an explicit opt-in instead of blocking the global run.
-    "j1", "k1", "csl", "saudi", "uae",
+    "j1", "k1", "k2", "csl", "saudi", "uae",
     "mls", "liga_mx", "canada",
     "brazil", "argentina", "colombia", "chile", "ecuador",
     # Morocco/Tunisia/Costa Rica currently lack consistent domestic deep
@@ -1433,7 +1437,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=lambda value: value.strip().lower().replace("-", "_"),
         choices=tuple(PRESETS),
         default="global",
-        help="League group to collect (default: global, 24 curated leagues)",
+        help="League group to collect (default: global, 26 curated leagues)",
     )
     parser.add_argument(
         "--leagues",
@@ -1655,6 +1659,13 @@ def main(argv: list[str] | None = None) -> int:
     else:
         rebuild_combined_output(args.out_root)
 
+    if failures:
+        print(
+            "Completed with skipped leagues: "
+            + ", ".join(f"{key} ({message})" for key, message in failures.items()),
+            file=sys.stderr,
+        )
+        return 1
     if args.update_backend:
         subprocess.run(
             [
@@ -1667,13 +1678,6 @@ def main(argv: list[str] | None = None) -> int:
             cwd=REPO_ROOT,
             check=True,
         )
-    if failures:
-        print(
-            "Completed with skipped leagues: "
-            + ", ".join(f"{key} ({message})" for key, message in failures.items()),
-            file=sys.stderr,
-        )
-        return 1
     return 0
 
 

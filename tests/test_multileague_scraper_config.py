@@ -44,7 +44,9 @@ def _write_csv(path: Path, rows: list[dict]) -> None:
 class MultiLeagueCatalogTests(unittest.TestCase):
     def test_default_cli_preset_is_global(self) -> None:
         self.assertEqual(scraper.parse_args([]).preset, "global")
-        self.assertEqual(len(scraper.PRESETS["global"]), 24)
+        self.assertEqual(len(scraper.PRESETS["global"]), 26)
+        self.assertIn("thai1", scraper.PRESETS["global"])
+        self.assertIn("k2", scraper.PRESETS["global"])
         self.assertEqual(len(scraper.PRESETS["benchmark_quality"]), 9)
         self.assertEqual(len(scraper.PRESETS["thai_relevant"]), 16)
         self.assertEqual(len(scraper.PRESETS["similarity_train"]), 26)
