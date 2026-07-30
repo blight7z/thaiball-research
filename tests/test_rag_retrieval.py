@@ -126,6 +126,130 @@ class ScoutRagRetrievalTests(unittest.TestCase):
         ]
         self.assertEqual(player_sources, ["Cristiano Ronaldo", "Lionel Messi"])
 
+    def test_thai_total_goals_intent_uses_snapshot_total_not_g90(self) -> None:
+        question = "Messi ยิงไปกี่ลูกแล้ว"
+        context = retrieve_context(question)
+
+        self.assertEqual(context["requested_metrics"], ["total_goals"])
+        self.assertEqual(context["debug"]["named_player_count"], 1)
+        answers = context["requested_stat_answers"]
+        self.assertEqual(len(answers), 1)
+        self.assertEqual(answers[0]["player_name"], "Lionel Messi")
+        self.assertEqual(answers[0]["values"]["total_goals"], 12.0)
+
+        player_record = next(
+            record
+            for record in context["evidence"]
+            if record["kind"] == "player"
+        )
+        self.assertIn(
+            "Snapshot season totals: goals 12 | assists 7 | matches 14 | starts 14 | minutes 1,243",
+            player_record["facts"],
+        )
+
+        prompt = retrieval_to_prompt_block(context)
+        self.assertIn("snapshot season-total goals", prompt)
+        self.assertIn("Never substitute G/90", prompt)
+
+        reply = offline_chat_reply([{"role": "user", "content": question}], context)
+        self.assertIn("12 ประตูรวม", reply)
+        self.assertIn("2026", reply)
+        self.assertIn("ไม่ใช่ค่า G/90", reply)
+
+    def test_explicit_per90_intent_remains_rate_based(self) -> None:
+        question = "Messi มี G/90 และ A/90 เท่าไร"
+        context = retrieve_context(question)
+
+        self.assertEqual(
+            context["requested_metrics"],
+            ["goals_per90", "assists_per90"],
+        )
+        reply = offline_chat_reply([{"role": "user", "content": question}], context)
+        self.assertIn("G/90 0.87", reply)
+        self.assertIn("A/90 0.51", reply)
+
+    def test_mixed_thai_total_stats_and_minutes_are_answered_directly(self) -> None:
+        question = "Messi ยิงกี่ลูก แอสซิสต์กี่ครั้ง และลงกี่นาที"
+        context = retrieve_context(question)
+
+        self.assertEqual(
+            context["requested_metrics"],
+            ["total_goals", "total_assists", "minutes"],
+        )
+        reply = offline_chat_reply([{"role": "user", "content": question}], context)
+        self.assertIn("12 ประตูรวม", reply)
+        self.assertIn("7 แอสซิสต์รวม", reply)
+        self.assertIn("1,243 นาที", reply)
+
+    def test_mixed_total_and_per90_intents_bind_to_the_correct_metric(self) -> None:
+        context = retrieve_context("Messi ยิงรวมกี่ลูก และ A/90 เท่าไร")
+
+        self.assertEqual(
+            context["requested_metrics"],
+            ["total_goals", "assists_per90"],
+        )
+        answer = context["requested_stat_answers"][0]["values"]
+        self.assertEqual(answer["total_goals"], 12.0)
+        self.assertAlmostEqual(answer["assists_per90"], 0.5068382944489139)
+
+    def test_missing_total_stat_abstains_instead_of_deriving_from_rate(self) -> None:
+        question = "Achita Nawathit ยิงไปกี่ลูกแล้ว"
+        context = retrieve_context(question)
+
+        self.assertEqual(context["requested_metrics"], ["total_goals"])
+        self.assertIsNone(
+            context["requested_stat_answers"][0]["values"]["total_goals"]
+        )
+        reply = offline_chat_reply([{"role": "user", "content": question}], context)
+        self.assertIn("ไม่มีข้อมูลจำนวนประตูรวมใน snapshot", reply)
+        self.assertNotIn("— ประตูรวม", reply)
+        self.assertIn("never derive a total", retrieval_to_prompt_block(context))
+
+    def test_stat_intent_avoids_shots_aerials_and_generic_game_wording(self) -> None:
+        questions = (
+            "Messi ยิงตรงกรอบเท่าไร",
+            "Messi ชนะลูกกลางอากาศกี่ครั้ง",
+            "Buriram มีเกมรุกเท่าไร",
+        )
+        for question in questions:
+            with self.subTest(question=question):
+                self.assertEqual(retrieve_context(question)["requested_metrics"], [])
+
+    def test_unknown_player_total_question_does_not_return_unrelated_candidates(self) -> None:
+        context = retrieve_context("Somchai Jaidee ยิงไปกี่ลูกแล้ว")
+
+        self.assertEqual(context["requested_metrics"], ["total_goals"])
+        self.assertEqual(context["debug"]["named_player_count"], 0)
+        self.assertEqual(context["requested_stat_answers"], [])
+        self.assertEqual(context["top_players"], [])
+        self.assertFalse(
+            any(source["kind"] == "candidate" for source in context["sources"])
+        )
+        self.assertIn(
+            "Abstain instead of answering with unrelated candidates",
+            retrieval_to_prompt_block(context),
+        )
+
+    def test_total_and_per90_comparison_can_have_different_leaders(self) -> None:
+        total_context = retrieve_context(
+            "Bissoli กับ Kylian Mbappé ใครยิงประตูรวมมากกว่า"
+        )
+        totals = {
+            row["player_name"]: row["values"]["total_goals"]
+            for row in total_context["requested_stat_answers"]
+        }
+        self.assertEqual(totals["Bissoli"], 23.0)
+        self.assertEqual(totals["Kylian Mbappé"], 25.0)
+
+        rate_context = retrieve_context(
+            "Bissoli กับ Kylian Mbappé ใครมี G/90 สูงกว่า"
+        )
+        rates = {
+            row["player_name"]: row["values"]["goals_per90"]
+            for row in rate_context["requested_stat_answers"]
+        }
+        self.assertGreater(rates["Bissoli"], rates["Kylian Mbappé"])
+
     def test_explicit_ronaldo_martinez_is_not_rewritten_as_cristiano(self) -> None:
         context = retrieve_context("Ronaldo Martinez เทียบกับ Messi")
 

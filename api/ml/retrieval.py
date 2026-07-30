@@ -73,6 +73,16 @@ AFFORDABLE_TERMS = (
     "ไม่แพง", "ราคาถูก", "งบจำกัด", "ประหยัด", "คุ้มราคา",
 )
 
+_REQUESTED_STAT_FIELDS = {
+    "total_goals": "before_goals",
+    "total_assists": "before_assists",
+    "goals_per90": "before_goals_per90",
+    "assists_per90": "before_assists_per90",
+    "minutes": "before_minutes",
+    "matches": "before_matches",
+    "starts": "before_started",
+}
+
 _BUDGET_NUMBER_PATTERN = r"(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
 _BUDGET_MULTIPLIER_PATTERN = r"(?:ล้าน|พัน|m|k)"
 _BUDGET_CURRENCY_PATTERN = (
@@ -135,6 +145,15 @@ def _fmt(value: Any, digits: int = 2) -> str:
     return "—" if number is None else f"{number:.{digits}f}"
 
 
+def _fmt_count(value: Any) -> str:
+    number = _fnum(value)
+    if number is None:
+        return "—"
+    if number.is_integer():
+        return f"{number:,.0f}"
+    return f"{number:,.2f}"
+
+
 def _contains_thai(text: str) -> bool:
     return bool(re.search(r"[\u0E00-\u0E7F]", text))
 
@@ -142,6 +161,90 @@ def _contains_thai(text: str) -> bool:
 def _normalise_text(text: str) -> str:
     text = unicodedata.normalize("NFKC", str(text or "")).casefold()
     return re.sub(r"\s+", " ", text).strip()
+
+
+def _detect_requested_metrics(query: str) -> list[str]:
+    """Resolve whether the latest question asks for totals or per-90 rates.
+
+    A season total and a per-90 rate are different facts.  The distinction is
+    made before generation so an LLM cannot silently substitute one for the
+    other when the user asks a short question such as "ยิงไปกี่ลูกแล้ว".
+    """
+    q = _normalise_text(query)
+
+    def matches(*patterns: str) -> bool:
+        return any(re.search(pattern, q) is not None for pattern in patterns)
+
+    shared_goal_assist_per90 = matches(
+        r"\bgoals?\s+(?:and|&)\s+assists?\s+per\s*90\b",
+        r"(?:ประตู|ยิง)\s*(?:และ|กับ|,)\s*(?:แอสซิสต์|แอสซิส)\s*ต่อ\s*90",
+    )
+    goal_per90 = shared_goal_assist_per90 or matches(
+        r"(?<![a-z0-9])g\s*/\s*90(?![a-z0-9])",
+        r"\bgoals?\s*(?:/|per)\s*90\b",
+        r"(?:ยิง|ประตู)[^?\n]{0,16}ต่อ\s*90",
+    )
+    assist_per90 = shared_goal_assist_per90 or matches(
+        r"(?<![a-z0-9])a\s*/\s*90(?![a-z0-9])",
+        r"\bassists?\s*(?:/|per)\s*90\b",
+        r"(?:แอสซิสต์|แอสซิส)[^?\n]{0,16}ต่อ\s*90",
+    )
+    total_goals = matches(
+        r"\bhow many\s+(?:total\s+)?goals?\b",
+        r"\b(?:total|season(?:al)?)\s+goals?\b",
+        r"\bgoals?\s+(?:total|altogether)\b",
+        r"(?:ยิง|ทำประตู)[^?\n]{0,20}กี่(?:ลูก|ประตู)",
+        r"กี่ประตู",
+        r"(?:ประตู|ยิง)[^?\n]{0,10}(?:รวม|ทั้งหมด)",
+        r"(?:จำนวน|รวม)[^?\n]{0,10}ประตู",
+        r"(?:ใคร|คนไหน)[^?\n]{0,28}(?:ยิง|ทำประตู)[^?\n]{0,18}(?:มากกว่า|น้อยกว่า|สูงกว่า)",
+        r"(?:ยิง|ทำประตู)[^?\n]{0,18}(?:มากกว่า|น้อยกว่า)",
+        r"\bwho\b[^?\n]{0,40}\b(?:more|fewer)\s+goals?\b",
+    )
+    total_assists = matches(
+        r"\bhow many\s+(?:total\s+)?assists?\b",
+        r"\b(?:total|season(?:al)?)\s+assists?\b",
+        r"\bassists?\s+(?:total|altogether)\b",
+        r"(?:ทำ|มี)?(?:แอสซิสต์|แอสซิส)[^?\n]{0,16}กี่(?:ครั้ง|ลูก)?",
+        r"กี่(?:แอสซิสต์|แอสซิส)",
+        r"(?:แอสซิสต์|แอสซิส)[^?\n]{0,10}(?:รวม|ทั้งหมด)",
+        r"(?:ใคร|คนไหน)[^?\n]{0,28}(?:แอสซิสต์|แอสซิส)[^?\n]{0,18}(?:มากกว่า|น้อยกว่า|สูงกว่า)",
+        r"\bwho\b[^?\n]{0,40}\b(?:more|fewer)\s+assists?\b",
+    )
+    minutes = matches(
+        r"\bhow many\s+minutes\b",
+        r"\b(?:total\s+minutes|minutes\s+played)\b",
+        r"กี่นาที",
+        r"นาที(?:รวม|ทั้งหมด)",
+    )
+    matches_played = matches(
+        r"\bhow many\s+matches\b",
+        r"\b(?:total\s+matches|matches\s+played)\b",
+        r"กี่นัด",
+        r"ลง(?:สนาม|เล่น)[^?\n]{0,10}กี่(?:นัด|เกม)",
+    )
+    starts = matches(
+        r"\bhow many\s+starts\b",
+        r"\b(?:total\s+starts|starts\s+made)\b",
+        r"ตัวจริง[^?\n]{0,10}กี่(?:นัด|ครั้ง)",
+    )
+
+    requested: list[str] = []
+    if total_goals:
+        requested.append("total_goals")
+    if goal_per90:
+        requested.append("goals_per90")
+    if total_assists:
+        requested.append("total_assists")
+    if assist_per90:
+        requested.append("assists_per90")
+    if minutes:
+        requested.append("minutes")
+    if matches_played:
+        requested.append("matches")
+    if starts:
+        requested.append("starts")
+    return requested
 
 
 def _latin_fold(text: str) -> str:
@@ -539,6 +642,13 @@ def _player_facts(
         f"Name: {player.get('name')} | role: {profile.get('comparison_role') or profile.get('role')} | position: {player.get('position')}",
         f"Current club: {_current_team_name(player)} | source league: {player.get('old_league')} | season: {player.get('season')}",
         f"Age: {_fmt(player.get('age'), 0)} | nationality: {player.get('nationality') or '—'} | minutes in sample: {_fmt(profile.get('minutes'), 0)}",
+        (
+            f"Snapshot season totals: goals {_fmt_count(player.get('before_goals'))} | "
+            f"assists {_fmt_count(player.get('before_assists'))} | "
+            f"matches {_fmt_count(player.get('before_matches'))} | "
+            f"starts {_fmt_count(player.get('before_started'))} | "
+            f"minutes {_fmt_count(player.get('before_minutes'))}"
+        ),
         f"G/90 {_fmt(player.get('before_goals_per90'))} | A/90 {_fmt(player.get('before_assists_per90'))} | chances created/90 {_fmt(player.get('before_chances_created_per90'))}",
         f"Strongest role-percentile axes: {_top_axes(profile)} | data confidence {float(profile.get('data_confidence') or 0):.1f}/100",
         (
@@ -594,6 +704,7 @@ def retrieve_context(
     wants_similarity = any(term in q for term in SIMILARITY_TERMS)
     wants_methodology = any(term in q for term in METHODOLOGY_TERMS)
     wants_league = any(term in q for term in LEAGUE_TERMS)
+    requested_metrics = _detect_requested_metrics(query)
     numeric_budget = _detect_numeric_budget(query) if wants_similarity else None
     wants_affordable = numeric_budget is not None or any(
         term in q for term in AFFORDABLE_TERMS
@@ -603,6 +714,7 @@ def retrieve_context(
     sources: list[dict[str, Any]] = []
     top_blocks: list[str] = []
     named_blocks: list[str] = []
+    requested_stat_answers: list[dict[str, Any]] = []
 
     def add_evidence(kind: str, title: str, description: str, facts: list[str], href: str | None = None) -> str:
         source_id = f"S{len(sources) + 1}"
@@ -633,6 +745,17 @@ def retrieve_context(
             _player_facts(player, profile, fit=fit),
             f"/players/{player.get('id')}",
         )
+        if requested_metrics:
+            requested_stat_answers.append({
+                "source_id": source_id,
+                "player_name": str(player.get("name") or "Player"),
+                "season": player.get("season"),
+                "league": player.get("old_league"),
+                "values": {
+                    metric: player.get(_REQUESTED_STAT_FIELDS[metric])
+                    for metric in requested_metrics
+                },
+            })
         named_blocks.append(
             f"[{source_id}] {player.get('name')} — {_top_axes(profile)}"
             + (f"; Tactical Alignment {fit['compatibility_score']}/100" if fit else "")
@@ -725,7 +848,7 @@ def retrieve_context(
     # A question about a named player should stay focused on that player.
     # Candidate ranking is retrieved only when the user has not named anyone;
     # a similarity request has its own result set above.
-    if not named and not (wants_methodology or wants_similarity or wants_league):
+    if not named and not requested_metrics and not (wants_methodology or wants_similarity or wants_league):
         roles = positions or ["ST", "AM", "LW", "RW"]
         candidates = _merge_candidate_rankings(team, roles, quota, top_k=5)
         for row in candidates:
@@ -813,6 +936,8 @@ def retrieve_context(
             if numeric_budget is not None
             else None
         ),
+        "requested_metrics": requested_metrics,
+        "requested_stat_answers": requested_stat_answers,
         "pool_size": len(data.players()),
         "evidence": evidence,
         "sources": sources,
@@ -845,6 +970,36 @@ def retrieval_to_prompt_block(ctx: dict[str, Any]) -> str:
         "Never call a fit/similarity/quality index a probability, prediction of success, or financial ROI.",
         "Do not use or mention legacy post-transfer model outputs.",
     ]
+    requested_metrics = list(ctx.get("requested_metrics") or [])
+    if requested_metrics:
+        metric_labels = {
+            "total_goals": "snapshot season-total goals",
+            "total_assists": "snapshot season-total assists",
+            "goals_per90": "G/90 rate",
+            "assists_per90": "A/90 rate",
+            "minutes": "snapshot minutes",
+            "matches": "snapshot matches",
+            "starts": "snapshot starts",
+        }
+        lines.extend([
+            "The latest question explicitly requests: "
+            + ", ".join(metric_labels[metric] for metric in requested_metrics) + ".",
+            "Answer the requested metric or metrics first, using the matching field from each named-player source.",
+            "A snapshot season total is not a career or all-competitions total; state the displayed league/season context.",
+            "If a requested field is missing or shown as —, state that it is unavailable; never derive a total from a per-90 rate and minutes.",
+        ])
+        if not ctx.get("requested_stat_answers"):
+            lines.append(
+                "No matching named-player statistic was resolved for this request. Abstain instead of answering with unrelated candidates."
+            )
+        if any(metric in {"total_goals", "total_assists"} for metric in requested_metrics):
+            lines.append(
+                "Never substitute G/90 or A/90 for a requested total; per-90 values are rates, not event counts."
+            )
+        if any(metric in {"goals_per90", "assists_per90"} for metric in requested_metrics):
+            lines.append(
+                "For an explicit per-90 request, report the per-90 rate and do not relabel a season total as a rate."
+            )
     if int((ctx.get("debug") or {}).get("named_player_count") or 0) >= 2:
         lines.extend(
             [
@@ -860,6 +1015,46 @@ def retrieval_to_prompt_block(ctx: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _requested_stat_text(metric: str, value: Any, thai: bool) -> str:
+    if _fnum(value) is None:
+        labels_th = {
+            "total_goals": "จำนวนประตูรวม",
+            "total_assists": "จำนวนแอสซิสต์รวม",
+            "goals_per90": "G/90",
+            "assists_per90": "A/90",
+            "minutes": "จำนวนนาที",
+            "matches": "จำนวนนัด",
+            "starts": "จำนวนการลงตัวจริง",
+        }
+        labels_en = {
+            "total_goals": "total goals",
+            "total_assists": "total assists",
+            "goals_per90": "G/90",
+            "assists_per90": "A/90",
+            "minutes": "minutes",
+            "matches": "matches",
+            "starts": "starts",
+        }
+        if thai:
+            return f"ไม่มีข้อมูล{labels_th.get(metric, metric)}ใน snapshot"
+        return f"{labels_en.get(metric, metric)} unavailable in the snapshot"
+    if metric == "total_goals":
+        return f"{_fmt_count(value)} ประตูรวม" if thai else f"{_fmt_count(value)} total goals"
+    if metric == "total_assists":
+        return f"{_fmt_count(value)} แอสซิสต์รวม" if thai else f"{_fmt_count(value)} total assists"
+    if metric == "goals_per90":
+        return f"G/90 {_fmt(value)}"
+    if metric == "assists_per90":
+        return f"A/90 {_fmt(value)}"
+    if metric == "minutes":
+        return f"{_fmt_count(value)} นาที" if thai else f"{_fmt_count(value)} minutes"
+    if metric == "matches":
+        return f"{_fmt_count(value)} นัด" if thai else f"{_fmt_count(value)} matches"
+    if metric == "starts":
+        return f"ตัวจริง {_fmt_count(value)} นัด" if thai else f"{_fmt_count(value)} starts"
+    return _fmt_count(value)
+
+
 def offline_chat_reply(messages: list[dict[str, str]], ctx: dict[str, Any]) -> str:
     """Deterministic evidence-grounded answer when Gemini is unavailable."""
     thai = ctx.get("language") == "th"
@@ -870,8 +1065,31 @@ def offline_chat_reply(messages: list[dict[str, str]], ctx: dict[str, Any]) -> s
         for record in ctx.get("evidence", [])
         if record.get("kind") == "methodology"
     ]
+    requested_metrics = list(ctx.get("requested_metrics") or [])
+    requested_stat_answers = list(ctx.get("requested_stat_answers") or [])
     if thai:
         lines = ["### คำตอบจากข้อมูลที่ตรวจสอบได้", ""]
+        if requested_stat_answers:
+            lines.append("**คำตอบตรงคำถาม**")
+            for answer in requested_stat_answers:
+                values = answer.get("values") or {}
+                details = [
+                    _requested_stat_text(metric, values.get(metric), True)
+                    for metric in requested_metrics
+                ]
+                context_text = " · ".join(
+                    str(value)
+                    for value in (answer.get("league"), answer.get("season"))
+                    if value not in (None, "")
+                )
+                suffix = f" จาก snapshot {context_text}" if context_text else " จาก snapshot ที่มีอยู่"
+                lines.append(
+                    f"- **{answer.get('player_name')}**: {', '.join(details)}{suffix} "
+                    f"[{answer.get('source_id')}]"
+                )
+            if any(metric in {"total_goals", "total_assists"} for metric in requested_metrics):
+                lines.append("- ค่ารวมข้างต้นเป็นยอดใน snapshot ไม่ใช่ค่า G/90 หรือ A/90 และไม่ใช่ยอดตลอดอาชีพ")
+            lines.append("")
         if named:
             lines.append("**นักเตะที่พบในคำถาม**")
             lines.extend(f"- {row}" for row in named)
@@ -897,6 +1115,27 @@ def offline_chat_reply(messages: list[dict[str, str]], ctx: dict[str, Any]) -> s
         ])
     else:
         lines = ["### Evidence-grounded answer", ""]
+        if requested_stat_answers:
+            lines.append("**Direct answer**")
+            for answer in requested_stat_answers:
+                values = answer.get("values") or {}
+                details = [
+                    _requested_stat_text(metric, values.get(metric), False)
+                    for metric in requested_metrics
+                ]
+                context_text = " · ".join(
+                    str(value)
+                    for value in (answer.get("league"), answer.get("season"))
+                    if value not in (None, "")
+                )
+                suffix = f" from the {context_text} snapshot" if context_text else " from the available snapshot"
+                lines.append(
+                    f"- **{answer.get('player_name')}**: {', '.join(details)}{suffix} "
+                    f"[{answer.get('source_id')}]"
+                )
+            if any(metric in {"total_goals", "total_assists"} for metric in requested_metrics):
+                lines.append("- These are snapshot totals, not G/90 or A/90 rates and not career totals.")
+            lines.append("")
         if named:
             lines.append("**Players found in the question**")
             lines.extend(f"- {row}" for row in named)

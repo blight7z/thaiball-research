@@ -822,6 +822,8 @@ export default function DashboardPage() {
   // shared data
   const [teams, setTeams] = useState<Team[]>([]);
   const [teamsLoading, setTeamsLoading] = useState(true);
+  const [teamsLoadError, setTeamsLoadError] = useState(false);
+  const [teamsRetryToken, setTeamsRetryToken] = useState(0);
   const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
   const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
   const [selectedPlayerDetail, setSelectedPlayerDetail] = useState<Player | null>(null);
@@ -857,9 +859,12 @@ export default function DashboardPage() {
   useEffect(() => {
     getTeams()
       .then(setTeams)
-      .catch(() => setTeams([]))
+      .catch(() => {
+        setTeams([]);
+        setTeamsLoadError(true);
+      })
       .finally(() => setTeamsLoading(false));
-  }, []);
+  }, [teamsRetryToken]);
 
   const selectedPlayerId = selectedPlayer?.id ?? null;
 
@@ -1106,6 +1111,36 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {teamsLoading && <ServerLoading compact />}
+              {teamsLoadError && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-3 text-sm"
+                >
+                  <p className="font-medium text-amber-200">
+                    {translate({
+                      en: "The data server is not ready yet.",
+                      th: "เซิร์ฟเวอร์ข้อมูลยังไม่พร้อมใช้งาน",
+                    })}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    {translate({
+                      en: "No data was deleted. The free server may still be waking up.",
+                      th: "ข้อมูลไม่ได้ถูกลบ เซิร์ฟเวอร์ฟรีอาจยังกำลังเริ่มทำงาน",
+                    })}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTeamsLoading(true);
+                      setTeamsLoadError(false);
+                      setTeamsRetryToken((value) => value + 1);
+                    }}
+                    className="mt-2 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500"
+                  >
+                    {translate({ en: "Try again", th: "ลองโหลดอีกครั้ง" })}
+                  </button>
+                </div>
+              )}
 
               {/* Target Team */}
               <div className="space-y-1.5">
@@ -1118,7 +1153,7 @@ export default function DashboardPage() {
                     setSelectedTeam(v);
                     setSetupError(null);
                   }}
-                  disabled={teamsLoading}
+                  disabled={teamsLoading || teamsLoadError}
                 >
                   <SelectTrigger
                     aria-label={translate({ en: "Target team", th: "ทีมเป้าหมาย" })}

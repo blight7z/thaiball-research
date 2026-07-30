@@ -50,8 +50,8 @@ export function ServerLoading({
         {isWaking && (
           <p className="mt-0.5 text-xs text-slate-500">
             {translate({
-              en: "The free research server can take up to a minute to start.",
-              th: "เซิร์ฟเวอร์วิจัยแบบฟรีอาจใช้เวลาเริ่มทำงานสูงสุดประมาณหนึ่งนาที",
+              en: "The free research server can sometimes take 1–2 minutes to start.",
+              th: "เซิร์ฟเวอร์วิจัยแบบฟรีอาจใช้เวลาเริ่มทำงานประมาณ 1–2 นาที",
             })}
           </p>
         )}

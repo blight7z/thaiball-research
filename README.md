@@ -120,13 +120,20 @@ V1.2 เพิ่มการอ่านเพดานงบประมาณ
 `1 ล้านยูโร` หรือ `38 ล้านบาท` และกรอง candidate ก่อนจัด Top-K
 ตัวเลขอายุ ฤดูกาล หรือจำนวนผู้เล่นที่ไม่ได้ระบุ EUR/THB จะไม่ถูกตีความเป็นงบ
 
+ชั้น retrieval แยก **ยอดรวมใน season snapshot** ออกจาก **อัตราต่อ 90 นาที**
+โดยตรง คำถามอย่าง “ยิงไปกี่ลูกแล้ว” ใช้ `before_goals` ส่วนคำถามที่ระบุ
+`G/90`, `/90` หรือ “ต่อ 90 นาที” จึงใช้ `before_goals_per90` หลักฐานของ
+ผู้เล่นยังระบุประตูรวม แอสซิสต์รวม นัด ตัวจริง และนาทีแยกจากค่า G/90/A/90
+หากไม่มีค่าที่ถาม ระบบต้องแจ้งว่าไม่มีข้อมูลและห้ามคำนวณยอดรวมย้อนจาก
+อัตราต่อ 90 นาที ค่าเหล่านี้เป็นข้อมูลของลีก/ฤดูกาลที่แสดง ไม่ใช่ยอดตลอดอาชีพ
+
 ### การประเมิน Scout Chat
 
 ชุดคำถามคงที่อยู่ที่ [evaluation/scout_chat_30.json](evaluation/scout_chat_30.json)
 จำนวน 30 ข้อ แบ่งเป็น 6 หมวด หมวดละ 5 ข้อ ครอบคลุมข้อมูลผู้เล่น/ทีม,
 สถิติ, Similarity, งบประมาณ, ภาษาไทย/คำถามต่อเนื่อง และกรณีหลักฐานไม่พอ
 
-สถานะล่าสุด:
+ผล benchmark ที่เผยแพร่ล่าสุดจาก frozen run ณ commit `395ad31a`:
 
 - รัน **Gemini 3.5 Flash-Lite ครบ 30/30 ข้อ** โดยไม่มี fallback ปะปน
 - runner ผูกผลกับโหมด โมเดล RAG version, snapshot, question hash,
@@ -149,6 +156,11 @@ V1.2 เพิ่มการอ่านเพดานงบประมาณ
 accuracy รายละเอียดนิยาม วิธีรันซ้ำ และข้อจำกัดอยู่ใน
 [evaluation/README.md](evaluation/README.md) และ
 [RAG_EVALUATION_FINAL.md](evaluation/results/RAG_EVALUATION_FINAL.md)
+
+ชุด 30 ข้อข้างต้นเป็น benchmark ที่ freeze ไว้ก่อนเพิ่ม regression ของคำถาม
+ยอดรวมเทียบกับต่อ 90 นาที จึงไม่แก้ gold เดิมย้อนหลัง ตัวแก้ดังกล่าวตรวจด้วย
+unit/integration tests แยกต่างหาก และต้องสร้าง benchmark รุ่นใหม่หากต้องการ
+รายงานผล Gemini หลังเปลี่ยนพฤติกรรมนี้เป็นตัวเลขอย่างเป็นทางการ
 
 ## ข้อมูล Runtime
 
@@ -225,7 +237,7 @@ Backend tests:
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-ผลรอบสุดท้ายหลังสร้าง benchmark artifacts: **124/124 tests ผ่าน**
+ผลของ release checkout ที่รวมตัวแก้ stat intent: **132/132 tests ผ่าน**
 
 Frontend checks:
 
@@ -253,6 +265,11 @@ npm run build
 6. ตรวจ `GET /ready` ของ backend ว่า `checks.gemini_configured=true`, ตรวจ `/health` ของ frontend และส่งคำถามใน Scout Chat เพื่อตรวจป้าย generation mode
 
 เมื่อเปิด Auto-Deploy การ push หรือ merge เข้า branch `main` จะทำให้ Render deploy เวอร์ชันใหม่อัตโนมัติ รายละเอียดเพิ่มเติมอยู่ใน [DEPLOYMENT.md](DEPLOYMENT.md)
+
+Render Free อาจพัก frontend และ backend แยกกันเมื่อไม่มีการใช้งาน หน้าเว็บจึง
+รอและลองปลุก backend ซ้ำได้นานประมาณ 150 วินาที พร้อมแสดงสถานะ
+`Server is waking up…` และปุ่มลองใหม่ สำหรับวันสาธิตควรเปิด backend
+`/ready` ล่วงหน้า 2–3 นาที แล้วจึงเปิดหน้าเว็บ ไม่ใช่อาการข้อมูลหาย
 
 ## API หลัก
 
