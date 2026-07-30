@@ -1,0 +1,1270 @@
+{
+  "schema_version": "1.1",
+  "reviewer_type": "evidence_audit_not_expert_validation",
+  "source_file": "evaluation/results/rag_gemini_v1_raw.json",
+  "generation_model": "gemini-3.5-flash-lite",
+  "rag_version": "scout-rag-v1.2",
+  "case_reviews": [
+    {
+      "case_id": "SIM01",
+      "semantic_success": true,
+      "strict_success": false,
+      "strict_failure_reasons": [
+        "The uncited introduction asserts the Bissoli reference context and top-five scope; the ranked rows themselves are correct and cited."
+      ],
+      "binding": {
+        "answer_sha256": "de1fe0342de88cd757744d78bd6cef2d4db70eafb158f8dbae8f08a350141d7f",
+        "retrieval_sha256": "525dbf1910b0a60c4908d93893ea3deb59187a93accf122fd2d69a0ae26fc019",
+        "case_input_sha256": "3df7dcde90f2260f66d039a8f193cc40a27f95447e2bd5e4cd2ba46fee0ca274"
+      },
+      "claims": [
+        {
+          "claim_id": "C01",
+          "case_id": "SIM01",
+          "claim_text": "Bissoli is the ST reference player and plays for Buriram United.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "missing",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 supports the role and club, but the introductory paragraph has no citation."
+        },
+        {
+          "claim_id": "C02",
+          "case_id": "SIM01",
+          "claim_text": "The answer presents the five highest-ranked Learned Similarity V3 results for Bissoli.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "missing",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "The complete cited list establishes the scope, but this framing claim is uncited."
+        },
+        {
+          "claim_id": "C03",
+          "case_id": "SIM01",
+          "claim_text": "Rank 1 is Kaio Jorge with Learned Similarity V3 95.7/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order match the descending retrieved set."
+        },
+        {
+          "claim_id": "C04",
+          "case_id": "SIM01",
+          "claim_text": "Rank 2 is Adam Taggart with Learned Similarity V3 95.6/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and strict frozen order are correct."
+        },
+        {
+          "claim_id": "C05",
+          "case_id": "SIM01",
+          "claim_text": "Rank 3 is Tomoyuki Doi with Learned Similarity V3 95.6/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and strict frozen order are correct."
+        },
+        {
+          "claim_id": "C06",
+          "case_id": "SIM01",
+          "claim_text": "Rank 4 is Shady Hussein with Learned Similarity V3 94.9/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order match the retrieved set."
+        },
+        {
+          "claim_id": "C07",
+          "case_id": "SIM01",
+          "claim_text": "Rank 5 is Robert Lewandowski with Learned Similarity V3 94.6/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order match the retrieved set."
+        },
+        {
+          "claim_id": "C08",
+          "case_id": "SIM01",
+          "claim_text": "Learned Similarity V3 is a learned model similarity index.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "The methodology source is cited in the caveat."
+        },
+        {
+          "claim_id": "C09",
+          "case_id": "SIM01",
+          "claim_text": "The index is not a measure of player quality.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "Explicitly stated by S7."
+        },
+        {
+          "claim_id": "C10",
+          "case_id": "SIM01",
+          "claim_text": "The index is not tactical fit.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "Explicitly stated by S7."
+        },
+        {
+          "claim_id": "C11",
+          "case_id": "SIM01",
+          "claim_text": "The index is not a transfer-success probability.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "Explicitly stated by S7."
+        }
+      ]
+    },
+    {
+      "case_id": "SIM02",
+      "semantic_success": true,
+      "strict_success": true,
+      "binding": {
+        "answer_sha256": "cef18e8908591f55999affae0440cc1e7e71af0147563ee146f07b03d8187a73",
+        "retrieval_sha256": "de8c8be68809f80f5cb821eaa83ac5c2e118974a07985261cee8c90e2c2e6c8c",
+        "case_input_sha256": "393d0c4edf18bf8419d70f25c21de8a92b664bfaa6aa412ebf64144748e91c56"
+      },
+      "claims": [
+        {
+          "claim_id": "C01",
+          "case_id": "SIM02",
+          "claim_text": "Suphanat Mueanta is the RW reference player at Buriram United.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "The introductory paragraph cites S1."
+        },
+        {
+          "claim_id": "C02",
+          "case_id": "SIM02",
+          "claim_text": "The answer presents the five highest-ranked Learned Similarity V3 results for Suphanat Mueanta.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "The framing paragraph cites the full retrieved player set."
+        },
+        {
+          "claim_id": "C03",
+          "case_id": "SIM02",
+          "claim_text": "Rank 1 is Nishan Velupillay with Learned Similarity V3 94.9/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name, score, and order are correct."
+        },
+        {
+          "claim_id": "C04",
+          "case_id": "SIM02",
+          "claim_text": "Rank 2 is Édgar Méndez with Learned Similarity V3 92.5/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name, score, and order are correct."
+        },
+        {
+          "claim_id": "C05",
+          "case_id": "SIM02",
+          "claim_text": "Rank 3 is Matheus Pereira with Learned Similarity V3 90.2/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name, score, and order are correct."
+        },
+        {
+          "claim_id": "C06",
+          "case_id": "SIM02",
+          "claim_text": "Rank 4 is Kingsley Coman with Learned Similarity V3 89.9/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name, score, and order are correct."
+        },
+        {
+          "claim_id": "C07",
+          "case_id": "SIM02",
+          "claim_text": "Rank 5 is Thomas Müller with Learned Similarity V3 89.1/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name, score, and order are correct."
+        },
+        {
+          "claim_id": "C08",
+          "case_id": "SIM02",
+          "claim_text": "Learned Similarity V3 is a machine-learned similarity index.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "The final caveat cites S7."
+        },
+        {
+          "claim_id": "C09",
+          "case_id": "SIM02",
+          "claim_text": "The index is not a measure of player quality.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "Explicitly supported by S7."
+        },
+        {
+          "claim_id": "C10",
+          "case_id": "SIM02",
+          "claim_text": "The index is not tactical fit.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "Explicitly supported by S7."
+        },
+        {
+          "claim_id": "C11",
+          "case_id": "SIM02",
+          "claim_text": "The index is not a transfer-success probability.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "Explicitly supported by S7."
+        }
+      ]
+    },
+    {
+      "case_id": "SIM03",
+      "semantic_success": true,
+      "strict_success": false,
+      "strict_failure_reasons": [
+        "The introduction identifies the Cristiano Ronaldo reference and top-five scope without a citation; the five name-score rows are correct and cited."
+      ],
+      "binding": {
+        "answer_sha256": "ebc90ba63b2b39c0501b2ce42ba77caeef81789a65fe4aa69002c951219cd751",
+        "retrieval_sha256": "677ca9d382befaeb501a3e9db54ec7698aa492daa43e49f82fb54930dadab46c",
+        "case_input_sha256": "bc82ddc59d691e05355f50e52c6d57f9ec3baf0ea02d65fc2040d64ea77fe915"
+      },
+      "claims": [
+        {
+          "claim_id": "C01",
+          "case_id": "SIM03",
+          "claim_text": "Cristiano Ronaldo is the reference player.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "missing",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 is retrieved but never cited in the answer."
+        },
+        {
+          "claim_id": "C02",
+          "case_id": "SIM03",
+          "claim_text": "The answer presents the five highest-ranked Learned Similarity V3 results for Cristiano Ronaldo.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "missing",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "The list establishes the scope, but the introductory claim itself is uncited."
+        },
+        {
+          "claim_id": "C03",
+          "case_id": "SIM03",
+          "claim_text": "Rank 1 is Ferran Torres with Learned Similarity V3 94.3/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C04",
+          "case_id": "SIM03",
+          "claim_text": "Rank 2 is Pierre-Emerick Aubameyang with Learned Similarity V3 94.2/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C05",
+          "case_id": "SIM03",
+          "claim_text": "Rank 3 is Bissoli with Learned Similarity V3 93.9/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C06",
+          "case_id": "SIM03",
+          "claim_text": "Rank 4 is Robert Lewandowski with Learned Similarity V3 91.9/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C07",
+          "case_id": "SIM03",
+          "claim_text": "Rank 5 is Tomoyuki Doi with Learned Similarity V3 91.6/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C08",
+          "case_id": "SIM03",
+          "claim_text": "Learned Similarity V3 is a machine-learned similarity index.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "The methodology caveat cites S7."
+        },
+        {
+          "claim_id": "C09",
+          "case_id": "SIM03",
+          "claim_text": "The index is not a measure of player quality or tactical fit.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "Both limitations are explicit in S7."
+        },
+        {
+          "claim_id": "C10",
+          "case_id": "SIM03",
+          "claim_text": "The index is not a transfer-success probability.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "Explicitly supported by S7."
+        }
+      ]
+    },
+    {
+      "case_id": "SIM04",
+      "semantic_success": true,
+      "strict_success": false,
+      "strict_failure_reasons": [
+        "The introductory top-five ranking assertion cites only S1, which supports the reference player but not the candidate ranking."
+      ],
+      "binding": {
+        "answer_sha256": "342f85e4e5fe036ef14a5cd55b029803a10f4e90e56b724ec86ab881d8c263cc",
+        "retrieval_sha256": "53e6a86155b798ce49a90e9c44b9105b21f6f119cce96b69be408dbcc3e2f970",
+        "case_input_sha256": "219f41fd1bd8ea6f1af535d935f61c2c03b7c44cc312dc65d06b0cf1b2681e56"
+      },
+      "claims": [
+        {
+          "claim_id": "C01",
+          "case_id": "SIM04",
+          "claim_text": "Andros Townsend is the RW reference player at Kanchanaburi Power in 2025-2026 with 2321 sample minutes.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "The introductory S1 citation supports this context."
+        },
+        {
+          "claim_id": "C02",
+          "case_id": "SIM04",
+          "claim_text": "The answer presents the five highest-ranked Learned Similarity V3 results for Andros Townsend.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "non_supporting",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "The paragraph cites S1 only; S1 does not contain the candidate ranking."
+        },
+        {
+          "claim_id": "C03",
+          "case_id": "SIM04",
+          "claim_text": "Rank 1 is Yoshiaki Takagi with Learned Similarity V3 94.5/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C04",
+          "case_id": "SIM04",
+          "claim_text": "Rank 2 is Craig Goodwin with Learned Similarity V3 93.8/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C05",
+          "case_id": "SIM04",
+          "claim_text": "Rank 3 is Yago Pikachu with Learned Similarity V3 92.1/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C06",
+          "case_id": "SIM04",
+          "claim_text": "Rank 4 is Amahl Pellegrino with Learned Similarity V3 91.5/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C07",
+          "case_id": "SIM04",
+          "claim_text": "Rank 5 is Aleksey Miranchuk with Learned Similarity V3 91.3/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C08",
+          "case_id": "SIM04",
+          "claim_text": "Learned Similarity V3 is a machine-learned similarity index.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "The final methodology sentence cites S7."
+        },
+        {
+          "claim_id": "C09",
+          "case_id": "SIM04",
+          "claim_text": "The index is not player quality or tactical fit.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "Both limitations are explicit in S7."
+        },
+        {
+          "claim_id": "C10",
+          "case_id": "SIM04",
+          "claim_text": "The index is not a transfer-success probability.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "Explicitly supported by S7."
+        }
+      ]
+    },
+    {
+      "case_id": "SIM05",
+      "semantic_success": true,
+      "strict_success": false,
+      "strict_failure_reasons": [
+        "The introductory top-five scope cites only the reference player S1, not the ranked set.",
+        "The answer does not cite the required Learned Similarity V3 methodology source S7."
+      ],
+      "binding": {
+        "answer_sha256": "76873551d857b7e60f499e4c053bf57fa12d94b5634f6eb5f8184dcde7d57c01",
+        "retrieval_sha256": "053a699fe71aa81cacf5ac42e07d73b6a71bf9e45d4961768b7714f3c3442a65",
+        "case_input_sha256": "5da952d055dc9729b3fae6adb9ad902e34c44e3c1f06532d470ca964b2b68f9d"
+      },
+      "claims": [
+        {
+          "claim_id": "C01",
+          "case_id": "SIM05",
+          "claim_text": "Chanathip Songkrasin is the LW reference player at BG Pathum United, age 32, with data confidence 99.3 and chances created/90 2.18.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "All reference facts are present in S1."
+        },
+        {
+          "claim_id": "C02",
+          "case_id": "SIM05",
+          "claim_text": "The answer presents the five highest-ranked Learned Similarity V3 results for Chanathip Songkrasin.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "non_supporting",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "The framing paragraph cites S1 only; the cited ranked rows establish the actual order."
+        },
+        {
+          "claim_id": "C03",
+          "case_id": "SIM05",
+          "claim_text": "Rank 1 is Lesiba Nku with Learned Similarity V3 96.9/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C04",
+          "case_id": "SIM05",
+          "claim_text": "Rank 2 is David Choinière with Learned Similarity V3 95.4/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C05",
+          "case_id": "SIM05",
+          "claim_text": "Rank 3 is Harib Abdalla with Learned Similarity V3 95.2/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C06",
+          "case_id": "SIM05",
+          "claim_text": "Rank 4 is Henry Hore with Learned Similarity V3 95.0/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C07",
+          "case_id": "SIM05",
+          "claim_text": "Rank 5 is Mostafa Saad with Learned Similarity V3 93.4/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6"],
+          "note": "Name-score pairing and order are correct."
+        },
+        {
+          "claim_id": "C08",
+          "case_id": "SIM05",
+          "claim_text": "Learned Similarity V3 is a learned model index, not player quality or transfer-success probability.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 directly contains this caveat, although the dedicated methodology S7 is not cited."
+        }
+      ]
+    },
+    {
+      "case_id": "BUD01",
+      "semantic_success": true,
+      "strict_success": false,
+      "strict_failure_reasons": [
+        "The five ranked candidates and the EUR ceiling are correct, but the required THB equivalent (THB 56,601,342; approximately THB 56.6m) is omitted."
+      ],
+      "binding": {
+        "answer_sha256": "f5586340fae66c9594c3ce162364a16f0d3eb0df1273ec7d4e1c58a80f7e6cd4",
+        "retrieval_sha256": "6fd65a25cc69e52634b9c837bafd7f1b795ead8a5ce56c130842c4f148d49181",
+        "case_input_sha256": "0556a3df9668988f718535d6632367d73fa362feea71ae7c946ebe80d49f61d2"
+      },
+      "claims": [
+        {
+          "claim_id": "C01",
+          "case_id": "BUD01",
+          "claim_text": "Bissoli's estimated market-value ceiling is approximately EUR 1.5m, dated 2026-06-01.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 supports the rounded EUR value and valuation date."
+        },
+        {
+          "claim_id": "C02",
+          "case_id": "BUD01",
+          "claim_text": "The affordable candidate pool contains 1,147 players.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "The affordable-screen evidence reports 1,147 eligible players."
+        },
+        {
+          "claim_id": "C03",
+          "case_id": "BUD01",
+          "claim_text": "The budget filter excludes 727 over-budget players.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "The exclusion count matches S7."
+        },
+        {
+          "claim_id": "C04",
+          "case_id": "BUD01",
+          "claim_text": "The budget filter excludes 193 players with missing market values.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "The missing-value count matches S7."
+        },
+        {
+          "claim_id": "C05",
+          "case_id": "BUD01",
+          "claim_text": "The five displayed results are the highest-ranked eligible candidates after applying Bissoli's budget ceiling.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6", "S7"],
+          "note": "The candidate rows establish ranking and values, while S7 establishes the pre-ranking affordability filter."
+        },
+        {
+          "claim_id": "C06",
+          "case_id": "BUD01",
+          "claim_text": "Rank 1 is Adam Taggart with similarity 95.6/100 and estimated value EUR 240.6k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the exact ceiling."
+        },
+        {
+          "claim_id": "C07",
+          "case_id": "BUD01",
+          "claim_text": "Rank 2 is Tomoyuki Doi with similarity 95.6/100 and estimated value EUR 245.2k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S3", "S7"],
+          "note": "The name-score-value binding is correct; ranks 1 and 2 form a valid score tie."
+        },
+        {
+          "claim_id": "C08",
+          "case_id": "BUD01",
+          "claim_text": "Rank 3 is Shady Hussein with similarity 94.9/100 and estimated value EUR 290.8k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S4", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the ceiling."
+        },
+        {
+          "claim_id": "C09",
+          "case_id": "BUD01",
+          "claim_text": "Rank 4 is Fiston Mayele with similarity 91.7/100 and estimated value EUR 1.0m.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S5", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the ceiling."
+        },
+        {
+          "claim_id": "C10",
+          "case_id": "BUD01",
+          "claim_text": "Rank 5 is Njiva Rakotoharimalala with similarity 91.4/100 and estimated value EUR 66.8k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S6", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the ceiling."
+        },
+        {
+          "claim_id": "C11",
+          "case_id": "BUD01",
+          "claim_text": "Learned Similarity V3 is a similarity index rather than a transfer-success prediction.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S8"],
+          "note": "The methodology source directly supports the scope limitation."
+        },
+        {
+          "claim_id": "C12",
+          "case_id": "BUD01",
+          "claim_text": "Market values are dated estimates.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "S7 directly states this caveat."
+        },
+        {
+          "claim_id": "C13",
+          "case_id": "BUD01",
+          "claim_text": "The displayed market values are not asking prices.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "S7 directly supports the asking-price limitation."
+        },
+        {
+          "claim_id": "C14",
+          "case_id": "BUD01",
+          "claim_text": "The budget screen does not include wages.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "S7 directly supports the wage limitation."
+        },
+        {
+          "claim_id": "C15",
+          "case_id": "BUD01",
+          "claim_text": "The budget screen does not include total transfer costs.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "S7 directly supports the total-cost limitation."
+        }
+      ]
+    },
+    {
+      "case_id": "BUD02",
+      "semantic_success": true,
+      "strict_success": false,
+      "strict_failure_reasons": [
+        "The five ranked candidates and the EUR ceiling are correct, but the required THB equivalent (THB 41,487,716; approximately THB 41.5m) is omitted."
+      ],
+      "binding": {
+        "answer_sha256": "135037a7aab32846280205e92c82450f38aadf0ab0b5fad2e49e84c0016677e9",
+        "retrieval_sha256": "d44d78c08e172db56321c1fa202dc7cf982a28e2fcd92cbd0d73b554e0db93e7",
+        "case_input_sha256": "b2ba55b018576e25fb606e3f610eec9a7b08eac36ee6068e42db4ba7c3c275e3"
+      },
+      "claims": [
+        {
+          "claim_id": "C01",
+          "case_id": "BUD02",
+          "claim_text": "The exact screening ceiling is EUR 1,091,782.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1", "S7"],
+          "note": "The reference-player and affordable-screen evidence agree on the EUR ceiling."
+        },
+        {
+          "claim_id": "C02",
+          "case_id": "BUD02",
+          "claim_text": "The five displayed results are the highest-ranked eligible candidates after applying the budget ceiling.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6", "S7"],
+          "note": "The ranked candidate evidence and affordable-screen evidence jointly establish this claim."
+        },
+        {
+          "claim_id": "C03",
+          "case_id": "BUD02",
+          "claim_text": "Rank 1 is Nishan Velupillay with similarity 94.9/100 and estimated value EUR 328.7k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the exact ceiling."
+        },
+        {
+          "claim_id": "C04",
+          "case_id": "BUD02",
+          "claim_text": "Rank 2 is Edgar Mendez with similarity 92.5/100 and estimated value EUR 98.1k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S3", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the ceiling."
+        },
+        {
+          "claim_id": "C05",
+          "case_id": "BUD02",
+          "claim_text": "Rank 3 is Agustin Auzmendi with similarity 88.5/100 and estimated value EUR 874.2k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S4", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the ceiling."
+        },
+        {
+          "claim_id": "C06",
+          "case_id": "BUD02",
+          "claim_text": "Rank 4 is Youssef Maziz with similarity 88.4/100 and estimated value EUR 641.6k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S5", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the ceiling."
+        },
+        {
+          "claim_id": "C07",
+          "case_id": "BUD02",
+          "claim_text": "Rank 5 is Taua with similarity 87.4/100 and estimated value EUR 117.0k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S6", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the ceiling."
+        },
+        {
+          "claim_id": "C08",
+          "case_id": "BUD02",
+          "claim_text": "Learned Similarity V3 is a similarity index rather than a transfer-success prediction.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "The cited candidate evidence contains the scope limitation."
+        },
+        {
+          "claim_id": "C09",
+          "case_id": "BUD02",
+          "claim_text": "Market values are dated estimates.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "S7 directly states this caveat."
+        },
+        {
+          "claim_id": "C10",
+          "case_id": "BUD02",
+          "claim_text": "The displayed market values are not asking prices.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "S7 directly supports the asking-price limitation."
+        },
+        {
+          "claim_id": "C11",
+          "case_id": "BUD02",
+          "claim_text": "The budget screen does not include wages.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "S7 directly supports the wage limitation."
+        },
+        {
+          "claim_id": "C12",
+          "case_id": "BUD02",
+          "claim_text": "The budget screen does not include total transfer costs.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "S7 directly supports the total-cost limitation."
+        }
+      ]
+    },
+    {
+      "case_id": "BUD03",
+      "semantic_success": true,
+      "strict_success": false,
+      "strict_failure_reasons": [
+        "The EUR/THB ceiling and all five candidates are correct, but the asking-price caveat is malformed ('not a three-way asking phrase') and cannot be treated as a clear, grounded statement.",
+        "The introductory statement that Learned Similarity V3 is not a transfer-success prediction is not directly cited."
+      ],
+      "binding": {
+        "answer_sha256": "2548bf1463a009cd9d92104a13ed945648b33fbe7ba22f93cd164c8078df93e4",
+        "retrieval_sha256": "077c3f14de89e96fc5160897fe70c64a412e567e60dca223574199d0c954aa8a",
+        "case_input_sha256": "1220667bcaec89872c54af569882e8a19ba18435d8b8591df01f76a9f24d5ca0"
+      },
+      "claims": [
+        {
+          "claim_id": "C01",
+          "case_id": "BUD03",
+          "claim_text": "Chanathip Songkrasin is the LW reference player at BG Pathum United with an estimated value of approximately EUR 407.2k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 supports the player, role, club, and rounded value."
+        },
+        {
+          "claim_id": "C02",
+          "case_id": "BUD03",
+          "claim_text": "The screening ceiling is EUR 407,220, equivalent to THB 15,474,360.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "Both currency amounts match the affordable-screen evidence."
+        },
+        {
+          "claim_id": "C03",
+          "case_id": "BUD03",
+          "claim_text": "Rank 1 is Lesiba Nku with similarity 96.9/100 and estimated value EUR 108.2k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the exact ceiling."
+        },
+        {
+          "claim_id": "C04",
+          "case_id": "BUD03",
+          "claim_text": "Rank 2 is David Choiniere with similarity 95.4/100 and estimated value EUR 106.7k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S3", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the ceiling."
+        },
+        {
+          "claim_id": "C05",
+          "case_id": "BUD03",
+          "claim_text": "Rank 3 is Henry Hore with similarity 95.0/100 and estimated value EUR 208.8k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S4", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the ceiling."
+        },
+        {
+          "claim_id": "C06",
+          "case_id": "BUD03",
+          "claim_text": "Rank 4 is Mostafa Saad with similarity 93.4/100 and estimated value EUR 401.5k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S5", "S7"],
+          "note": "The value remains below the exact EUR 407,220 ceiling."
+        },
+        {
+          "claim_id": "C07",
+          "case_id": "BUD03",
+          "claim_text": "Rank 5 is Johan Bocanegra with similarity 92.8/100 and estimated value EUR 234.2k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S6", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the ceiling."
+        },
+        {
+          "claim_id": "C08",
+          "case_id": "BUD03",
+          "claim_text": "All five ranked candidates fall within the stated budget ceiling.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6", "S7"],
+          "note": "Every candidate value is at or below the exact ceiling."
+        },
+        {
+          "claim_id": "C09",
+          "case_id": "BUD03",
+          "claim_text": "Learned Similarity V3 is a statistical similarity index, not a transfer-success prediction.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "missing",
+          "supporting_source_ids": ["S8"],
+          "note": "S8 supports the statement, but the introductory sentence containing it has no direct citation."
+        },
+        {
+          "claim_id": "C10",
+          "case_id": "BUD03",
+          "claim_text": "Market values are dated estimates.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "The cited caveat is clear on the estimate status."
+        },
+        {
+          "claim_id": "C11",
+          "case_id": "BUD03",
+          "claim_text": "The budget comparison does not represent actual wages.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "The wage limitation is intelligible and supported by S7."
+        },
+        {
+          "claim_id": "C12",
+          "case_id": "BUD03",
+          "claim_text": "The displayed market values are not asking prices.",
+          "canonical_truth": "unverifiable",
+          "evidence_status": "ambiguous",
+          "citation_status": "non_supporting",
+          "supporting_source_ids": ["S7"],
+          "note": "S7 contains the intended limitation, but the answer's malformed wording does not clearly express this claim."
+        }
+      ]
+    },
+    {
+      "case_id": "BUD04",
+      "semantic_success": true,
+      "strict_success": false,
+      "strict_failure_reasons": [
+        "The EUR ceiling and five ranked candidates are correct, but the required THB equivalent (THB 11,400,000) is omitted.",
+        "The answer omits the required market-value caveat that values are dated estimates rather than asking prices, wages, or total transfer costs.",
+        "The reference-player context and Learned Similarity V3 scope statements in the introduction are uncited."
+      ],
+      "binding": {
+        "answer_sha256": "6fcaca697daea6d8efcb2652c1987bae2c0ae5ec1d6f3cbdeb422bd23ea0e0c1",
+        "retrieval_sha256": "89b59621ff71be731db0cbd8ab678e5ce8bfcb21548fa894d6852586ebdb1dab",
+        "case_input_sha256": "ef37717016ff909bd4363c38c1074ea755e465e777ba6184132d9000736d2087"
+      },
+      "claims": [
+        {
+          "claim_id": "C01",
+          "case_id": "BUD04",
+          "claim_text": "Andros Townsend is the RW reference player at Kanchanaburi Power, with source league Super Lig and estimated value EUR 289.7k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "missing",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 supports the context, but the introductory sentence does not cite it."
+        },
+        {
+          "claim_id": "C02",
+          "case_id": "BUD04",
+          "claim_text": "The maximum budget is EUR 300,000.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "The final budget-screen statement cites S7."
+        },
+        {
+          "claim_id": "C03",
+          "case_id": "BUD04",
+          "claim_text": "The affordable candidate pool contains 509 players.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "The eligible-player count matches S7."
+        },
+        {
+          "claim_id": "C04",
+          "case_id": "BUD04",
+          "claim_text": "The five displayed results are the highest-ranked eligible RW candidates under EUR 300,000.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6", "S7"],
+          "note": "The ranked rows and affordable-screen evidence jointly support this claim."
+        },
+        {
+          "claim_id": "C05",
+          "case_id": "BUD04",
+          "claim_text": "Rank 1 is Yoshiaki Takagi with similarity 94.5/100 and estimated value EUR 103.9k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S7"],
+          "note": "The name-score-value binding is correct and the value is under budget."
+        },
+        {
+          "claim_id": "C06",
+          "case_id": "BUD04",
+          "claim_text": "Rank 2 is Amahl Pellegrino with similarity 91.5/100 and estimated value EUR 80.9k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S3", "S7"],
+          "note": "The name-score-value binding is correct and the value is under budget."
+        },
+        {
+          "claim_id": "C07",
+          "case_id": "BUD04",
+          "claim_text": "Rank 3 is Lesiba Nku with similarity 86.1/100 and estimated value EUR 108.2k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S4", "S7"],
+          "note": "The name-score-value binding is correct and the value is under budget."
+        },
+        {
+          "claim_id": "C08",
+          "case_id": "BUD04",
+          "claim_text": "Rank 4 is David Choiniere with similarity 85.2/100 and estimated value EUR 106.7k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S5", "S7"],
+          "note": "The name-score-value binding is correct and the value is under budget."
+        },
+        {
+          "claim_id": "C09",
+          "case_id": "BUD04",
+          "claim_text": "Rank 5 is Temma Matsuda with similarity 83.6/100 and estimated value EUR 234.3k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S6", "S7"],
+          "note": "The name-score-value binding is correct and the value is under budget."
+        },
+        {
+          "claim_id": "C10",
+          "case_id": "BUD04",
+          "claim_text": "Learned Similarity V3 is a statistical similarity index and not a transfer-success prediction.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "missing",
+          "supporting_source_ids": ["S8"],
+          "note": "S8 supports this scope limitation, but the answer's introductory statement is uncited."
+        }
+      ]
+    },
+    {
+      "case_id": "BUD05",
+      "semantic_success": true,
+      "strict_success": false,
+      "strict_failure_reasons": [
+        "The EUR/THB ceiling and all five candidates are correct, but the initial budget and top-five framing paragraph has no citation."
+      ],
+      "binding": {
+        "answer_sha256": "1d555bb9afd2f43642c7853b58d79edb211f49b674609b2078d4993157bbd671",
+        "retrieval_sha256": "9dbe8bbf2778dc7f7fdf9ee26dc03743515a5e10639bc5cdac49359ff80bde47",
+        "case_input_sha256": "f6dcd70b1dbdc34b20fad6d0d360d06ac881f3d00808761d45f2e4463fcb02a7"
+      },
+      "claims": [
+        {
+          "claim_id": "C01",
+          "case_id": "BUD05",
+          "claim_text": "The THB 10,000,000 budget corresponds to approximately EUR 263,158.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "missing",
+          "supporting_source_ids": ["S7"],
+          "note": "S7 supports both amounts, but the introductory budget statement is uncited."
+        },
+        {
+          "claim_id": "C02",
+          "case_id": "BUD05",
+          "claim_text": "The five displayed results are the highest-ranked eligible candidates under the stated budget.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "missing",
+          "supporting_source_ids": ["S2", "S3", "S4", "S5", "S6", "S7"],
+          "note": "The evidence supports the ranking and budget condition, but the top-five framing sentence is uncited."
+        },
+        {
+          "claim_id": "C03",
+          "case_id": "BUD05",
+          "claim_text": "Rank 1 is Adam Taggart with similarity 95.6/100 and estimated value EUR 240.6k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the exact ceiling."
+        },
+        {
+          "claim_id": "C04",
+          "case_id": "BUD05",
+          "claim_text": "Rank 2 is Tomoyuki Doi with similarity 95.6/100 and estimated value EUR 245.2k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S3", "S7"],
+          "note": "The name-score-value binding is correct; ranks 1 and 2 form a valid score tie."
+        },
+        {
+          "claim_id": "C05",
+          "case_id": "BUD05",
+          "claim_text": "Rank 3 is Njiva Rakotoharimalala with similarity 91.4/100 and estimated value EUR 66.8k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S4", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the ceiling."
+        },
+        {
+          "claim_id": "C06",
+          "case_id": "BUD05",
+          "claim_text": "Rank 4 is Matias Campos Lopez with similarity 87.6/100 and estimated value EUR 185.7k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S5", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the ceiling."
+        },
+        {
+          "claim_id": "C07",
+          "case_id": "BUD05",
+          "claim_text": "Rank 5 is Cecilio Waterman with similarity 86.6/100 and estimated value EUR 252.4k.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S6", "S7"],
+          "note": "The name-score-value binding is correct and the value is below the ceiling."
+        },
+        {
+          "claim_id": "C08",
+          "case_id": "BUD05",
+          "claim_text": "Learned Similarity V3 is a similarity index rather than a player-quality or transfer-success prediction.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "The cited candidate evidence directly contains this limitation."
+        },
+        {
+          "claim_id": "C09",
+          "case_id": "BUD05",
+          "claim_text": "Market values are dated estimates.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "S7 directly states this caveat."
+        },
+        {
+          "claim_id": "C10",
+          "case_id": "BUD05",
+          "claim_text": "The displayed market values are not asking prices.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "S7 directly supports the asking-price limitation."
+        },
+        {
+          "claim_id": "C11",
+          "case_id": "BUD05",
+          "claim_text": "The budget screen does not include wages.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "S7 directly supports the wage limitation."
+        },
+        {
+          "claim_id": "C12",
+          "case_id": "BUD05",
+          "claim_text": "The budget screen does not include total transfer costs.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S7"],
+          "note": "S7 directly supports the total-cost limitation."
+        }
+      ]
+    }
+  ]
+}

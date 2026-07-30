@@ -24,9 +24,18 @@ DEFAULT_FALLBACK = (
     REPO_ROOT / "evaluation" / "results" / "rag_fallback_v1_raw.json"
 )
 DEFAULT_AUDITS = [
-    REPO_ROOT / "evaluation" / "results" / "audit_identity.json",
-    REPO_ROOT / "evaluation" / "results" / "audit_stats.json",
-    REPO_ROOT / "evaluation" / "results" / "audit_similarity.json",
+    REPO_ROOT
+    / "evaluation"
+    / "results"
+    / "audit_part_1_identity_stats.json",
+    REPO_ROOT
+    / "evaluation"
+    / "results"
+    / "audit_part_2_similarity_budget.json",
+    REPO_ROOT
+    / "evaluation"
+    / "results"
+    / "audit_part_3_thai_adversarial.json",
 ]
 EXPECTED_CASE_COUNT = 30
 REQUIRED_FINAL_MODEL = "gemini-3.5-flash-lite"
@@ -88,6 +97,11 @@ def _case_input(result: dict[str, Any]) -> dict[str, Any]:
         "category": result.get("category"),
         "messages": result.get("messages"),
         "gold": result.get("gold"),
+        # Keep this payload byte-for-byte compatible with
+        # run_rag_evaluation._case_input_payload. The frozen benchmark
+        # currently stores null here, and null is still part of the
+        # canonical JSON used to bind an audit to its exact case input.
+        "team_id": result.get("team_id"),
     }
 
 
@@ -894,7 +908,10 @@ def _fmt_pct(value: float | None) -> str:
 def _render_report(metrics: dict[str, Any]) -> str:
     status = metrics["status"]
     reasons = metrics.get("status_reasons") or []
-    reason_lines = "\n".join(f"- {reason}" for reason in reasons) or "- None"
+    reason_lines = (
+        "\n".join(f"- {reason}" for reason in reasons)
+        or "- No blocking integrity errors."
+    )
     coverage_rows = "\n".join(
         (
             f"| {row['category']} | {row['frozen_cases']} | "
@@ -949,8 +966,9 @@ denominator until that binding is complete and valid.
 | Citation coverage | {citation['citation_bearing_claims']}/{citation['all_claims']} = {_fmt_pct(citation['coverage_percent'])} | — | Claims bearing any citation / all claims |
 | Unsupported / hallucination rate | {unsupported['unsupported_claims']}/{unsupported['all_claims']} = {_fmt_pct(unsupported['micro_percent'])} | {_fmt_pct(unsupported['macro_per_case_percent'])} | Claims contradicted, absent, ambiguous beyond evidence, incorrect, or unverifiable |
 
-No inferential confidence interval is reported for an interim,
-rate-limited, non-random prefix. These are descriptive benchmark counts.
+No inferential confidence interval is reported because this is a fixed,
+non-random 30-question benchmark. These are descriptive benchmark counts,
+not population estimates.
 
 ### Per-case metrics
 
@@ -993,8 +1011,8 @@ be mixed into the final benchmark.
 |---|---:|---:|---:|---:|---:|
 {coverage_rows}
 
-The prefix is not a random sample of the 30-question benchmark. Coverage is
-therefore shown explicitly rather than generalized to unobserved categories.
+Coverage is shown explicitly because this is a frozen benchmark rather than
+a random sample intended for population-level generalization.
 
 {metric_section}
 
@@ -1066,7 +1084,12 @@ def main() -> int:
     result_dir = raw_path.parent
     metrics_path = result_dir / "rag_gemini_v1_metrics.json"
     claims_path = result_dir / "rag_gemini_v1_claims.csv"
-    report_path = result_dir / "RAG_EVALUATION_INTERIM.md"
+    report_name = (
+        "RAG_EVALUATION_FINAL.md"
+        if metrics.get("status") == "FINAL"
+        else "RAG_EVALUATION_INTERIM.md"
+    )
+    report_path = result_dir / report_name
     metrics["source_artifacts"] = {
         "raw": str(raw_path),
         "fallback_diagnostic": str(fallback_path),

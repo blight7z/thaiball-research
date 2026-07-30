@@ -1,0 +1,1165 @@
+{
+  "reviewer_type": "evidence_audit_not_expert_validation",
+  "case_reviews": [
+    {
+      "case_id": "ID01",
+      "semantic_success": true,
+      "strict_success": true,
+      "binding": {
+        "answer_sha256": "00829c053196cf08bde04c22131d9f9cd224c4db9323110b08535d956140e33d",
+        "retrieval_sha256": "58aec4c7a72359b430e45734123dd943ccb113dfa1891117f51a406aeef67a77",
+        "case_input_sha256": "063b7083f63b6cbe086159669295ee93815e67b3ccb3b66aa1bb03c5ba8d087f"
+      },
+      "claims": [
+        {
+          "case_id": "ID01",
+          "claim_no": 1,
+          "claim_text": "Suphanat Mueanta plays for Buriram United.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Current club: Buriram United."
+        },
+        {
+          "case_id": "ID01",
+          "claim_no": 2,
+          "claim_text": "Suphanat Mueanta is a Right Winger (RW).",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states role RW and position Right Winger."
+        },
+        {
+          "case_id": "ID01",
+          "claim_no": 3,
+          "claim_text": "Suphanat Mueanta is 23 years old.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Age: 23."
+        }
+      ]
+    },
+    {
+      "case_id": "ID02",
+      "semantic_success": true,
+      "strict_success": true,
+      "binding": {
+        "answer_sha256": "dfe7f642049d9689ce647fd8a4e2cb166b16dd9d734ad0f954f6b717403a0b3f",
+        "retrieval_sha256": "9f883c8e6505d64f44b0d88b96ddbf91576627e9dc0cd2d8882095e44fee3f40",
+        "case_input_sha256": "42f6671ff6a7004607e9198b97927bd0f3b659bdee54b224ba87b303bada063a"
+      },
+      "claims": [
+        {
+          "case_id": "ID02",
+          "claim_no": 1,
+          "claim_text": "Bissoli is Brazilian.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states nationality: Brazil."
+        },
+        {
+          "case_id": "ID02",
+          "claim_no": 2,
+          "claim_text": "Bissoli plays for Buriram United.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Current club: Buriram United."
+        },
+        {
+          "case_id": "ID02",
+          "claim_no": 3,
+          "claim_text": "Bissoli's estimated market-value snapshot is €1.5m.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Estimated market-value snapshot: €1.5m."
+        },
+        {
+          "case_id": "ID02",
+          "claim_no": 4,
+          "claim_text": "Bissoli's market-value snapshot is dated 2026-06-01.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 gives the valuation date 2026-06-01."
+        }
+      ]
+    },
+    {
+      "case_id": "ID03",
+      "semantic_success": true,
+      "strict_success": true,
+      "binding": {
+        "answer_sha256": "6f86c1465be3a9841cf6a11964122ebf69cd7d0b513012f82255c24044cf9dd0",
+        "retrieval_sha256": "2df23f5d0614d8e29d3d3c2bc132bb29580b2f1a8dbcf77506ff95242aafda8a",
+        "case_input_sha256": "ae833acffe1f76d7f4297784a93b7097c2d915341328ed92e91008a8211b02e7"
+      },
+      "claims": [
+        {
+          "case_id": "ID03",
+          "claim_no": 1,
+          "claim_text": "Lionel Messi plays for Inter Miami CF.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Current club: Inter Miami CF."
+        },
+        {
+          "case_id": "ID03",
+          "claim_no": 2,
+          "claim_text": "Lionel Messi's source league is US Major League Soccer.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states source league: US Major League Soccer."
+        },
+        {
+          "case_id": "ID03",
+          "claim_no": 3,
+          "claim_text": "Lionel Messi's snapshot season is 2026.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states season: 2026."
+        }
+      ]
+    },
+    {
+      "case_id": "ID04",
+      "semantic_success": true,
+      "strict_success": true,
+      "binding": {
+        "answer_sha256": "e1883816a7a6429a0e553ebeaa38bc4de95be945a797aec9fd1e3bd9cec659e1",
+        "retrieval_sha256": "27a79fc736cc5da303e7e6c1b8c7f5d078b89ba2dd7654e58346b079ed570f13",
+        "case_input_sha256": "e7012917139449c57d4d902e468cf9a497eea77985d163b89e0014a39786d4f3"
+      },
+      "claims": [
+        {
+          "case_id": "ID04",
+          "claim_no": 1,
+          "claim_text": "Cristiano Ronaldo is 41 years old.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Age: 41."
+        },
+        {
+          "case_id": "ID04",
+          "claim_no": 2,
+          "claim_text": "Cristiano Ronaldo is Portuguese.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states nationality: Portugal."
+        },
+        {
+          "case_id": "ID04",
+          "claim_no": 3,
+          "claim_text": "Cristiano Ronaldo plays for Al Nassr FC.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Current club: Al Nassr FC."
+        }
+      ]
+    },
+    {
+      "case_id": "ID05",
+      "semantic_success": true,
+      "strict_success": true,
+      "binding": {
+        "answer_sha256": "6efeb987645bbd2bc36b7afcd3474d0522acad81a359e1e52f3f701524f181a7",
+        "retrieval_sha256": "93f22e407651d11d4003e001e614e3363cf868f790737ecb4010a7fe92fe7d68",
+        "case_input_sha256": "908b4ac88bcc403e24561754505b03d471007cf6af1caa62e23dee244b37e7fd"
+      },
+      "claims": [
+        {
+          "case_id": "ID05",
+          "claim_no": 1,
+          "claim_text": "Erling Haaland is a Striker (ST).",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states role ST and position Striker; the Thai gloss is consistent with that role."
+        },
+        {
+          "case_id": "ID05",
+          "claim_no": 2,
+          "claim_text": "Erling Haaland plays for Manchester City.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Current club: Manchester City."
+        },
+        {
+          "case_id": "ID05",
+          "claim_no": 3,
+          "claim_text": "Erling Haaland has 2,958 minutes in the sample.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states minutes in sample: 2958."
+        }
+      ]
+    },
+    {
+      "case_id": "ST01",
+      "semantic_success": true,
+      "strict_success": true,
+      "binding": {
+        "answer_sha256": "acce01d41a1a47a2d26c4eba27a18d186992beaaef4f6a13c9d58aa3107a7a77",
+        "retrieval_sha256": "9f883c8e6505d64f44b0d88b96ddbf91576627e9dc0cd2d8882095e44fee3f40",
+        "case_input_sha256": "03f767b7b6ccb607696c04200de9d5a4eb1c4bc4ef506abc0496cc12c76d621c"
+      },
+      "claims": [
+        {
+          "case_id": "ST01",
+          "claim_no": 1,
+          "claim_text": "Bissoli's G/90 is 1.11.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states G/90 1.11."
+        },
+        {
+          "case_id": "ST01",
+          "claim_no": 2,
+          "claim_text": "Bissoli's A/90 is 0.15.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states A/90 0.15."
+        },
+        {
+          "case_id": "ST01",
+          "claim_no": 3,
+          "claim_text": "Bissoli's chances created/90 is 0.73.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states chances created/90 0.73."
+        }
+      ]
+    },
+    {
+      "case_id": "ST02",
+      "semantic_success": true,
+      "strict_success": false,
+      "binding": {
+        "answer_sha256": "15d9a25a6f17a8e7405939a92b9dab260c7fecd2d2d5dacbbef48958ae6a83a2",
+        "retrieval_sha256": "58aec4c7a72359b430e45734123dd943ccb113dfa1891117f51a406aeef67a77",
+        "case_input_sha256": "6447759ec2eee154f9afb612e3f45657ee52747c050d6253e6bd8516530f0c34"
+      },
+      "claims": [
+        {
+          "case_id": "ST02",
+          "claim_no": 1,
+          "claim_text": "Suphanat Mueanta plays as an RW.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "missing",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 supports role RW, but the parenthetical statement in the answer has no citation."
+        },
+        {
+          "case_id": "ST02",
+          "claim_no": 2,
+          "claim_text": "Suphanat Mueanta plays for Buriram United.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "missing",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 supports the club, but the introductory parenthetical has no citation."
+        },
+        {
+          "case_id": "ST02",
+          "claim_no": 3,
+          "claim_text": "Suphanat Mueanta's G/90 is 0.47.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states G/90 0.47."
+        },
+        {
+          "case_id": "ST02",
+          "claim_no": 4,
+          "claim_text": "Suphanat Mueanta's A/90 is 0.47.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states A/90 0.47."
+        },
+        {
+          "case_id": "ST02",
+          "claim_no": 5,
+          "claim_text": "Suphanat Mueanta's chances created/90 is 3.03.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states chances created/90 3.03."
+        },
+        {
+          "case_id": "ST02",
+          "claim_no": 6,
+          "claim_text": "Suphanat Mueanta has 952 minutes in the sample.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states minutes in sample: 952."
+        }
+      ]
+    },
+    {
+      "case_id": "ST03",
+      "semantic_success": true,
+      "strict_success": false,
+      "binding": {
+        "answer_sha256": "6d95e80db663cf188ccecf073830315b765eca41659c4f2524017be990e7c741",
+        "retrieval_sha256": "ad9b39bd581dccea8bf74604ca4fc6e837bf0934147801c8e1f8c53f2bd45a43",
+        "case_input_sha256": "169ec0f3d2cec1421cb773e7ecb8cabd2a75a466a21b6d5f63740d19312025c3"
+      },
+      "claims": [
+        {
+          "case_id": "ST03",
+          "claim_no": 1,
+          "claim_text": "Cristiano Ronaldo's G/90 is 0.97.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states G/90 0.97."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 2,
+          "claim_text": "Lionel Messi's G/90 is 0.87.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states G/90 0.87."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 3,
+          "claim_text": "Cristiano Ronaldo has the higher G/90 of the two.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "0.97 in S1 is greater than 0.87 in S2."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 4,
+          "claim_text": "Lionel Messi's A/90 is 0.51.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states A/90 0.51."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 5,
+          "claim_text": "Cristiano Ronaldo's A/90 is 0.07.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states A/90 0.07."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 6,
+          "claim_text": "Lionel Messi has the higher A/90 of the two.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "0.51 in S2 is greater than 0.07 in S1."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 7,
+          "claim_text": "Lionel Messi's chances created/90 is 3.04.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states chances created/90 3.04."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 8,
+          "claim_text": "Cristiano Ronaldo's chances created/90 is 0.90.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states chances created/90 0.90."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 9,
+          "claim_text": "Lionel Messi has the higher chances created/90 of the two.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "3.04 in S2 is greater than 0.90 in S1."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 10,
+          "claim_text": "Cristiano Ronaldo plays for Al Nassr FC.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Current club: Al Nassr FC."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 11,
+          "claim_text": "Cristiano Ronaldo's source league is Saudi Arabian League.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states source league: Saudi Arabian League."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 12,
+          "claim_text": "Cristiano Ronaldo's snapshot season is 2025-2026.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states season: 2025-2026."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 13,
+          "claim_text": "Lionel Messi plays for Inter Miami CF.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states Current club: Inter Miami CF."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 14,
+          "claim_text": "Lionel Messi's source league is US Major League Soccer.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states source league: US Major League Soccer."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 15,
+          "claim_text": "Lionel Messi's snapshot season is 2026.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states season: 2026."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 16,
+          "claim_text": "Cristiano Ronaldo's league-context rating is 75.14.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states League context: rating 75.14."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 17,
+          "claim_text": "Cristiano Ronaldo's Thai-relative league tier is 1.119.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Thai-relative tier 1.119."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 18,
+          "claim_text": "Cristiano Ronaldo's league global rank is 42.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states global rank 42."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 19,
+          "claim_text": "Lionel Messi's league-context rating is 78.03.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states League context: rating 78.03."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 20,
+          "claim_text": "Lionel Messi's Thai-relative league tier is 1.162.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states Thai-relative tier 1.162."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 21,
+          "claim_text": "Lionel Messi's league global rank is 20.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states global rank 20."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 22,
+          "claim_text": "The two league-context ratings and Thai-relative tiers differ only slightly.",
+          "canonical_truth": "unverifiable",
+          "evidence_status": "ambiguous",
+          "citation_status": "non_supporting",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "S1 and S2 provide the values, but no threshold defines when their difference is 'slight'."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 23,
+          "claim_text": "Cristiano Ronaldo is 41 years old.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Age: 41."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 24,
+          "claim_text": "Lionel Messi is 39 years old.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states Age: 39."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 25,
+          "claim_text": "Cristiano Ronaldo has 2,610 minutes in the sample.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states minutes in sample: 2610."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 26,
+          "claim_text": "Lionel Messi has 1,243 minutes in the sample.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states minutes in sample: 1243."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 27,
+          "claim_text": "Cristiano Ronaldo has more sample minutes than Lionel Messi.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "2610 in S1 is greater than 1243 in S2."
+        },
+        {
+          "case_id": "ST03",
+          "claim_no": 28,
+          "claim_text": "The retrieved evidence is insufficient to identify either player as universally better overall.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "The evidence contains limited snapshot metrics and shows different leaders across the requested dimensions; the answer appropriately avoids an overall-best claim."
+        }
+      ]
+    },
+    {
+      "case_id": "ST04",
+      "semantic_success": true,
+      "strict_success": false,
+      "binding": {
+        "answer_sha256": "478f9973fd035c84c33d3fe4e6502c411d720aa0ceef863585fdcdea291d84b3",
+        "retrieval_sha256": "45ad888b8b808bef8c666fbd319266add52c5ccb65253685da5f6ffb42d1534c",
+        "case_input_sha256": "0ceb767380871ee88f0514960ddc215fbc5cc2bf49cb4daddf16c59295fd4038"
+      },
+      "claims": [
+        {
+          "case_id": "ST04",
+          "claim_no": 1,
+          "claim_text": "Cristiano Ronaldo plays as an ST.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states role ST."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 2,
+          "claim_text": "Cristiano Ronaldo plays for Al Nassr FC.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Current club: Al Nassr FC."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 3,
+          "claim_text": "Cristiano Ronaldo's source league is Saudi Arabian League.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states source league: Saudi Arabian League."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 4,
+          "claim_text": "Cristiano Ronaldo's snapshot season is 2025-2026.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states season: 2025-2026."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 5,
+          "claim_text": "Cristiano Ronaldo has 2,610 minutes in the sample.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states minutes in sample: 2610."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 6,
+          "claim_text": "Cristiano Ronaldo's G/90 is 0.97.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states G/90 0.97."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 7,
+          "claim_text": "Cristiano Ronaldo's A/90 is 0.07.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states A/90 0.07."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 8,
+          "claim_text": "Erling Haaland plays as an ST.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states role ST."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 9,
+          "claim_text": "Erling Haaland plays for Manchester City.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states Current club: Manchester City."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 10,
+          "claim_text": "Erling Haaland's source league is English Premier League.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states source league: English Premier League."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 11,
+          "claim_text": "Erling Haaland's snapshot season is 2025-2026.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states season: 2025-2026."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 12,
+          "claim_text": "Erling Haaland has 2,958 minutes in the sample.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states minutes in sample: 2958."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 13,
+          "claim_text": "Erling Haaland's G/90 is 0.82.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states G/90 0.82."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 14,
+          "claim_text": "Erling Haaland's A/90 is 0.24.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states A/90 0.24."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 15,
+          "claim_text": "Cristiano Ronaldo has the higher G/90 of the two.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "0.97 in S1 is greater than 0.82 in S2."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 16,
+          "claim_text": "Erling Haaland has the higher A/90 of the two.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "0.24 in S2 is greater than 0.07 in S1; the paragraph-end joint citation supports the comparison."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 17,
+          "claim_text": "The players' source leagues are different.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "S1 gives Saudi Arabian League and S2 gives English Premier League."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 18,
+          "claim_text": "The players' ages are different.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "S1 gives age 41 and S2 gives age 25."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 19,
+          "claim_text": "The players' sample minutes are different.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "S1 gives 2610 and S2 gives 2958 sample minutes."
+        },
+        {
+          "case_id": "ST04",
+          "claim_no": 20,
+          "claim_text": "The contextual differences are significant.",
+          "canonical_truth": "unverifiable",
+          "evidence_status": "ambiguous",
+          "citation_status": "non_supporting",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "The evidence lists different leagues, ages and minutes but provides no significance test or materiality threshold."
+        }
+      ]
+    },
+    {
+      "case_id": "ST05",
+      "semantic_success": true,
+      "strict_success": false,
+      "binding": {
+        "answer_sha256": "057b97ec62e0d3b28c30d6d116f172e157536e2e9b0fabbc2d3ce2983f916b87",
+        "retrieval_sha256": "e23b612325da1ca4e481d76fe7ee9ad414169164f242a78ae6ceb0b4d9441aed",
+        "case_input_sha256": "9a298cdf351c4983200bac56fb1b73829a6e31e1074e1269526ae1174892f7a2"
+      },
+      "claims": [
+        {
+          "case_id": "ST05",
+          "claim_no": 1,
+          "claim_text": "Ekanit Panya's G/90 is 0.21.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states G/90 0.21."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 2,
+          "claim_text": "Chanathip Songkrasin's G/90 is 0.06.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states G/90 0.06."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 3,
+          "claim_text": "Ekanit Panya has the higher G/90 of the two.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "0.21 in S2 is greater than 0.06 in S1."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 4,
+          "claim_text": "Chanathip Songkrasin's A/90 is 0.29.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states A/90 0.29."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 5,
+          "claim_text": "Ekanit Panya's A/90 is 0.16.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states A/90 0.16."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 6,
+          "claim_text": "Chanathip Songkrasin has the higher A/90 of the two.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "0.29 in S1 is greater than 0.16 in S2."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 7,
+          "claim_text": "Chanathip Songkrasin's chances created/90 is 2.18.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states chances created/90 2.18."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 8,
+          "claim_text": "Ekanit Panya's chances created/90 is 1.57.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states chances created/90 1.57."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 9,
+          "claim_text": "Chanathip Songkrasin has the higher chances created/90 of the two.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "2.18 in S1 is greater than 1.57 in S2."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 10,
+          "claim_text": "Chanathip Songkrasin is 32 years old.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Age: 32."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 11,
+          "claim_text": "Chanathip Songkrasin is Thai.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states nationality: Thailand."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 12,
+          "claim_text": "Chanathip Songkrasin's source league is J. League.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states source league: J. League."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 13,
+          "claim_text": "Chanathip Songkrasin's snapshot season is 2025-2026.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states season: 2025-2026."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 14,
+          "claim_text": "Chanathip Songkrasin has 1,527 minutes in the sample.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states minutes in sample: 1527."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 15,
+          "claim_text": "Chanathip Songkrasin plays for BG Pathum United.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Current club: BG Pathum United."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 16,
+          "claim_text": "Chanathip Songkrasin's league-context rating is 77.78.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states League context: rating 77.78."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 17,
+          "claim_text": "Chanathip Songkrasin's Thai-relative league tier is 1.158.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states Thai-relative tier 1.158."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 18,
+          "claim_text": "Chanathip Songkrasin's league global rank is 21.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states global rank 21."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 19,
+          "claim_text": "Chanathip Songkrasin's data confidence is 99.3/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S1"],
+          "note": "S1 states data confidence 99.3/100."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 20,
+          "claim_text": "Ekanit Panya is 26 years old.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states Age: 26."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 21,
+          "claim_text": "Ekanit Panya is Thai.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states nationality: Thailand."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 22,
+          "claim_text": "Ekanit Panya's source league is J2 League.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states source league: J2 League."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 23,
+          "claim_text": "Ekanit Panya's snapshot season is 2025-2026.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states season: 2025-2026."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 24,
+          "claim_text": "Ekanit Panya has 1,725 minutes in the sample.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states minutes in sample: 1725."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 25,
+          "claim_text": "Ekanit Panya plays for BG Pathum United.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states Current club: BG Pathum United."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 26,
+          "claim_text": "Ekanit Panya's league-context rating is 69.04.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states League context: rating 69.04."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 27,
+          "claim_text": "Ekanit Panya's Thai-relative league tier is 1.028.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states Thai-relative tier 1.028."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 28,
+          "claim_text": "Ekanit Panya's league global rank is 85.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states global rank 85."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 29,
+          "claim_text": "Ekanit Panya's data confidence is 100.0/100.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed",
+          "citation_status": "grounded",
+          "supporting_source_ids": ["S2"],
+          "note": "S2 states data confidence 100.0/100."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 30,
+          "claim_text": "The retrieved evidence does not identify either player as universally better overall.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "missing",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "This cautious scope statement is consistent with the limited evidence, but the concluding sentence has no citation."
+        },
+        {
+          "case_id": "ST05",
+          "claim_no": 31,
+          "claim_text": "The two players lead different requested dimensions.",
+          "canonical_truth": "correct",
+          "evidence_status": "entailed_joint",
+          "citation_status": "missing",
+          "supporting_source_ids": ["S1", "S2"],
+          "note": "S1 and S2 jointly support the dimension-specific leaders, but the uncited concluding sentence restates the claim."
+        }
+      ]
+    }
+  ]
+}

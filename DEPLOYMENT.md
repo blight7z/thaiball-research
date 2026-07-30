@@ -23,8 +23,8 @@ browser.
 it, Scout Chat uses the deterministic evidence-grounded fallback already
 implemented in the backend. For local development, put the secret in
 `api/.env` or the repository-root `.env`; runtime environment variables take
-precedence. The repository requires `google-genai` 2.6.x and uses Gemini 2.5
-Flash as the stable default for the deployed Scout Chat.
+precedence. The repository requires `google-genai` 2.6.x and uses
+`gemini-3.5-flash-lite` as the deployed Scout Chat default.
 
 ## Local production checks
 

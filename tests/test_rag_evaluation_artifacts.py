@@ -83,13 +83,19 @@ class RagEvaluationArtifactTests(unittest.TestCase):
             runner.DEFAULT_FALLBACK_RESULT.resolve(),
         )
 
-    def test_incomplete_metrics_cannot_be_final(self) -> None:
+    def test_metrics_can_be_final_only_after_all_audits_are_verified(self) -> None:
         if self.metrics is None:
             self.skipTest("No generated metrics artifact has been committed yet.")
-        audited_cases = int(self.metrics.get("audited_gemini_cases") or 0)
+        audited_cases = int(self.metrics.get("verified_audit_cases") or 0)
+        frozen_cases = int(self.metrics.get("frozen_case_count") or 30)
         status = str(self.metrics.get("status") or "").upper()
-        if audited_cases < 30:
+        if audited_cases < frozen_cases:
             self.assertNotEqual(status, "FINAL")
+        if status == "FINAL":
+            self.assertEqual(audited_cases, frozen_cases)
+            self.assertEqual(self.metrics.get("generated_prefix_case_count"), frozen_cases)
+            self.assertEqual(self.metrics.get("model"), "gemini-3.5-flash-lite")
+            self.assertEqual(self.metrics.get("rag_version"), "scout-rag-v1.2")
 
     def test_raw_results_do_not_contain_api_keys_or_secrets(self) -> None:
         if self.raw_results is None:

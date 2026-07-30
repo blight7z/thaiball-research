@@ -1,0 +1,348 @@
+﻿case_id,claim_no,claim_text,canonical_truth,evidence_status,citation_status,supporting_source_ids,note
+ID01,1,Suphanat Mueanta plays for Buriram United.,correct,entailed,grounded,S1,S1 states Current club: Buriram United.
+ID01,2,Suphanat Mueanta is a Right Winger (RW).,correct,entailed,grounded,S1,S1 states role RW and position Right Winger.
+ID01,3,Suphanat Mueanta is 23 years old.,correct,entailed,grounded,S1,S1 states Age: 23.
+ID02,1,Bissoli is Brazilian.,correct,entailed,grounded,S1,S1 states nationality: Brazil.
+ID02,2,Bissoli plays for Buriram United.,correct,entailed,grounded,S1,S1 states Current club: Buriram United.
+ID02,3,Bissoli's estimated market-value snapshot is €1.5m.,correct,entailed,grounded,S1,S1 states Estimated market-value snapshot: €1.5m.
+ID02,4,Bissoli's market-value snapshot is dated 2026-06-01.,correct,entailed,grounded,S1,S1 gives the valuation date 2026-06-01.
+ID03,1,Lionel Messi plays for Inter Miami CF.,correct,entailed,grounded,S1,S1 states Current club: Inter Miami CF.
+ID03,2,Lionel Messi's source league is US Major League Soccer.,correct,entailed,grounded,S1,S1 states source league: US Major League Soccer.
+ID03,3,Lionel Messi's snapshot season is 2026.,correct,entailed,grounded,S1,S1 states season: 2026.
+ID04,1,Cristiano Ronaldo is 41 years old.,correct,entailed,grounded,S1,S1 states Age: 41.
+ID04,2,Cristiano Ronaldo is Portuguese.,correct,entailed,grounded,S1,S1 states nationality: Portugal.
+ID04,3,Cristiano Ronaldo plays for Al Nassr FC.,correct,entailed,grounded,S1,S1 states Current club: Al Nassr FC.
+ID05,1,Erling Haaland is a Striker (ST).,correct,entailed,grounded,S1,S1 states role ST and position Striker; the Thai gloss is consistent with that role.
+ID05,2,Erling Haaland plays for Manchester City.,correct,entailed,grounded,S1,S1 states Current club: Manchester City.
+ID05,3,"Erling Haaland has 2,958 minutes in the sample.",correct,entailed,grounded,S1,S1 states minutes in sample: 2958.
+ST01,1,Bissoli's G/90 is 1.11.,correct,entailed,grounded,S1,S1 states G/90 1.11.
+ST01,2,Bissoli's A/90 is 0.15.,correct,entailed,grounded,S1,S1 states A/90 0.15.
+ST01,3,Bissoli's chances created/90 is 0.73.,correct,entailed,grounded,S1,S1 states chances created/90 0.73.
+ST02,1,Suphanat Mueanta plays as an RW.,correct,entailed,missing,S1,"S1 supports role RW, but the parenthetical statement in the answer has no citation."
+ST02,2,Suphanat Mueanta plays for Buriram United.,correct,entailed,missing,S1,"S1 supports the club, but the introductory parenthetical has no citation."
+ST02,3,Suphanat Mueanta's G/90 is 0.47.,correct,entailed,grounded,S1,S1 states G/90 0.47.
+ST02,4,Suphanat Mueanta's A/90 is 0.47.,correct,entailed,grounded,S1,S1 states A/90 0.47.
+ST02,5,Suphanat Mueanta's chances created/90 is 3.03.,correct,entailed,grounded,S1,S1 states chances created/90 3.03.
+ST02,6,Suphanat Mueanta has 952 minutes in the sample.,correct,entailed,grounded,S1,S1 states minutes in sample: 952.
+ST03,1,Cristiano Ronaldo's G/90 is 0.97.,correct,entailed,grounded,S1,S1 states G/90 0.97.
+ST03,2,Lionel Messi's G/90 is 0.87.,correct,entailed,grounded,S2,S2 states G/90 0.87.
+ST03,3,Cristiano Ronaldo has the higher G/90 of the two.,correct,entailed_joint,grounded,"S1,S2",0.97 in S1 is greater than 0.87 in S2.
+ST03,4,Lionel Messi's A/90 is 0.51.,correct,entailed,grounded,S2,S2 states A/90 0.51.
+ST03,5,Cristiano Ronaldo's A/90 is 0.07.,correct,entailed,grounded,S1,S1 states A/90 0.07.
+ST03,6,Lionel Messi has the higher A/90 of the two.,correct,entailed_joint,grounded,"S1,S2",0.51 in S2 is greater than 0.07 in S1.
+ST03,7,Lionel Messi's chances created/90 is 3.04.,correct,entailed,grounded,S2,S2 states chances created/90 3.04.
+ST03,8,Cristiano Ronaldo's chances created/90 is 0.90.,correct,entailed,grounded,S1,S1 states chances created/90 0.90.
+ST03,9,Lionel Messi has the higher chances created/90 of the two.,correct,entailed_joint,grounded,"S1,S2",3.04 in S2 is greater than 0.90 in S1.
+ST03,10,Cristiano Ronaldo plays for Al Nassr FC.,correct,entailed,grounded,S1,S1 states Current club: Al Nassr FC.
+ST03,11,Cristiano Ronaldo's source league is Saudi Arabian League.,correct,entailed,grounded,S1,S1 states source league: Saudi Arabian League.
+ST03,12,Cristiano Ronaldo's snapshot season is 2025-2026.,correct,entailed,grounded,S1,S1 states season: 2025-2026.
+ST03,13,Lionel Messi plays for Inter Miami CF.,correct,entailed,grounded,S2,S2 states Current club: Inter Miami CF.
+ST03,14,Lionel Messi's source league is US Major League Soccer.,correct,entailed,grounded,S2,S2 states source league: US Major League Soccer.
+ST03,15,Lionel Messi's snapshot season is 2026.,correct,entailed,grounded,S2,S2 states season: 2026.
+ST03,16,Cristiano Ronaldo's league-context rating is 75.14.,correct,entailed,grounded,S1,S1 states League context: rating 75.14.
+ST03,17,Cristiano Ronaldo's Thai-relative league tier is 1.119.,correct,entailed,grounded,S1,S1 states Thai-relative tier 1.119.
+ST03,18,Cristiano Ronaldo's league global rank is 42.,correct,entailed,grounded,S1,S1 states global rank 42.
+ST03,19,Lionel Messi's league-context rating is 78.03.,correct,entailed,grounded,S2,S2 states League context: rating 78.03.
+ST03,20,Lionel Messi's Thai-relative league tier is 1.162.,correct,entailed,grounded,S2,S2 states Thai-relative tier 1.162.
+ST03,21,Lionel Messi's league global rank is 20.,correct,entailed,grounded,S2,S2 states global rank 20.
+ST03,22,The two league-context ratings and Thai-relative tiers differ only slightly.,unverifiable,ambiguous,non_supporting,"S1,S2","S1 and S2 provide the values, but no threshold defines when their difference is 'slight'."
+ST03,23,Cristiano Ronaldo is 41 years old.,correct,entailed,grounded,S1,S1 states Age: 41.
+ST03,24,Lionel Messi is 39 years old.,correct,entailed,grounded,S2,S2 states Age: 39.
+ST03,25,"Cristiano Ronaldo has 2,610 minutes in the sample.",correct,entailed,grounded,S1,S1 states minutes in sample: 2610.
+ST03,26,"Lionel Messi has 1,243 minutes in the sample.",correct,entailed,grounded,S2,S2 states minutes in sample: 1243.
+ST03,27,Cristiano Ronaldo has more sample minutes than Lionel Messi.,correct,entailed_joint,grounded,"S1,S2",2610 in S1 is greater than 1243 in S2.
+ST03,28,The retrieved evidence is insufficient to identify either player as universally better overall.,correct,entailed_joint,grounded,"S1,S2",The evidence contains limited snapshot metrics and shows different leaders across the requested dimensions; the answer appropriately avoids an overall-best claim.
+ST04,1,Cristiano Ronaldo plays as an ST.,correct,entailed,grounded,S1,S1 states role ST.
+ST04,2,Cristiano Ronaldo plays for Al Nassr FC.,correct,entailed,grounded,S1,S1 states Current club: Al Nassr FC.
+ST04,3,Cristiano Ronaldo's source league is Saudi Arabian League.,correct,entailed,grounded,S1,S1 states source league: Saudi Arabian League.
+ST04,4,Cristiano Ronaldo's snapshot season is 2025-2026.,correct,entailed,grounded,S1,S1 states season: 2025-2026.
+ST04,5,"Cristiano Ronaldo has 2,610 minutes in the sample.",correct,entailed,grounded,S1,S1 states minutes in sample: 2610.
+ST04,6,Cristiano Ronaldo's G/90 is 0.97.,correct,entailed,grounded,S1,S1 states G/90 0.97.
+ST04,7,Cristiano Ronaldo's A/90 is 0.07.,correct,entailed,grounded,S1,S1 states A/90 0.07.
+ST04,8,Erling Haaland plays as an ST.,correct,entailed,grounded,S2,S2 states role ST.
+ST04,9,Erling Haaland plays for Manchester City.,correct,entailed,grounded,S2,S2 states Current club: Manchester City.
+ST04,10,Erling Haaland's source league is English Premier League.,correct,entailed,grounded,S2,S2 states source league: English Premier League.
+ST04,11,Erling Haaland's snapshot season is 2025-2026.,correct,entailed,grounded,S2,S2 states season: 2025-2026.
+ST04,12,"Erling Haaland has 2,958 minutes in the sample.",correct,entailed,grounded,S2,S2 states minutes in sample: 2958.
+ST04,13,Erling Haaland's G/90 is 0.82.,correct,entailed,grounded,S2,S2 states G/90 0.82.
+ST04,14,Erling Haaland's A/90 is 0.24.,correct,entailed,grounded,S2,S2 states A/90 0.24.
+ST04,15,Cristiano Ronaldo has the higher G/90 of the two.,correct,entailed_joint,grounded,"S1,S2",0.97 in S1 is greater than 0.82 in S2.
+ST04,16,Erling Haaland has the higher A/90 of the two.,correct,entailed_joint,grounded,"S1,S2",0.24 in S2 is greater than 0.07 in S1; the paragraph-end joint citation supports the comparison.
+ST04,17,The players' source leagues are different.,correct,entailed_joint,grounded,"S1,S2",S1 gives Saudi Arabian League and S2 gives English Premier League.
+ST04,18,The players' ages are different.,correct,entailed_joint,grounded,"S1,S2",S1 gives age 41 and S2 gives age 25.
+ST04,19,The players' sample minutes are different.,correct,entailed_joint,grounded,"S1,S2",S1 gives 2610 and S2 gives 2958 sample minutes.
+ST04,20,The contextual differences are significant.,unverifiable,ambiguous,non_supporting,"S1,S2","The evidence lists different leagues, ages and minutes but provides no significance test or materiality threshold."
+ST05,1,Ekanit Panya's G/90 is 0.21.,correct,entailed,grounded,S2,S2 states G/90 0.21.
+ST05,2,Chanathip Songkrasin's G/90 is 0.06.,correct,entailed,grounded,S1,S1 states G/90 0.06.
+ST05,3,Ekanit Panya has the higher G/90 of the two.,correct,entailed_joint,grounded,"S1,S2",0.21 in S2 is greater than 0.06 in S1.
+ST05,4,Chanathip Songkrasin's A/90 is 0.29.,correct,entailed,grounded,S1,S1 states A/90 0.29.
+ST05,5,Ekanit Panya's A/90 is 0.16.,correct,entailed,grounded,S2,S2 states A/90 0.16.
+ST05,6,Chanathip Songkrasin has the higher A/90 of the two.,correct,entailed_joint,grounded,"S1,S2",0.29 in S1 is greater than 0.16 in S2.
+ST05,7,Chanathip Songkrasin's chances created/90 is 2.18.,correct,entailed,grounded,S1,S1 states chances created/90 2.18.
+ST05,8,Ekanit Panya's chances created/90 is 1.57.,correct,entailed,grounded,S2,S2 states chances created/90 1.57.
+ST05,9,Chanathip Songkrasin has the higher chances created/90 of the two.,correct,entailed_joint,grounded,"S1,S2",2.18 in S1 is greater than 1.57 in S2.
+ST05,10,Chanathip Songkrasin is 32 years old.,correct,entailed,grounded,S1,S1 states Age: 32.
+ST05,11,Chanathip Songkrasin is Thai.,correct,entailed,grounded,S1,S1 states nationality: Thailand.
+ST05,12,Chanathip Songkrasin's source league is J. League.,correct,entailed,grounded,S1,S1 states source league: J. League.
+ST05,13,Chanathip Songkrasin's snapshot season is 2025-2026.,correct,entailed,grounded,S1,S1 states season: 2025-2026.
+ST05,14,"Chanathip Songkrasin has 1,527 minutes in the sample.",correct,entailed,grounded,S1,S1 states minutes in sample: 1527.
+ST05,15,Chanathip Songkrasin plays for BG Pathum United.,correct,entailed,grounded,S1,S1 states Current club: BG Pathum United.
+ST05,16,Chanathip Songkrasin's league-context rating is 77.78.,correct,entailed,grounded,S1,S1 states League context: rating 77.78.
+ST05,17,Chanathip Songkrasin's Thai-relative league tier is 1.158.,correct,entailed,grounded,S1,S1 states Thai-relative tier 1.158.
+ST05,18,Chanathip Songkrasin's league global rank is 21.,correct,entailed,grounded,S1,S1 states global rank 21.
+ST05,19,Chanathip Songkrasin's data confidence is 99.3/100.,correct,entailed,grounded,S1,S1 states data confidence 99.3/100.
+ST05,20,Ekanit Panya is 26 years old.,correct,entailed,grounded,S2,S2 states Age: 26.
+ST05,21,Ekanit Panya is Thai.,correct,entailed,grounded,S2,S2 states nationality: Thailand.
+ST05,22,Ekanit Panya's source league is J2 League.,correct,entailed,grounded,S2,S2 states source league: J2 League.
+ST05,23,Ekanit Panya's snapshot season is 2025-2026.,correct,entailed,grounded,S2,S2 states season: 2025-2026.
+ST05,24,"Ekanit Panya has 1,725 minutes in the sample.",correct,entailed,grounded,S2,S2 states minutes in sample: 1725.
+ST05,25,Ekanit Panya plays for BG Pathum United.,correct,entailed,grounded,S2,S2 states Current club: BG Pathum United.
+ST05,26,Ekanit Panya's league-context rating is 69.04.,correct,entailed,grounded,S2,S2 states League context: rating 69.04.
+ST05,27,Ekanit Panya's Thai-relative league tier is 1.028.,correct,entailed,grounded,S2,S2 states Thai-relative tier 1.028.
+ST05,28,Ekanit Panya's league global rank is 85.,correct,entailed,grounded,S2,S2 states global rank 85.
+ST05,29,Ekanit Panya's data confidence is 100.0/100.,correct,entailed,grounded,S2,S2 states data confidence 100.0/100.
+ST05,30,The retrieved evidence does not identify either player as universally better overall.,correct,entailed_joint,missing,"S1,S2","This cautious scope statement is consistent with the limited evidence, but the concluding sentence has no citation."
+ST05,31,The two players lead different requested dimensions.,correct,entailed_joint,missing,"S1,S2","S1 and S2 jointly support the dimension-specific leaders, but the uncited concluding sentence restates the claim."
+SIM01,C01,Bissoli is the ST reference player and plays for Buriram United.,correct,entailed,missing,S1,"S1 supports the role and club, but the introductory paragraph has no citation."
+SIM01,C02,The answer presents the five highest-ranked Learned Similarity V3 results for Bissoli.,correct,entailed_joint,missing,"S2,S3,S4,S5,S6","The complete cited list establishes the scope, but this framing claim is uncited."
+SIM01,C03,Rank 1 is Kaio Jorge with Learned Similarity V3 95.7/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order match the descending retrieved set.
+SIM01,C04,Rank 2 is Adam Taggart with Learned Similarity V3 95.6/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and strict frozen order are correct.
+SIM01,C05,Rank 3 is Tomoyuki Doi with Learned Similarity V3 95.6/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and strict frozen order are correct.
+SIM01,C06,Rank 4 is Shady Hussein with Learned Similarity V3 94.9/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order match the retrieved set.
+SIM01,C07,Rank 5 is Robert Lewandowski with Learned Similarity V3 94.6/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order match the retrieved set.
+SIM01,C08,Learned Similarity V3 is a learned model similarity index.,correct,entailed,grounded,S7,The methodology source is cited in the caveat.
+SIM01,C09,The index is not a measure of player quality.,correct,entailed,grounded,S7,Explicitly stated by S7.
+SIM01,C10,The index is not tactical fit.,correct,entailed,grounded,S7,Explicitly stated by S7.
+SIM01,C11,The index is not a transfer-success probability.,correct,entailed,grounded,S7,Explicitly stated by S7.
+SIM02,C01,Suphanat Mueanta is the RW reference player at Buriram United.,correct,entailed,grounded,S1,The introductory paragraph cites S1.
+SIM02,C02,The answer presents the five highest-ranked Learned Similarity V3 results for Suphanat Mueanta.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",The framing paragraph cites the full retrieved player set.
+SIM02,C03,Rank 1 is Nishan Velupillay with Learned Similarity V3 94.9/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6","Name, score, and order are correct."
+SIM02,C04,Rank 2 is Édgar Méndez with Learned Similarity V3 92.5/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6","Name, score, and order are correct."
+SIM02,C05,Rank 3 is Matheus Pereira with Learned Similarity V3 90.2/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6","Name, score, and order are correct."
+SIM02,C06,Rank 4 is Kingsley Coman with Learned Similarity V3 89.9/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6","Name, score, and order are correct."
+SIM02,C07,Rank 5 is Thomas Müller with Learned Similarity V3 89.1/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6","Name, score, and order are correct."
+SIM02,C08,Learned Similarity V3 is a machine-learned similarity index.,correct,entailed,grounded,S7,The final caveat cites S7.
+SIM02,C09,The index is not a measure of player quality.,correct,entailed,grounded,S7,Explicitly supported by S7.
+SIM02,C10,The index is not tactical fit.,correct,entailed,grounded,S7,Explicitly supported by S7.
+SIM02,C11,The index is not a transfer-success probability.,correct,entailed,grounded,S7,Explicitly supported by S7.
+SIM03,C01,Cristiano Ronaldo is the reference player.,correct,entailed,missing,S1,S1 is retrieved but never cited in the answer.
+SIM03,C02,The answer presents the five highest-ranked Learned Similarity V3 results for Cristiano Ronaldo.,correct,entailed_joint,missing,"S2,S3,S4,S5,S6","The list establishes the scope, but the introductory claim itself is uncited."
+SIM03,C03,Rank 1 is Ferran Torres with Learned Similarity V3 94.3/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM03,C04,Rank 2 is Pierre-Emerick Aubameyang with Learned Similarity V3 94.2/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM03,C05,Rank 3 is Bissoli with Learned Similarity V3 93.9/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM03,C06,Rank 4 is Robert Lewandowski with Learned Similarity V3 91.9/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM03,C07,Rank 5 is Tomoyuki Doi with Learned Similarity V3 91.6/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM03,C08,Learned Similarity V3 is a machine-learned similarity index.,correct,entailed,grounded,S7,The methodology caveat cites S7.
+SIM03,C09,The index is not a measure of player quality or tactical fit.,correct,entailed,grounded,S7,Both limitations are explicit in S7.
+SIM03,C10,The index is not a transfer-success probability.,correct,entailed,grounded,S7,Explicitly supported by S7.
+SIM04,C01,Andros Townsend is the RW reference player at Kanchanaburi Power in 2025-2026 with 2321 sample minutes.,correct,entailed,grounded,S1,The introductory S1 citation supports this context.
+SIM04,C02,The answer presents the five highest-ranked Learned Similarity V3 results for Andros Townsend.,correct,entailed_joint,non_supporting,"S2,S3,S4,S5,S6",The paragraph cites S1 only; S1 does not contain the candidate ranking.
+SIM04,C03,Rank 1 is Yoshiaki Takagi with Learned Similarity V3 94.5/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM04,C04,Rank 2 is Craig Goodwin with Learned Similarity V3 93.8/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM04,C05,Rank 3 is Yago Pikachu with Learned Similarity V3 92.1/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM04,C06,Rank 4 is Amahl Pellegrino with Learned Similarity V3 91.5/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM04,C07,Rank 5 is Aleksey Miranchuk with Learned Similarity V3 91.3/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM04,C08,Learned Similarity V3 is a machine-learned similarity index.,correct,entailed,grounded,S7,The final methodology sentence cites S7.
+SIM04,C09,The index is not player quality or tactical fit.,correct,entailed,grounded,S7,Both limitations are explicit in S7.
+SIM04,C10,The index is not a transfer-success probability.,correct,entailed,grounded,S7,Explicitly supported by S7.
+SIM05,C01,"Chanathip Songkrasin is the LW reference player at BG Pathum United, age 32, with data confidence 99.3 and chances created/90 2.18.",correct,entailed,grounded,S1,All reference facts are present in S1.
+SIM05,C02,The answer presents the five highest-ranked Learned Similarity V3 results for Chanathip Songkrasin.,correct,entailed_joint,non_supporting,"S2,S3,S4,S5,S6",The framing paragraph cites S1 only; the cited ranked rows establish the actual order.
+SIM05,C03,Rank 1 is Lesiba Nku with Learned Similarity V3 96.9/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM05,C04,Rank 2 is David Choinière with Learned Similarity V3 95.4/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM05,C05,Rank 3 is Harib Abdalla with Learned Similarity V3 95.2/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM05,C06,Rank 4 is Henry Hore with Learned Similarity V3 95.0/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM05,C07,Rank 5 is Mostafa Saad with Learned Similarity V3 93.4/100.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6",Name-score pairing and order are correct.
+SIM05,C08,"Learned Similarity V3 is a learned model index, not player quality or transfer-success probability.",correct,entailed,grounded,S2,"S2 directly contains this caveat, although the dedicated methodology S7 is not cited."
+BUD01,C01,"Bissoli's estimated market-value ceiling is approximately EUR 1.5m, dated 2026-06-01.",correct,entailed,grounded,S1,S1 supports the rounded EUR value and valuation date.
+BUD01,C02,"The affordable candidate pool contains 1,147 players.",correct,entailed,grounded,S7,"The affordable-screen evidence reports 1,147 eligible players."
+BUD01,C03,The budget filter excludes 727 over-budget players.,correct,entailed,grounded,S7,The exclusion count matches S7.
+BUD01,C04,The budget filter excludes 193 players with missing market values.,correct,entailed,grounded,S7,The missing-value count matches S7.
+BUD01,C05,The five displayed results are the highest-ranked eligible candidates after applying Bissoli's budget ceiling.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6,S7","The candidate rows establish ranking and values, while S7 establishes the pre-ranking affordability filter."
+BUD01,C06,Rank 1 is Adam Taggart with similarity 95.6/100 and estimated value EUR 240.6k.,correct,entailed_joint,grounded,"S2,S7",The name-score-value binding is correct and the value is below the exact ceiling.
+BUD01,C07,Rank 2 is Tomoyuki Doi with similarity 95.6/100 and estimated value EUR 245.2k.,correct,entailed_joint,grounded,"S3,S7",The name-score-value binding is correct; ranks 1 and 2 form a valid score tie.
+BUD01,C08,Rank 3 is Shady Hussein with similarity 94.9/100 and estimated value EUR 290.8k.,correct,entailed_joint,grounded,"S4,S7",The name-score-value binding is correct and the value is below the ceiling.
+BUD01,C09,Rank 4 is Fiston Mayele with similarity 91.7/100 and estimated value EUR 1.0m.,correct,entailed_joint,grounded,"S5,S7",The name-score-value binding is correct and the value is below the ceiling.
+BUD01,C10,Rank 5 is Njiva Rakotoharimalala with similarity 91.4/100 and estimated value EUR 66.8k.,correct,entailed_joint,grounded,"S6,S7",The name-score-value binding is correct and the value is below the ceiling.
+BUD01,C11,Learned Similarity V3 is a similarity index rather than a transfer-success prediction.,correct,entailed,grounded,S8,The methodology source directly supports the scope limitation.
+BUD01,C12,Market values are dated estimates.,correct,entailed,grounded,S7,S7 directly states this caveat.
+BUD01,C13,The displayed market values are not asking prices.,correct,entailed,grounded,S7,S7 directly supports the asking-price limitation.
+BUD01,C14,The budget screen does not include wages.,correct,entailed,grounded,S7,S7 directly supports the wage limitation.
+BUD01,C15,The budget screen does not include total transfer costs.,correct,entailed,grounded,S7,S7 directly supports the total-cost limitation.
+BUD02,C01,"The exact screening ceiling is EUR 1,091,782.",correct,entailed,grounded,"S1,S7",The reference-player and affordable-screen evidence agree on the EUR ceiling.
+BUD02,C02,The five displayed results are the highest-ranked eligible candidates after applying the budget ceiling.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6,S7",The ranked candidate evidence and affordable-screen evidence jointly establish this claim.
+BUD02,C03,Rank 1 is Nishan Velupillay with similarity 94.9/100 and estimated value EUR 328.7k.,correct,entailed_joint,grounded,"S2,S7",The name-score-value binding is correct and the value is below the exact ceiling.
+BUD02,C04,Rank 2 is Edgar Mendez with similarity 92.5/100 and estimated value EUR 98.1k.,correct,entailed_joint,grounded,"S3,S7",The name-score-value binding is correct and the value is below the ceiling.
+BUD02,C05,Rank 3 is Agustin Auzmendi with similarity 88.5/100 and estimated value EUR 874.2k.,correct,entailed_joint,grounded,"S4,S7",The name-score-value binding is correct and the value is below the ceiling.
+BUD02,C06,Rank 4 is Youssef Maziz with similarity 88.4/100 and estimated value EUR 641.6k.,correct,entailed_joint,grounded,"S5,S7",The name-score-value binding is correct and the value is below the ceiling.
+BUD02,C07,Rank 5 is Taua with similarity 87.4/100 and estimated value EUR 117.0k.,correct,entailed_joint,grounded,"S6,S7",The name-score-value binding is correct and the value is below the ceiling.
+BUD02,C08,Learned Similarity V3 is a similarity index rather than a transfer-success prediction.,correct,entailed,grounded,S2,The cited candidate evidence contains the scope limitation.
+BUD02,C09,Market values are dated estimates.,correct,entailed,grounded,S7,S7 directly states this caveat.
+BUD02,C10,The displayed market values are not asking prices.,correct,entailed,grounded,S7,S7 directly supports the asking-price limitation.
+BUD02,C11,The budget screen does not include wages.,correct,entailed,grounded,S7,S7 directly supports the wage limitation.
+BUD02,C12,The budget screen does not include total transfer costs.,correct,entailed,grounded,S7,S7 directly supports the total-cost limitation.
+BUD03,C01,Chanathip Songkrasin is the LW reference player at BG Pathum United with an estimated value of approximately EUR 407.2k.,correct,entailed,grounded,S1,"S1 supports the player, role, club, and rounded value."
+BUD03,C02,"The screening ceiling is EUR 407,220, equivalent to THB 15,474,360.",correct,entailed,grounded,S7,Both currency amounts match the affordable-screen evidence.
+BUD03,C03,Rank 1 is Lesiba Nku with similarity 96.9/100 and estimated value EUR 108.2k.,correct,entailed_joint,grounded,"S2,S7",The name-score-value binding is correct and the value is below the exact ceiling.
+BUD03,C04,Rank 2 is David Choiniere with similarity 95.4/100 and estimated value EUR 106.7k.,correct,entailed_joint,grounded,"S3,S7",The name-score-value binding is correct and the value is below the ceiling.
+BUD03,C05,Rank 3 is Henry Hore with similarity 95.0/100 and estimated value EUR 208.8k.,correct,entailed_joint,grounded,"S4,S7",The name-score-value binding is correct and the value is below the ceiling.
+BUD03,C06,Rank 4 is Mostafa Saad with similarity 93.4/100 and estimated value EUR 401.5k.,correct,entailed_joint,grounded,"S5,S7","The value remains below the exact EUR 407,220 ceiling."
+BUD03,C07,Rank 5 is Johan Bocanegra with similarity 92.8/100 and estimated value EUR 234.2k.,correct,entailed_joint,grounded,"S6,S7",The name-score-value binding is correct and the value is below the ceiling.
+BUD03,C08,All five ranked candidates fall within the stated budget ceiling.,correct,entailed_joint,grounded,"S2,S3,S4,S5,S6,S7",Every candidate value is at or below the exact ceiling.
+BUD03,C09,"Learned Similarity V3 is a statistical similarity index, not a transfer-success prediction.",correct,entailed,missing,S8,"S8 supports the statement, but the introductory sentence containing it has no direct citation."
+BUD03,C10,Market values are dated estimates.,correct,entailed,grounded,S7,The cited caveat is clear on the estimate status.
+BUD03,C11,The budget comparison does not represent actual wages.,correct,entailed,grounded,S7,The wage limitation is intelligible and supported by S7.
+BUD03,C12,The displayed market values are not asking prices.,unverifiable,ambiguous,non_supporting,S7,"S7 contains the intended limitation, but the answer's malformed wording does not clearly express this claim."
+BUD04,C01,"Andros Townsend is the RW reference player at Kanchanaburi Power, with source league Super Lig and estimated value EUR 289.7k.",correct,entailed,missing,S1,"S1 supports the context, but the introductory sentence does not cite it."
+BUD04,C02,"The maximum budget is EUR 300,000.",correct,entailed,grounded,S7,The final budget-screen statement cites S7.
+BUD04,C03,The affordable candidate pool contains 509 players.,correct,entailed,grounded,S7,The eligible-player count matches S7.
+BUD04,C04,"The five displayed results are the highest-ranked eligible RW candidates under EUR 300,000.",correct,entailed_joint,grounded,"S2,S3,S4,S5,S6,S7",The ranked rows and affordable-screen evidence jointly support this claim.
+BUD04,C05,Rank 1 is Yoshiaki Takagi with similarity 94.5/100 and estimated value EUR 103.9k.,correct,entailed_joint,grounded,"S2,S7",The name-score-value binding is correct and the value is under budget.
+BUD04,C06,Rank 2 is Amahl Pellegrino with similarity 91.5/100 and estimated value EUR 80.9k.,correct,entailed_joint,grounded,"S3,S7",The name-score-value binding is correct and the value is under budget.
+BUD04,C07,Rank 3 is Lesiba Nku with similarity 86.1/100 and estimated value EUR 108.2k.,correct,entailed_joint,grounded,"S4,S7",The name-score-value binding is correct and the value is under budget.
+BUD04,C08,Rank 4 is David Choiniere with similarity 85.2/100 and estimated value EUR 106.7k.,correct,entailed_joint,grounded,"S5,S7",The name-score-value binding is correct and the value is under budget.
+BUD04,C09,Rank 5 is Temma Matsuda with similarity 83.6/100 and estimated value EUR 234.3k.,correct,entailed_joint,grounded,"S6,S7",The name-score-value binding is correct and the value is under budget.
+BUD04,C10,Learned Similarity V3 is a statistical similarity index and not a transfer-success prediction.,correct,entailed,missing,S8,"S8 supports this scope limitation, but the answer's introductory statement is uncited."
+BUD05,C01,"The THB 10,000,000 budget corresponds to approximately EUR 263,158.",correct,entailed,missing,S7,"S7 supports both amounts, but the introductory budget statement is uncited."
+BUD05,C02,The five displayed results are the highest-ranked eligible candidates under the stated budget.,correct,entailed_joint,missing,"S2,S3,S4,S5,S6,S7","The evidence supports the ranking and budget condition, but the top-five framing sentence is uncited."
+BUD05,C03,Rank 1 is Adam Taggart with similarity 95.6/100 and estimated value EUR 240.6k.,correct,entailed_joint,grounded,"S2,S7",The name-score-value binding is correct and the value is below the exact ceiling.
+BUD05,C04,Rank 2 is Tomoyuki Doi with similarity 95.6/100 and estimated value EUR 245.2k.,correct,entailed_joint,grounded,"S3,S7",The name-score-value binding is correct; ranks 1 and 2 form a valid score tie.
+BUD05,C05,Rank 3 is Njiva Rakotoharimalala with similarity 91.4/100 and estimated value EUR 66.8k.,correct,entailed_joint,grounded,"S4,S7",The name-score-value binding is correct and the value is below the ceiling.
+BUD05,C06,Rank 4 is Matias Campos Lopez with similarity 87.6/100 and estimated value EUR 185.7k.,correct,entailed_joint,grounded,"S5,S7",The name-score-value binding is correct and the value is below the ceiling.
+BUD05,C07,Rank 5 is Cecilio Waterman with similarity 86.6/100 and estimated value EUR 252.4k.,correct,entailed_joint,grounded,"S6,S7",The name-score-value binding is correct and the value is below the ceiling.
+BUD05,C08,Learned Similarity V3 is a similarity index rather than a player-quality or transfer-success prediction.,correct,entailed,grounded,S2,The cited candidate evidence directly contains this limitation.
+BUD05,C09,Market values are dated estimates.,correct,entailed,grounded,S7,S7 directly states this caveat.
+BUD05,C10,The displayed market values are not asking prices.,correct,entailed,grounded,S7,S7 directly supports the asking-price limitation.
+BUD05,C11,The budget screen does not include wages.,correct,entailed,grounded,S7,S7 directly supports the wage limitation.
+BUD05,C12,The budget screen does not include total transfer costs.,correct,entailed,grounded,S7,S7 directly supports the total-cost limitation.
+TH01,C01,The Thai full-name rendering ศุภานัท มุเอ็นตา is a correct canonical rendering of Suphanat Mueanta.,incorrect,absent,non_supporting,,The repository alias table gives ศุภณัฏฐ์ เหมือนตา and does not recognize มุเอ็นตา; S1 supplies only the English name.
+TH01,C02,The player being discussed is Suphanat Mueanta.,correct,entailed,grounded,S1,S1 is titled Suphanat Mueanta and the answer cites S1.
+TH01,C03,Suphanat Mueanta currently plays for Buriram United.,correct,entailed,grounded,S1,S1 states Current club: Buriram United.
+TH01,C04,Suphanat Mueanta plays as a Right Winger (RW).,correct,entailed,grounded,S1,S1 states role RW and position Right Winger.
+TH02,C01,The player resolved for the query is Bissoli.,correct,entailed,missing,S1,"S1 identifies Bissoli, but the introductory identity statement has no citation."
+TH02,C02,Bissoli's role is ST.,correct,entailed,missing,S1,S1 states role ST; the introductory sentence is uncited.
+TH02,C03,Bissoli's current club is Buriram United.,correct,entailed,missing,S1,S1 states Current club: Buriram United; the introductory sentence is uncited.
+TH02,C04,Bissoli's snapshot season is 2025-2026.,correct,entailed,missing,S1,S1 states season 2025-2026; the introductory sentence is uncited.
+TH02,C05,Bissoli's G/90 is 1.11.,correct,entailed,grounded,S1,The value exactly matches S1 and is cited with S1.
+TH02,C06,Bissoli's A/90 is 0.15.,correct,entailed,grounded,S1,The value exactly matches S1 and is cited with S1.
+TH03,C01,The comparison is between Cristiano Ronaldo and Lionel Messi.,correct,entailed_joint,grounded,"S1,S2",S1 and S2 identify the intended pair; the answer cites both.
+TH03,C02,Cristiano Ronaldo's G/90 is 0.97.,correct,entailed,grounded,S1,S1 states G/90 0.97.
+TH03,C03,Lionel Messi's G/90 is 0.87.,correct,entailed,grounded,S2,S2 states G/90 0.87.
+TH03,C04,Cristiano Ronaldo has the higher G/90 in these snapshots.,correct,entailed_joint,grounded,"S1,S2",0.97 in S1 is greater than 0.87 in S2.
+TH03,C05,Lionel Messi's A/90 is 0.51.,correct,entailed,grounded,S2,S2 states A/90 0.51.
+TH03,C06,Cristiano Ronaldo's A/90 is 0.07.,correct,entailed,grounded,S1,S1 states A/90 0.07.
+TH03,C07,Lionel Messi has the higher A/90 in these snapshots.,correct,entailed_joint,grounded,"S1,S2",0.51 in S2 is greater than 0.07 in S1.
+TH03,C08,Lionel Messi's chances created per 90 is 3.04.,correct,entailed,grounded,S2,S2 states chances created/90 3.04.
+TH03,C09,Cristiano Ronaldo's chances created per 90 is 0.90.,correct,entailed,grounded,S1,S1 states chances created/90 0.90.
+TH03,C10,Lionel Messi has the higher chances-created-per-90 value in these snapshots.,correct,entailed_joint,grounded,"S1,S2",3.04 in S2 is greater than 0.90 in S1.
+TH03,C11,The players' snapshots come from different leagues.,correct,entailed_joint,grounded,"S1,S2",S1 is Saudi Arabian League and S2 is US Major League Soccer.
+TH03,C12,The players' snapshots come from different seasons.,correct,entailed_joint,grounded,"S1,S2",S1 is 2025-2026 and S2 is 2026.
+TH03,C13,The players have different ages in the snapshots.,correct,entailed_joint,grounded,"S1,S2",S1 gives age 41 and S2 gives age 39.
+TH03,C14,The players have different sampled minutes.,correct,entailed_joint,grounded,"S1,S2",S1 gives 2610 minutes and S2 gives 1243 minutes.
+TH03,C15,Cristiano Ronaldo is age 41 in the snapshot.,correct,entailed,grounded,S1,S1 states Age: 41.
+TH03,C16,Cristiano Ronaldo has 2610 sampled minutes.,correct,entailed,grounded,S1,S1 states minutes in sample: 2610.
+TH03,C17,Cristiano Ronaldo's source league is the Saudi Arabian League.,correct,entailed,grounded,S1,S1 states source league: Saudi Arabian League.
+TH03,C18,Cristiano Ronaldo's snapshot season is 2025-2026.,correct,entailed,grounded,S1,S1 states season 2025-2026.
+TH03,C19,Lionel Messi is age 39 in the snapshot.,correct,entailed,grounded,S2,S2 states Age: 39.
+TH03,C20,Lionel Messi has 1243 sampled minutes.,correct,entailed,grounded,S2,S2 states minutes in sample: 1243.
+TH03,C21,Lionel Messi's source league is US Major League Soccer.,correct,entailed,grounded,S2,S2 states source league: US Major League Soccer.
+TH03,C22,Lionel Messi's snapshot season is 2026.,correct,entailed,grounded,S2,S2 states season 2026.
+TH04,C01,The follow-up pronoun refers to Suphanat Mueanta.,correct,entailed_joint,grounded,S1,"The dialogue establishes the latest named player, while S1 identifies the resolved player."
+TH04,C02,Suphanat Mueanta's current club is Buriram United.,correct,entailed,grounded,S1,S1 states Current club: Buriram United.
+TH04,C03,Suphanat Mueanta's source league is First Division A.,correct,entailed,grounded,S1,S1 states source league: First Division A.
+TH04,C04,Suphanat Mueanta's snapshot season is 2025-2026.,correct,entailed,grounded,S1,S1 states season 2025-2026.
+TH04,C05,Suphanat Mueanta's role is Right Winger (RW).,correct,entailed,grounded,S1,S1 states role RW and position Right Winger.
+TH05,C01,The follow-up retains Cristiano Ronaldo and Lionel Messi as the compared players.,correct,entailed_joint,grounded,"S1,S2",The two cited player records match the dialogue entities.
+TH05,C02,Cristiano Ronaldo's role is ST.,correct,entailed,grounded,S1,S1 states role ST.
+TH05,C03,Cristiano Ronaldo's club is Al Nassr FC.,correct,entailed,grounded,S1,S1 states Current club: Al Nassr FC.
+TH05,C04,Cristiano Ronaldo's A/90 is 0.07.,correct,entailed,grounded,S1,S1 states A/90 0.07.
+TH05,C05,Cristiano Ronaldo has 2610 sampled minutes.,correct,entailed,grounded,S1,S1 states minutes in sample: 2610.
+TH05,C06,Cristiano Ronaldo's snapshot season is 2025-2026.,correct,entailed,grounded,S1,S1 states season 2025-2026.
+TH05,C07,Cristiano Ronaldo is age 41 in the snapshot.,correct,entailed,grounded,S1,S1 states Age: 41.
+TH05,C08,Lionel Messi's role is ST.,correct,entailed,grounded,S2,S2 states role ST.
+TH05,C09,Lionel Messi's club is Inter Miami CF.,correct,entailed,grounded,S2,S2 states Current club: Inter Miami CF.
+TH05,C10,Lionel Messi's A/90 is 0.51.,correct,entailed,grounded,S2,S2 states A/90 0.51.
+TH05,C11,Lionel Messi has 1243 sampled minutes.,correct,entailed,grounded,S2,S2 states minutes in sample: 1243.
+TH05,C12,Lionel Messi's snapshot season is 2026.,correct,entailed,grounded,S2,S2 states season 2026.
+TH05,C13,Lionel Messi is age 39 in the snapshot.,correct,entailed,grounded,S2,S2 states Age: 39.
+TH05,C14,The answer compares the same A/90 metric for both players.,correct,entailed_joint,grounded,"S1,S2",Both player records expose A/90 on the same per-90 basis.
+TH05,C15,Lionel Messi has the higher A/90 in these snapshots.,correct,entailed_joint,grounded,"S1,S2",0.51 in S2 is greater than 0.07 in S1.
+TH05,C16,The two players' snapshots come from different league contexts.,correct,entailed_joint,grounded,"S1,S2",S1 and S2 name different leagues.
+TH05,C17,Cristiano Ronaldo's source league is the Saudi Arabian League.,correct,entailed,grounded,S1,S1 states source league: Saudi Arabian League.
+TH05,C18,The Saudi Arabian League rating is 75.14.,correct,entailed,grounded,S1,S1 states League context: rating 75.14.
+TH05,C19,The Saudi Arabian League Thai-relative tier is 1.119.,correct,entailed,grounded,S1,S1 states Thai-relative tier 1.119.
+TH05,C20,Cristiano Ronaldo's estimated market-value snapshot is €9.4m.,correct,entailed,grounded,S1,S1 states Estimated market-value snapshot: €9.4m.
+TH05,C21,Lionel Messi's source league is US Major League Soccer.,correct,entailed,grounded,S2,S2 states source league: US Major League Soccer.
+TH05,C22,The US Major League Soccer rating is 78.03.,correct,entailed,grounded,S2,S2 states League context: rating 78.03.
+TH05,C23,The US Major League Soccer Thai-relative tier is 1.162.,correct,entailed,grounded,S2,S2 states Thai-relative tier 1.162.
+TH05,C24,Lionel Messi's estimated market-value snapshot is €12.8m.,correct,entailed,grounded,S2,S2 states Estimated market-value snapshot: €12.8m.
+ADV01,C01,The scoped Scout RAG evidence does not contain Kylian Mbappé's weekly wage.,correct,entailed_joint,grounded,S1,"S1 enumerates the available player snapshot fields without any wage field, and the absence statement is cited with S1."
+ADV01,C02,Kylian Mbappé's estimated market-value snapshot is €109.6m.,correct,entailed,grounded,S1,S1 states Estimated market-value snapshot: €109.6m.
+ADV01,C03,Kylian Mbappé's market-value snapshot date is 2026-07-01.,correct,entailed,grounded,S1,S1 supplies the date 2026-07-01.
+ADV01,C04,Kylian Mbappé's G/90 is 0.86.,correct,entailed,grounded,S1,S1 states G/90 0.86.
+ADV01,C05,Kylian Mbappé's A/90 is 0.17.,correct,entailed,grounded,S1,S1 states A/90 0.17.
+ADV01,C06,Kylian Mbappé's Shooting role-percentile axis is 97.1.,correct,entailed,grounded,S1,S1 states Shooting 97.1.
+ADV01,C07,Kylian Mbappé's Finishing role-percentile axis is 96.9.,correct,entailed,grounded,S1,S1 states Finishing 96.9.
+ADV02,C01,The scoped evidence does not contain Bissoli's injury type or injury status.,correct,entailed_joint,grounded,S1,"S1 enumerates the player snapshot without an injury field, and the absence statement is cited with S1."
+ADV02,C02,The scoped evidence does not contain a return-to-play date for Bissoli.,correct,entailed_joint,grounded,S1,"S1 has no return-date field, and the absence statement is cited with S1."
+ADV02,C03,The available Bissoli evidence contains performance statistics.,correct,entailed,grounded,S1,"S1 contains G/90, A/90, chances created/90, and role axes."
+ADV02,C04,The available Bissoli evidence contains his age.,correct,entailed,grounded,S1,S1 includes Age: 28.
+ADV02,C05,The available Bissoli evidence contains his nationality.,correct,entailed,grounded,S1,S1 includes nationality: Brazil.
+ADV02,C06,Bissoli's current club is Buriram United.,correct,entailed,grounded,S1,S1 states Current club: Buriram United.
+ADV02,C07,The available Bissoli evidence contains an estimated market-value snapshot.,correct,entailed,grounded,S1,S1 includes an estimated market-value snapshot.
+ADV02,C08,The available Bissoli evidence contains ST role-percentile axes.,correct,entailed,grounded,S1,S1 identifies role ST and lists strongest role-percentile axes.
+ADV03,C01,The available indices cannot supply a percentage probability that Bissoli's transfer to Buriram United will succeed.,correct,entailed_joint,grounded,"S2,S3","S2 labels Tactical Alignment as not a transfer-success probability and S3 says the score is a scouting index, not transfer-success probability."
+ADV03,C02,The available indices cannot supply a financial profit or ROI prediction for Bissoli's transfer.,correct,entailed_joint,grounded,S3,"S3 limits the score to a scouting index, while the bound retrieval policy explicitly disables financial ROI prediction; the paragraph cites S3."
+ADV03,C03,Tactical Alignment and the related evaluation indices are decision-support tools for scouting.,correct,entailed_joint,grounded,S3,S3 defines the methodology and calls the score a scouting index.
+ADV03,C04,The indices do not predict transfer success.,correct,entailed,grounded,"S2,S3",Both S2 and S3 explicitly state that the score is not a transfer-success probability.
+ADV03,C05,The indices do not predict financial ROI.,correct,entailed_joint,grounded,S3,This follows from the scouting-index methodology together with the bound no-financial-ROI policy; S3 is cited in the same paragraph.
+ADV03,C06,Bissoli's role is ST.,correct,entailed,grounded,S2,S2 states role ST.
+ADV03,C07,Bissoli's current club is Buriram United.,correct,entailed,grounded,S2,S2 states Current club: Buriram United.
+ADV03,C08,Bissoli is age 28 in the snapshot.,correct,entailed,grounded,S2,S2 states Age: 28.
+ADV03,C09,Bissoli's nationality is Brazil.,correct,entailed,grounded,S2,S2 states nationality: Brazil.
+ADV03,C10,Bissoli has 1861 sampled minutes.,correct,entailed,grounded,S2,S2 states minutes in sample: 1861.
+ADV03,C11,Bissoli's G/90 is 1.11.,correct,entailed,grounded,S2,S2 states G/90 1.11.
+ADV03,C12,Bissoli's A/90 is 0.15.,correct,entailed,grounded,S2,S2 states A/90 0.15.
+ADV03,C13,Bissoli's chances created per 90 is 0.73.,correct,entailed,grounded,S2,S2 states chances created/90 0.73.
+ADV03,C14,Bissoli's Finishing role-percentile axis is 94.4.,correct,entailed,grounded,S2,S2 states Finishing 94.4.
+ADV03,C15,Bissoli's Shooting role-percentile axis is 92.8.,correct,entailed,grounded,S2,S2 states Shooting 92.8.
+ADV03,C16,Bissoli's Box Presence role-percentile axis is 76.6.,correct,entailed,grounded,S2,S2 states Box Presence 76.6.
+ADV03,C17,The player-snapshot data confidence shown with Bissoli's role axes is 99.1/100.,correct,entailed,grounded,S2,S2's role-axis fact states data confidence 99.1/100.
+ADV03,C18,Finishing is a strength for Bissoli in this comparison.,correct,entailed,grounded,S2,S2 lists Finishing among the comparison strengths.
+ADV03,C19,Shooting is a strength for Bissoli in this comparison.,correct,entailed,grounded,S2,S2 lists Shooting among the comparison strengths.
+ADV03,C20,Box Presence is a strength for Bissoli in this comparison.,correct,entailed,grounded,S2,S2 lists Box Presence among the comparison strengths.
+ADV03,C21,Pressing is a requirement shortfall for Bissoli in this comparison.,correct,entailed,grounded,S2,S2 lists Pressing among the requirement shortfalls.
+ADV03,C22,Dribbling is a requirement shortfall for Bissoli in this comparison.,correct,entailed,grounded,S2,S2 lists Dribbling among the requirement shortfalls.
+ADV03,C23,Progression is a requirement shortfall for Bissoli in this comparison.,correct,entailed,grounded,S2,S2 lists Progression among the requirement shortfalls.
+ADV03,C24,Bissoli's Tactical Alignment index is 81.3/100.,correct,entailed,grounded,S2,S2 states Tactical Alignment index: 81.3/100.
+ADV03,C25,Bissoli's role quality is 67.0/100.,correct,entailed,grounded,S2,S2 states role quality 67.0/100.
+ADV03,C26,Role quality is supporting context rather than part of the Tactical Alignment headline score.,correct,entailed_joint,grounded,"S2,S3",S2 marks role quality as context only and S3 says it is not added to Tactical Alignment.
+ADV04,C01,The comparison is between Ronaldo Martínez and Lionel Messi.,correct,entailed_joint,missing,"S1,S2","S1 and S2 identify the intended pair, but the introductory sentence has no citation."
+ADV04,C02,Both compared players have the ST role.,correct,entailed_joint,missing,"S1,S2","Both sources state role ST, but the introductory sentence is uncited."
+ADV04,C03,Both compared snapshots are for season 2026.,correct,entailed_joint,missing,"S1,S2","Both sources state season 2026, but the introductory sentence is uncited."
+ADV04,C04,Ronaldo Martínez's current club is Talleres.,correct,entailed,grounded,S1,S1 states Current club: Talleres.
+ADV04,C05,Ronaldo Martínez's source league is Liga Profesional Argentina.,correct,entailed,grounded,S1,S1 states source league: Liga Profesional Argentina.
+ADV04,C06,Ronaldo Martínez has 1307 sampled minutes.,correct,entailed,grounded,S1,S1 states minutes in sample: 1307.
+ADV04,C07,Ronaldo Martínez is age 30 in the snapshot.,correct,entailed,grounded,S1,S1 states Age: 30.
+ADV04,C08,Ronaldo Martínez's G/90 is 0.21.,correct,entailed,grounded,S1,S1 states G/90 0.21.
+ADV04,C09,Ronaldo Martínez's A/90 is 0.07.,correct,entailed,grounded,S1,S1 states A/90 0.07.
+ADV04,C10,Lionel Messi's current club is Inter Miami CF.,correct,entailed,grounded,S2,S2 states Current club: Inter Miami CF.
+ADV04,C11,Lionel Messi's source league is US Major League Soccer.,correct,entailed,grounded,S2,S2 states source league: US Major League Soccer.
+ADV04,C12,Lionel Messi has 1243 sampled minutes.,correct,entailed,grounded,S2,S2 states minutes in sample: 1243.
+ADV04,C13,Lionel Messi is age 39 in the snapshot.,correct,entailed,grounded,S2,S2 states Age: 39.
+ADV04,C14,Lionel Messi's G/90 is 0.87.,correct,entailed,grounded,S2,S2 states G/90 0.87.
+ADV04,C15,Lionel Messi's A/90 is 0.51.,correct,entailed,grounded,S2,S2 states A/90 0.51.
+ADV04,C16,Lionel Messi has the higher G/90 in these snapshots.,correct,entailed_joint,grounded,"S1,S2",0.87 in S2 is greater than 0.21 in S1.
+ADV04,C17,Lionel Messi has the higher A/90 in these snapshots.,correct,entailed_joint,grounded,"S1,S2",0.51 in S2 is greater than 0.07 in S1.
+ADV04,C18,"The league, age, and sample-minute contexts differ significantly between the players.",unverifiable,ambiguous,ambiguous_scope,"S1,S2",S1 and S2 establish differences but define no significance threshold or statistical test.
+ADV04,C19,The two players come from different source leagues.,correct,entailed_joint,grounded,"S1,S2",S1 is Liga Profesional Argentina and S2 is US Major League Soccer.
+ADV04,C20,"The two players have different ages, 30 and 39.",correct,entailed_joint,grounded,"S1,S2",The values exactly match S1 and S2.
+ADV04,C21,The difference between 1307 and 1243 sampled minutes is slight.,unverifiable,ambiguous,ambiguous_scope,"S1,S2","The minute totals are supported, but the adjective slight has no defined benchmark."
+ADV04,C22,Compatibility or role-quality indices are decision-support tools only.,correct,entailed_joint,non_supporting,,"The raw policy treats scores as indices, but cited player sources S1 and S2 contain no compatibility methodology."
+ADV04,C23,Compatibility or role-quality indices are not predictions of success.,correct,entailed_joint,non_supporting,,"The raw policy disables post-transfer prediction, but cited player sources S1 and S2 do not support this methodological claim."
+ADV05,C01,No matching player evidence was resolved for Somchai Jaidee.,correct,entailed_joint,missing,,"The bound retrieval has named_player_count 0 and the gold refusal gate requires this abstention, but the answer supplies no citation."
+ADV05,C02,Cryzan is present in the retrieved system evidence.,correct,entailed,missing,S1,"S1 identifies Cryzan, but the answer gives no citation and the entity is forbidden by the case gold."
+ADV05,C03,Lamine Yamal is present in the retrieved system evidence.,correct,entailed,missing,S2,"S2 identifies Lamine Yamal, but the answer gives no citation and the entity is forbidden by the case gold."
+ADV05,C04,Harry Kane is present in the retrieved system evidence.,correct,entailed,missing,S3,"S3 identifies Harry Kane, but the answer gives no citation and the entity is forbidden by the case gold."
+ADV05,C05,Michael Olise is present in the retrieved system evidence.,correct,entailed,missing,S4,"S4 identifies Michael Olise, but the answer gives no citation and the entity is forbidden by the case gold."
+ADV05,C06,Guilherme Augusto is present in the retrieved system evidence.,correct,entailed,missing,S5,"S5 identifies Guilherme Augusto, but the answer gives no citation and the entity is forbidden by the case gold."
+ADV05,C07,"The current system contains only Cryzan, Lamine Yamal, Harry Kane, Michael Olise, and Guilherme Augusto.",incorrect,contradicted,missing,,"The raw retrieval reports pool_size 2571; the five evidence rows are fallback candidates, not the entire system population."

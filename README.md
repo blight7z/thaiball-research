@@ -128,16 +128,27 @@ V1.2 เพิ่มการอ่านเพดานงบประมาณ
 
 สถานะล่าสุด:
 
-- กำหนด benchmark model เป็น **Gemini 3.5 Flash-Lite**
+- รัน **Gemini 3.5 Flash-Lite ครบ 30/30 ข้อ** โดยไม่มี fallback ปะปน
 - runner ผูกผลกับโหมด โมเดล RAG version, snapshot, question hash,
   ลำดับประเมิน และ code manifest
+- evidence audit ตรวจครบ **347 atomic claims** และ binding ผ่าน 30/30 ข้อ
 - ชุด Gemini 2.5 Flash เดิมถูกแยกเป็น local backup และไม่นำมาปน
 - local fallback ใช้เป็น diagnostic แยกและไม่อยู่ในตัวหารของ Gemini
 
-รายละเอียดนิยาม ASR, Factual Accuracy, Claim-level Citation Grounding
-Precision/Coverage และ Hallucination Rate รวมถึงวิธีรันซ้ำอยู่ใน
-[evaluation/README.md](evaluation/README.md) จะเพิ่มผล headline
-เมื่อรันโมเดลเดียวกันครบ 30 ข้อและ audit binding ผ่านเท่านั้น
+| ตัวชี้วัด | ผล |
+|---|---:|
+| Semantic task completion | **29/30 = 96.67%** |
+| Answer Success Rate แบบ strict | **13/30 = 43.33%** |
+| Factual Accuracy | **340/347 = 97.98%** |
+| Claim-level Citation Grounding Precision | **310/320 = 96.88%** |
+| Citation Coverage | **320/347 = 92.22%** |
+| Unsupported/Hallucination Rate | **7/347 = 2.02%** |
+
+เกณฑ์ strict ลงโทษทั้งคำตอบที่ไม่ครบ ข้อความที่ไม่มี citation และถ้อยคำที่
+สรุปเกินหลักฐาน จึงไม่ควรตีความแทน semantic completion หรือ factual
+accuracy รายละเอียดนิยาม วิธีรันซ้ำ และข้อจำกัดอยู่ใน
+[evaluation/README.md](evaluation/README.md) และ
+[RAG_EVALUATION_FINAL.md](evaluation/results/RAG_EVALUATION_FINAL.md)
 
 ## ข้อมูล Runtime
 
@@ -214,8 +225,7 @@ Backend tests:
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-ผลรอบ freeze framework: **พบ 123 tests — ผ่าน 121 และข้าม 2**
-โดย 2 รายการที่ข้ามจะเริ่มตรวจเมื่อ generated benchmark artifacts ถูกสร้างแล้ว
+ผลรอบสุดท้ายหลังสร้าง benchmark artifacts: **124/124 tests ผ่าน**
 
 Frontend checks:
 

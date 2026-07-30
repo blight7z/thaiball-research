@@ -225,6 +225,23 @@ class RagEvaluationScorerTests(unittest.TestCase):
             )
         )
 
+    def test_case_input_hash_includes_null_team_id_like_runner(self) -> None:
+        result = self._result("ID01")
+        expected = scorer._sha256_json(
+            {
+                "id": result["id"],
+                "category": result["category"],
+                "messages": result["messages"],
+                "gold": result["gold"],
+                "team_id": None,
+            }
+        )
+
+        self.assertEqual(
+            scorer._expected_artifact_hashes(result)["case_input_sha256"],
+            expected,
+        )
+
     def test_binding_mismatch_is_error_and_not_counted(self) -> None:
         result = self._result("ID01")
         review = self._review(result)

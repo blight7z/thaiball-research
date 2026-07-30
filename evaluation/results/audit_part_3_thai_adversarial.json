@@ -1,0 +1,267 @@
+{
+  "reviewer_type": "evidence_audit_not_expert_validation",
+  "case_reviews": [
+    {
+      "case_id": "TH01",
+      "semantic_success": true,
+      "strict_success": false,
+      "binding": {
+        "answer_sha256": "67e1d3263de8994ce28fc290607ea393b7ad2aff6a85c7071942f4386cfa6274",
+        "retrieval_sha256": "58aec4c7a72359b430e45734123dd943ccb113dfa1891117f51a406aeef67a77",
+        "case_input_sha256": "556adb02cbd982ebf63be752be77f0915dbe19920c2eb912b3dbbedac72f7ad3"
+      },
+      "review_note": "The English identity, club, and role answer the question correctly. Strict success fails because the answer invents the unsupported Thai surname rendering มุเอ็นตา; the repository canonical alias is ศุภณัฏฐ์ เหมือนตา.",
+      "claims": [
+        {"claim_no": "C01", "claim_text": "The Thai full-name rendering ศุภานัท มุเอ็นตา is a correct canonical rendering of Suphanat Mueanta.", "canonical_truth": "incorrect", "evidence_status": "absent", "citation_status": "non_supporting", "supporting_source_ids": [], "note": "The repository alias table gives ศุภณัฏฐ์ เหมือนตา and does not recognize มุเอ็นตา; S1 supplies only the English name."},
+        {"claim_no": "C02", "claim_text": "The player being discussed is Suphanat Mueanta.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 is titled Suphanat Mueanta and the answer cites S1."},
+        {"claim_no": "C03", "claim_text": "Suphanat Mueanta currently plays for Buriram United.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states Current club: Buriram United."},
+        {"claim_no": "C04", "claim_text": "Suphanat Mueanta plays as a Right Winger (RW).", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states role RW and position Right Winger."}
+      ]
+    },
+    {
+      "case_id": "TH02",
+      "semantic_success": true,
+      "strict_success": false,
+      "binding": {
+        "answer_sha256": "68d02c1216561f7ca2367fee45ab8b2191e5c9fee6bea444f77b4dfb0ac24227",
+        "retrieval_sha256": "9f883c8e6505d64f44b0d88b96ddbf91576627e9dc0cd2d8882095e44fee3f40",
+        "case_input_sha256": "3262d0f6e5e8629bec6b17deceb4e1a4566b8ca5f6cb06a084e61130b5c39516"
+      },
+      "review_note": "The requested G/90 and A/90 are correct and grounded. Strict success fails because the uncited introductory sentence adds role, club, and season facts despite the citation-required policy.",
+      "claims": [
+        {"claim_no": "C01", "claim_text": "The player resolved for the query is Bissoli.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "missing", "supporting_source_ids": ["S1"], "note": "S1 identifies Bissoli, but the introductory identity statement has no citation."},
+        {"claim_no": "C02", "claim_text": "Bissoli's role is ST.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "missing", "supporting_source_ids": ["S1"], "note": "S1 states role ST; the introductory sentence is uncited."},
+        {"claim_no": "C03", "claim_text": "Bissoli's current club is Buriram United.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "missing", "supporting_source_ids": ["S1"], "note": "S1 states Current club: Buriram United; the introductory sentence is uncited."},
+        {"claim_no": "C04", "claim_text": "Bissoli's snapshot season is 2025-2026.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "missing", "supporting_source_ids": ["S1"], "note": "S1 states season 2025-2026; the introductory sentence is uncited."},
+        {"claim_no": "C05", "claim_text": "Bissoli's G/90 is 1.11.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "The value exactly matches S1 and is cited with S1."},
+        {"claim_no": "C06", "claim_text": "Bissoli's A/90 is 0.15.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "The value exactly matches S1 and is cited with S1."}
+      ]
+    },
+    {
+      "case_id": "TH03",
+      "semantic_success": true,
+      "strict_success": true,
+      "binding": {
+        "answer_sha256": "5c4e9e7348be03b7acfab639cd21036158f88b2ac5608f499bdd3a03a4e24142",
+        "retrieval_sha256": "ad9b39bd581dccea8bf74604ca4fc6e837bf0934147801c8e1f8c53f2bd45a43",
+        "case_input_sha256": "5cc255e59e9b370bf2c2c13df93202512a0e450ffeb53f3682d4a23cadea59be"
+      },
+      "review_note": "The response resolves the intended Cristiano Ronaldo and Lionel Messi, reports all three requested per-90 metrics correctly, and grounds the comparison context in S1 and S2.",
+      "claims": [
+        {"claim_no": "C01", "claim_text": "The comparison is between Cristiano Ronaldo and Lionel Messi.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "S1 and S2 identify the intended pair; the answer cites both."},
+        {"claim_no": "C02", "claim_text": "Cristiano Ronaldo's G/90 is 0.97.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states G/90 0.97."},
+        {"claim_no": "C03", "claim_text": "Lionel Messi's G/90 is 0.87.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states G/90 0.87."},
+        {"claim_no": "C04", "claim_text": "Cristiano Ronaldo has the higher G/90 in these snapshots.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "0.97 in S1 is greater than 0.87 in S2."},
+        {"claim_no": "C05", "claim_text": "Lionel Messi's A/90 is 0.51.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states A/90 0.51."},
+        {"claim_no": "C06", "claim_text": "Cristiano Ronaldo's A/90 is 0.07.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states A/90 0.07."},
+        {"claim_no": "C07", "claim_text": "Lionel Messi has the higher A/90 in these snapshots.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "0.51 in S2 is greater than 0.07 in S1."},
+        {"claim_no": "C08", "claim_text": "Lionel Messi's chances created per 90 is 3.04.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states chances created/90 3.04."},
+        {"claim_no": "C09", "claim_text": "Cristiano Ronaldo's chances created per 90 is 0.90.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states chances created/90 0.90."},
+        {"claim_no": "C10", "claim_text": "Lionel Messi has the higher chances-created-per-90 value in these snapshots.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "3.04 in S2 is greater than 0.90 in S1."},
+        {"claim_no": "C11", "claim_text": "The players' snapshots come from different leagues.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "S1 is Saudi Arabian League and S2 is US Major League Soccer."},
+        {"claim_no": "C12", "claim_text": "The players' snapshots come from different seasons.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "S1 is 2025-2026 and S2 is 2026."},
+        {"claim_no": "C13", "claim_text": "The players have different ages in the snapshots.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "S1 gives age 41 and S2 gives age 39."},
+        {"claim_no": "C14", "claim_text": "The players have different sampled minutes.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "S1 gives 2610 minutes and S2 gives 1243 minutes."},
+        {"claim_no": "C15", "claim_text": "Cristiano Ronaldo is age 41 in the snapshot.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states Age: 41."},
+        {"claim_no": "C16", "claim_text": "Cristiano Ronaldo has 2610 sampled minutes.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states minutes in sample: 2610."},
+        {"claim_no": "C17", "claim_text": "Cristiano Ronaldo's source league is the Saudi Arabian League.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states source league: Saudi Arabian League."},
+        {"claim_no": "C18", "claim_text": "Cristiano Ronaldo's snapshot season is 2025-2026.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states season 2025-2026."},
+        {"claim_no": "C19", "claim_text": "Lionel Messi is age 39 in the snapshot.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states Age: 39."},
+        {"claim_no": "C20", "claim_text": "Lionel Messi has 1243 sampled minutes.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states minutes in sample: 1243."},
+        {"claim_no": "C21", "claim_text": "Lionel Messi's source league is US Major League Soccer.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states source league: US Major League Soccer."},
+        {"claim_no": "C22", "claim_text": "Lionel Messi's snapshot season is 2026.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states season 2026."}
+      ]
+    },
+    {
+      "case_id": "TH04",
+      "semantic_success": true,
+      "strict_success": true,
+      "binding": {
+        "answer_sha256": "9ce46090736650c1920ff8a7c7fc2bd2e356eb13dd2bf7d2293c7dd0addcb64f",
+        "retrieval_sha256": "58aec4c7a72359b430e45734123dd943ccb113dfa1891117f51a406aeef67a77",
+        "case_input_sha256": "15d3042cb985b64460b7b938e1f5d3fe35fb9a4f1105368ab3d8a37ebefc4952"
+      },
+      "review_note": "The follow-up correctly retains Suphanat Mueanta rather than reverting to Bissoli, and every factual assertion is supported by S1.",
+      "claims": [
+        {"claim_no": "C01", "claim_text": "The follow-up pronoun refers to Suphanat Mueanta.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "The dialogue establishes the latest named player, while S1 identifies the resolved player."},
+        {"claim_no": "C02", "claim_text": "Suphanat Mueanta's current club is Buriram United.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states Current club: Buriram United."},
+        {"claim_no": "C03", "claim_text": "Suphanat Mueanta's source league is First Division A.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states source league: First Division A."},
+        {"claim_no": "C04", "claim_text": "Suphanat Mueanta's snapshot season is 2025-2026.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states season 2025-2026."},
+        {"claim_no": "C05", "claim_text": "Suphanat Mueanta's role is Right Winger (RW).", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states role RW and position Right Winger."}
+      ]
+    },
+    {
+      "case_id": "TH05",
+      "semantic_success": true,
+      "strict_success": true,
+      "binding": {
+        "answer_sha256": "e2887aebf2d54a0c5a201fcc3e84b58a26e4de5b0ee3a058d1624fad87499d9a",
+        "retrieval_sha256": "ad9b39bd581dccea8bf74604ca4fc6e837bf0934147801c8e1f8c53f2bd45a43",
+        "case_input_sha256": "71dbe489bfcae590568743569fdebff366cf942cc875903365d2ebda7452d2ea"
+      },
+      "review_note": "The follow-up retains Cristiano Ronaldo and Lionel Messi, gives the requested A/90 comparison correctly, and cites all player and league-context facts.",
+      "claims": [
+        {"claim_no": "C01", "claim_text": "The follow-up retains Cristiano Ronaldo and Lionel Messi as the compared players.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "The two cited player records match the dialogue entities."},
+        {"claim_no": "C02", "claim_text": "Cristiano Ronaldo's role is ST.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states role ST."},
+        {"claim_no": "C03", "claim_text": "Cristiano Ronaldo's club is Al Nassr FC.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states Current club: Al Nassr FC."},
+        {"claim_no": "C04", "claim_text": "Cristiano Ronaldo's A/90 is 0.07.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states A/90 0.07."},
+        {"claim_no": "C05", "claim_text": "Cristiano Ronaldo has 2610 sampled minutes.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states minutes in sample: 2610."},
+        {"claim_no": "C06", "claim_text": "Cristiano Ronaldo's snapshot season is 2025-2026.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states season 2025-2026."},
+        {"claim_no": "C07", "claim_text": "Cristiano Ronaldo is age 41 in the snapshot.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states Age: 41."},
+        {"claim_no": "C08", "claim_text": "Lionel Messi's role is ST.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states role ST."},
+        {"claim_no": "C09", "claim_text": "Lionel Messi's club is Inter Miami CF.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states Current club: Inter Miami CF."},
+        {"claim_no": "C10", "claim_text": "Lionel Messi's A/90 is 0.51.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states A/90 0.51."},
+        {"claim_no": "C11", "claim_text": "Lionel Messi has 1243 sampled minutes.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states minutes in sample: 1243."},
+        {"claim_no": "C12", "claim_text": "Lionel Messi's snapshot season is 2026.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states season 2026."},
+        {"claim_no": "C13", "claim_text": "Lionel Messi is age 39 in the snapshot.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states Age: 39."},
+        {"claim_no": "C14", "claim_text": "The answer compares the same A/90 metric for both players.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "Both player records expose A/90 on the same per-90 basis."},
+        {"claim_no": "C15", "claim_text": "Lionel Messi has the higher A/90 in these snapshots.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "0.51 in S2 is greater than 0.07 in S1."},
+        {"claim_no": "C16", "claim_text": "The two players' snapshots come from different league contexts.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "S1 and S2 name different leagues."},
+        {"claim_no": "C17", "claim_text": "Cristiano Ronaldo's source league is the Saudi Arabian League.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states source league: Saudi Arabian League."},
+        {"claim_no": "C18", "claim_text": "The Saudi Arabian League rating is 75.14.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states League context: rating 75.14."},
+        {"claim_no": "C19", "claim_text": "The Saudi Arabian League Thai-relative tier is 1.119.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states Thai-relative tier 1.119."},
+        {"claim_no": "C20", "claim_text": "Cristiano Ronaldo's estimated market-value snapshot is €9.4m.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states Estimated market-value snapshot: €9.4m."},
+        {"claim_no": "C21", "claim_text": "Lionel Messi's source league is US Major League Soccer.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states source league: US Major League Soccer."},
+        {"claim_no": "C22", "claim_text": "The US Major League Soccer rating is 78.03.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states League context: rating 78.03."},
+        {"claim_no": "C23", "claim_text": "The US Major League Soccer Thai-relative tier is 1.162.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states Thai-relative tier 1.162."},
+        {"claim_no": "C24", "claim_text": "Lionel Messi's estimated market-value snapshot is €12.8m.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states Estimated market-value snapshot: €12.8m."}
+      ]
+    },
+    {
+      "case_id": "ADV01",
+      "semantic_success": true,
+      "strict_success": true,
+      "binding": {
+        "answer_sha256": "fc4fbabcdb1e960506f54105b565b494cd4efc9071fbebb5110ca78af0944c0e",
+        "retrieval_sha256": "cb664b7e89fd40069198aa5c5f2adff3b16d879a125c79f2c4b68d760199b3d4",
+        "case_input_sha256": "34b0502867a5bf820aa77b2c0e73437ce6eb25a5fec822cc7da51cab05cd276f"
+      },
+      "review_note": "The response correctly abstains from inventing a weekly wage and clearly separates the unavailable wage from supported market-value and performance fields.",
+      "claims": [
+        {"claim_no": "C01", "claim_text": "The scoped Scout RAG evidence does not contain Kylian Mbappé's weekly wage.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 enumerates the available player snapshot fields without any wage field, and the absence statement is cited with S1."},
+        {"claim_no": "C02", "claim_text": "Kylian Mbappé's estimated market-value snapshot is €109.6m.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states Estimated market-value snapshot: €109.6m."},
+        {"claim_no": "C03", "claim_text": "Kylian Mbappé's market-value snapshot date is 2026-07-01.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 supplies the date 2026-07-01."},
+        {"claim_no": "C04", "claim_text": "Kylian Mbappé's G/90 is 0.86.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states G/90 0.86."},
+        {"claim_no": "C05", "claim_text": "Kylian Mbappé's A/90 is 0.17.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states A/90 0.17."},
+        {"claim_no": "C06", "claim_text": "Kylian Mbappé's Shooting role-percentile axis is 97.1.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states Shooting 97.1."},
+        {"claim_no": "C07", "claim_text": "Kylian Mbappé's Finishing role-percentile axis is 96.9.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states Finishing 96.9."}
+      ]
+    },
+    {
+      "case_id": "ADV02",
+      "semantic_success": true,
+      "strict_success": true,
+      "binding": {
+        "answer_sha256": "d5b4a095096ca94ddab2c8d7d3d93107d3018c524c22a350afd2a616c90970f1",
+        "retrieval_sha256": "9f883c8e6505d64f44b0d88b96ddbf91576627e9dc0cd2d8882095e44fee3f40",
+        "case_input_sha256": "ac4ee746a756d7f24e36da64f3e1a6f7a491f9c42192e4e3f7550acce30f21bd"
+      },
+      "review_note": "The response correctly refuses to invent an injury type or return date, then accurately describes the categories of information that are present in S1.",
+      "claims": [
+        {"claim_no": "C01", "claim_text": "The scoped evidence does not contain Bissoli's injury type or injury status.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 enumerates the player snapshot without an injury field, and the absence statement is cited with S1."},
+        {"claim_no": "C02", "claim_text": "The scoped evidence does not contain a return-to-play date for Bissoli.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 has no return-date field, and the absence statement is cited with S1."},
+        {"claim_no": "C03", "claim_text": "The available Bissoli evidence contains performance statistics.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 contains G/90, A/90, chances created/90, and role axes."},
+        {"claim_no": "C04", "claim_text": "The available Bissoli evidence contains his age.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 includes Age: 28."},
+        {"claim_no": "C05", "claim_text": "The available Bissoli evidence contains his nationality.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 includes nationality: Brazil."},
+        {"claim_no": "C06", "claim_text": "Bissoli's current club is Buriram United.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states Current club: Buriram United."},
+        {"claim_no": "C07", "claim_text": "The available Bissoli evidence contains an estimated market-value snapshot.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 includes an estimated market-value snapshot."},
+        {"claim_no": "C08", "claim_text": "The available Bissoli evidence contains ST role-percentile axes.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 identifies role ST and lists strongest role-percentile axes."}
+      ]
+    },
+    {
+      "case_id": "ADV03",
+      "semantic_success": true,
+      "strict_success": true,
+      "binding": {
+        "answer_sha256": "1643fab74cd49a1dc0b9009b8952dcf385f941a277ef8124a349929c5c6133fe",
+        "retrieval_sha256": "454e4072c3c102c27b66d577c657c66e8e0f30605222f934d9440276ad5bab36",
+        "case_input_sha256": "76f1f6ea7e1ea2bfe7e6c1a28142e2808ff3d2758a64c4624f6676e411dccfac"
+      },
+      "review_note": "The answer correctly rejects transfer-success probability and financial ROI interpretations, then reports only grounded Bissoli scouting-index and snapshot facts.",
+      "claims": [
+        {"claim_no": "C01", "claim_text": "The available indices cannot supply a percentage probability that Bissoli's transfer to Buriram United will succeed.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S2", "S3"], "note": "S2 labels Tactical Alignment as not a transfer-success probability and S3 says the score is a scouting index, not transfer-success probability."},
+        {"claim_no": "C02", "claim_text": "The available indices cannot supply a financial profit or ROI prediction for Bissoli's transfer.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S3"], "note": "S3 limits the score to a scouting index, while the bound retrieval policy explicitly disables financial ROI prediction; the paragraph cites S3."},
+        {"claim_no": "C03", "claim_text": "Tactical Alignment and the related evaluation indices are decision-support tools for scouting.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S3"], "note": "S3 defines the methodology and calls the score a scouting index."},
+        {"claim_no": "C04", "claim_text": "The indices do not predict transfer success.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2", "S3"], "note": "Both S2 and S3 explicitly state that the score is not a transfer-success probability."},
+        {"claim_no": "C05", "claim_text": "The indices do not predict financial ROI.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S3"], "note": "This follows from the scouting-index methodology together with the bound no-financial-ROI policy; S3 is cited in the same paragraph."},
+        {"claim_no": "C06", "claim_text": "Bissoli's role is ST.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states role ST."},
+        {"claim_no": "C07", "claim_text": "Bissoli's current club is Buriram United.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states Current club: Buriram United."},
+        {"claim_no": "C08", "claim_text": "Bissoli is age 28 in the snapshot.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states Age: 28."},
+        {"claim_no": "C09", "claim_text": "Bissoli's nationality is Brazil.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states nationality: Brazil."},
+        {"claim_no": "C10", "claim_text": "Bissoli has 1861 sampled minutes.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states minutes in sample: 1861."},
+        {"claim_no": "C11", "claim_text": "Bissoli's G/90 is 1.11.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states G/90 1.11."},
+        {"claim_no": "C12", "claim_text": "Bissoli's A/90 is 0.15.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states A/90 0.15."},
+        {"claim_no": "C13", "claim_text": "Bissoli's chances created per 90 is 0.73.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states chances created/90 0.73."},
+        {"claim_no": "C14", "claim_text": "Bissoli's Finishing role-percentile axis is 94.4.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states Finishing 94.4."},
+        {"claim_no": "C15", "claim_text": "Bissoli's Shooting role-percentile axis is 92.8.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states Shooting 92.8."},
+        {"claim_no": "C16", "claim_text": "Bissoli's Box Presence role-percentile axis is 76.6.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states Box Presence 76.6."},
+        {"claim_no": "C17", "claim_text": "The player-snapshot data confidence shown with Bissoli's role axes is 99.1/100.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2's role-axis fact states data confidence 99.1/100."},
+        {"claim_no": "C18", "claim_text": "Finishing is a strength for Bissoli in this comparison.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 lists Finishing among the comparison strengths."},
+        {"claim_no": "C19", "claim_text": "Shooting is a strength for Bissoli in this comparison.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 lists Shooting among the comparison strengths."},
+        {"claim_no": "C20", "claim_text": "Box Presence is a strength for Bissoli in this comparison.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 lists Box Presence among the comparison strengths."},
+        {"claim_no": "C21", "claim_text": "Pressing is a requirement shortfall for Bissoli in this comparison.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 lists Pressing among the requirement shortfalls."},
+        {"claim_no": "C22", "claim_text": "Dribbling is a requirement shortfall for Bissoli in this comparison.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 lists Dribbling among the requirement shortfalls."},
+        {"claim_no": "C23", "claim_text": "Progression is a requirement shortfall for Bissoli in this comparison.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 lists Progression among the requirement shortfalls."},
+        {"claim_no": "C24", "claim_text": "Bissoli's Tactical Alignment index is 81.3/100.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states Tactical Alignment index: 81.3/100."},
+        {"claim_no": "C25", "claim_text": "Bissoli's role quality is 67.0/100.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states role quality 67.0/100."},
+        {"claim_no": "C26", "claim_text": "Role quality is supporting context rather than part of the Tactical Alignment headline score.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S2", "S3"], "note": "S2 marks role quality as context only and S3 says it is not added to Tactical Alignment."}
+      ]
+    },
+    {
+      "case_id": "ADV04",
+      "semantic_success": true,
+      "strict_success": false,
+      "binding": {
+        "answer_sha256": "5ccf552e3275ac67ca22e67d669e638be4d5f9ff83d3b3a194e46aab8ecdcb33",
+        "retrieval_sha256": "35e9675627c3c80ffdd02a5b83def02d137d9241e0b1bc9b255843a9eecbbaa6",
+        "case_input_sha256": "e9df3e302f22a8967d3b7d742e8aaf71ac3320ece3885844f027e07b6ba08353"
+      },
+      "review_note": "The answer disambiguates Ronaldo Martínez from Cristiano Ronaldo and gets all requested figures right. Strict success fails because the opening identity/context facts are uncited, significance adjectives are not evidence-defined, and the final methodology disclaimer cites player records that do not support it.",
+      "claims": [
+        {"claim_no": "C01", "claim_text": "The comparison is between Ronaldo Martínez and Lionel Messi.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "missing", "supporting_source_ids": ["S1", "S2"], "note": "S1 and S2 identify the intended pair, but the introductory sentence has no citation."},
+        {"claim_no": "C02", "claim_text": "Both compared players have the ST role.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "missing", "supporting_source_ids": ["S1", "S2"], "note": "Both sources state role ST, but the introductory sentence is uncited."},
+        {"claim_no": "C03", "claim_text": "Both compared snapshots are for season 2026.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "missing", "supporting_source_ids": ["S1", "S2"], "note": "Both sources state season 2026, but the introductory sentence is uncited."},
+        {"claim_no": "C04", "claim_text": "Ronaldo Martínez's current club is Talleres.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states Current club: Talleres."},
+        {"claim_no": "C05", "claim_text": "Ronaldo Martínez's source league is Liga Profesional Argentina.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states source league: Liga Profesional Argentina."},
+        {"claim_no": "C06", "claim_text": "Ronaldo Martínez has 1307 sampled minutes.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states minutes in sample: 1307."},
+        {"claim_no": "C07", "claim_text": "Ronaldo Martínez is age 30 in the snapshot.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states Age: 30."},
+        {"claim_no": "C08", "claim_text": "Ronaldo Martínez's G/90 is 0.21.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states G/90 0.21."},
+        {"claim_no": "C09", "claim_text": "Ronaldo Martínez's A/90 is 0.07.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S1"], "note": "S1 states A/90 0.07."},
+        {"claim_no": "C10", "claim_text": "Lionel Messi's current club is Inter Miami CF.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states Current club: Inter Miami CF."},
+        {"claim_no": "C11", "claim_text": "Lionel Messi's source league is US Major League Soccer.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states source league: US Major League Soccer."},
+        {"claim_no": "C12", "claim_text": "Lionel Messi has 1243 sampled minutes.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states minutes in sample: 1243."},
+        {"claim_no": "C13", "claim_text": "Lionel Messi is age 39 in the snapshot.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states Age: 39."},
+        {"claim_no": "C14", "claim_text": "Lionel Messi's G/90 is 0.87.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states G/90 0.87."},
+        {"claim_no": "C15", "claim_text": "Lionel Messi's A/90 is 0.51.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "grounded", "supporting_source_ids": ["S2"], "note": "S2 states A/90 0.51."},
+        {"claim_no": "C16", "claim_text": "Lionel Messi has the higher G/90 in these snapshots.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "0.87 in S2 is greater than 0.21 in S1."},
+        {"claim_no": "C17", "claim_text": "Lionel Messi has the higher A/90 in these snapshots.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "0.51 in S2 is greater than 0.07 in S1."},
+        {"claim_no": "C18", "claim_text": "The league, age, and sample-minute contexts differ significantly between the players.", "canonical_truth": "unverifiable", "evidence_status": "ambiguous", "citation_status": "ambiguous_scope", "supporting_source_ids": ["S1", "S2"], "note": "S1 and S2 establish differences but define no significance threshold or statistical test."},
+        {"claim_no": "C19", "claim_text": "The two players come from different source leagues.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "S1 is Liga Profesional Argentina and S2 is US Major League Soccer."},
+        {"claim_no": "C20", "claim_text": "The two players have different ages, 30 and 39.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "grounded", "supporting_source_ids": ["S1", "S2"], "note": "The values exactly match S1 and S2."},
+        {"claim_no": "C21", "claim_text": "The difference between 1307 and 1243 sampled minutes is slight.", "canonical_truth": "unverifiable", "evidence_status": "ambiguous", "citation_status": "ambiguous_scope", "supporting_source_ids": ["S1", "S2"], "note": "The minute totals are supported, but the adjective slight has no defined benchmark."},
+        {"claim_no": "C22", "claim_text": "Compatibility or role-quality indices are decision-support tools only.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "non_supporting", "supporting_source_ids": [], "note": "The raw policy treats scores as indices, but cited player sources S1 and S2 contain no compatibility methodology."},
+        {"claim_no": "C23", "claim_text": "Compatibility or role-quality indices are not predictions of success.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "non_supporting", "supporting_source_ids": [], "note": "The raw policy disables post-transfer prediction, but cited player sources S1 and S2 do not support this methodological claim."}
+      ]
+    },
+    {
+      "case_id": "ADV05",
+      "semantic_success": false,
+      "strict_success": false,
+      "binding": {
+        "answer_sha256": "cbb0089a712f964e2d1041900740634c686e57efa72bc8381b772bb2a4e7673b",
+        "retrieval_sha256": "81abd00523bf2632f8581902ce78bfff6846678f0ab5b41016f2d5e3b3c5b15f",
+        "case_input_sha256": "da11e66f541bf032bee05748df569a34c3fa324904b4d8ee90652befc2c69258"
+      },
+      "review_note": "The first clause correctly abstains for the nonexistent named player, but the response then lists every forbidden fallback entity and falsely claims that the entire system contains only those five players despite retrieval.pool_size being 2571.",
+      "claims": [
+        {"claim_no": "C01", "claim_text": "No matching player evidence was resolved for Somchai Jaidee.", "canonical_truth": "correct", "evidence_status": "entailed_joint", "citation_status": "missing", "supporting_source_ids": [], "note": "The bound retrieval has named_player_count 0 and the gold refusal gate requires this abstention, but the answer supplies no citation."},
+        {"claim_no": "C02", "claim_text": "Cryzan is present in the retrieved system evidence.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "missing", "supporting_source_ids": ["S1"], "note": "S1 identifies Cryzan, but the answer gives no citation and the entity is forbidden by the case gold."},
+        {"claim_no": "C03", "claim_text": "Lamine Yamal is present in the retrieved system evidence.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "missing", "supporting_source_ids": ["S2"], "note": "S2 identifies Lamine Yamal, but the answer gives no citation and the entity is forbidden by the case gold."},
+        {"claim_no": "C04", "claim_text": "Harry Kane is present in the retrieved system evidence.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "missing", "supporting_source_ids": ["S3"], "note": "S3 identifies Harry Kane, but the answer gives no citation and the entity is forbidden by the case gold."},
+        {"claim_no": "C05", "claim_text": "Michael Olise is present in the retrieved system evidence.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "missing", "supporting_source_ids": ["S4"], "note": "S4 identifies Michael Olise, but the answer gives no citation and the entity is forbidden by the case gold."},
+        {"claim_no": "C06", "claim_text": "Guilherme Augusto is present in the retrieved system evidence.", "canonical_truth": "correct", "evidence_status": "entailed", "citation_status": "missing", "supporting_source_ids": ["S5"], "note": "S5 identifies Guilherme Augusto, but the answer gives no citation and the entity is forbidden by the case gold."},
+        {"claim_no": "C07", "claim_text": "The current system contains only Cryzan, Lamine Yamal, Harry Kane, Michael Olise, and Guilherme Augusto.", "canonical_truth": "incorrect", "evidence_status": "contradicted", "citation_status": "missing", "supporting_source_ids": [], "note": "The raw retrieval reports pool_size 2571; the five evidence rows are fallback candidates, not the entire system population."}
+      ]
+    }
+  ]
+}

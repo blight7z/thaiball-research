@@ -67,14 +67,23 @@ run identity ทั้งโหมด โมเดล RAG version, snapshot, que
 
 - `results/rag_gemini_v1_metrics.json`
 - `results/rag_gemini_v1_claims.csv`
-- `results/RAG_EVALUATION_INTERIM.md`
+- `results/RAG_EVALUATION_FINAL.md`
 - `results/rag_fallback_v1_raw.json`
 
 ## สถานะปัจจุบัน
 
 - โมเดล benchmark ที่กำหนด: **gemini-3.5-flash-lite**
 - ชุดเดิมจาก Gemini 2.5 Flash ถูกเก็บเป็น local backup และไม่นำมาปน
-- สถานะ: **รอรัน benchmark ใหม่ 30 ข้อหลัง freeze source commit**
+- สถานะ: **FINAL — รันครบ 30/30 ข้อและ audit binding ผ่าน 30/30**
+
+| ตัวชี้วัด | ผล |
+|---|---:|
+| Semantic task completion | **29/30 = 96.67%** |
+| Answer Success Rate แบบ strict | **13/30 = 43.33%** |
+| Factual Accuracy | **340/347 = 97.98%** |
+| Claim-level Citation Grounding Precision | **310/320 = 96.88%** |
+| Citation Coverage | **320/347 = 92.22%** |
+| Unsupported/Hallucination Rate | **7/347 = 2.02%** |
 
 แถว local fallback จะไม่ถูกนับรวมในตัวหาร Gemini การประเมินระดับ claim
 เป็น evidence audit ไม่ใช่ expert validation และไม่ใช่ usability test
