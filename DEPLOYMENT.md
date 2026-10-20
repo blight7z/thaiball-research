@@ -26,6 +26,16 @@ implemented in the backend. For local development, put the secret in
 precedence. The repository requires `google-genai` 2.6.x and uses
 `gemini-3.5-flash-lite` as the deployed Scout Chat default.
 
+## Scout Chat rate limits
+
+`LLM_REQUESTS_PER_MINUTE` limits each client key, and
+`LLM_GLOBAL_REQUESTS_PER_MINUTE` limits all clients together. The client key
+comes from `X-Forwarded-For`, which Render extends rather than replaces, so a
+caller can forge new keys; the global limit is what actually bounds Gemini
+usage. Requests over either limit receive HTTP 429. If a live audience will use
+Scout Chat at the same time, raise the global limit for that session only as
+far as the Gemini quota allows.
+
 ## Render Free cold starts
 
 The frontend and backend are separate free services and can sleep or wake at

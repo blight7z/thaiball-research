@@ -237,7 +237,7 @@ Backend tests:
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-ผลของ release checkout ที่รวมตัวแก้ stat intent: **132/132 tests ผ่าน**
+ผลล่าสุดบน Linux checkout (20 ต.ค. 2026): **145/145 tests ผ่าน**
 
 Frontend checks:
 

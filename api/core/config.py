@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     require_real_models: bool = False
     require_epl_models: bool = False
     llm_requests_per_minute: int = 10
+    llm_global_requests_per_minute: int = 30
     require_deployment_token: bool = False
     deployment_api_token: str = ""
 
