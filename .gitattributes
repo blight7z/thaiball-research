@@ -2,3 +2,7 @@
 # Keep their line endings stable across Windows and Linux checkouts.
 api/data/player_aliases.json text eol=lf
 api/models/model_learned_similarity_v3.json text eol=lf
+# The frozen Scout Chat benchmark hashed these snapshots from a CRLF checkout,
+# so every checkout (including the Linux deploy image) must reproduce CRLF.
+api/data/players.json text eol=crlf
+api/data/teams.json text eol=crlf
