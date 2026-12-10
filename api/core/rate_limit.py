@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from collections import defaultdict, deque
 from datetime import date, datetime, timedelta, timezone
+from ipaddress import ip_address
+from secrets import compare_digest
 from threading import Lock
 from time import monotonic
 
@@ -17,6 +19,9 @@ from api.core.config import get_settings
 
 
 _WINDOW_SECONDS = 60.0
+# Set only by the Next.js proxy (web/app/api/backend/[...path]/route.ts), which
+# drops any client-supplied copy first.
+CLIENT_IP_HEADER = "x-thaiball-client-ip"
 _requests: dict[str, deque[float]] = defaultdict(deque)
 _lock = Lock()
 
@@ -28,11 +33,28 @@ _daily_day: date | None = None
 _daily_count = 0
 
 
+def _from_trusted_proxy(request: Request) -> bool:
+    configured = get_settings().deployment_api_token
+    if not configured:
+        return False
+    supplied = request.headers.get("x-deployment-token", "")
+    return compare_digest(supplied.encode("utf-8"), configured.encode("utf-8"))
+
+
 def _client_key(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for", "")
-    address = forwarded.split(",", 1)[0].strip() if forwarded else ""
-    if not address and request.client:
-        address = request.client.host
+    """Rate-limit key that a client cannot change by sending headers.
+
+    X-Forwarded-For is never read: its first entry is whatever the client
+    sent. The proxy-supplied client IP is used only when the request carries
+    the deployment token, i.e. it came through the Next.js proxy. Otherwise
+    (local runs without a proxy) the socket address is used.
+    """
+    if _from_trusted_proxy(request):
+        try:
+            return str(ip_address(request.headers.get(CLIENT_IP_HEADER, "").strip()))
+        except ValueError:
+            pass
+    address = request.client.host if request.client else ""
     return address or "unknown"
 
 

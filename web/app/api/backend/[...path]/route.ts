@@ -17,6 +17,31 @@ const HOP_BY_HOP_HEADERS = new Set([
   "upgrade",
 ]);
 
+// Client-controlled IP headers. They are dropped before forwarding so the
+// backend only ever sees the client IP chosen below.
+const CLIENT_IP_HEADERS = [
+  "x-forwarded-for",
+  "x-real-ip",
+  "true-client-ip",
+  "cf-connecting-ip",
+  "forwarded",
+  "x-thaiball-client-ip",
+];
+
+// Read from the header named by CLIENT_IP_HEADER (default x-forwarded-for).
+// Proxies append the address they saw, so the last entry is the only one a
+// client cannot choose. The backend trusts this value only together with the
+// deployment token.
+function trustedClientIp(request: NextRequest): string | null {
+  const headerName =
+    process.env.CLIENT_IP_HEADER?.trim().toLowerCase() || "x-forwarded-for";
+  const entries = (request.headers.get(headerName) ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  return entries.at(-1) ?? null;
+}
+
 function backendOrigin(): string {
   const explicit = process.env.BACKEND_INTERNAL_URL?.trim();
   if (explicit) return explicit.replace(/\/$/, "");
@@ -35,11 +60,14 @@ async function proxy(request: NextRequest, context: ProxyContext): Promise<Respo
   const targetUrl = new URL(`${backendOrigin()}/${safePath}`);
   targetUrl.search = incomingUrl.search;
 
+  const clientIp = trustedClientIp(request);
   const requestHeaders = new Headers(request.headers);
   for (const header of HOP_BY_HOP_HEADERS) requestHeaders.delete(header);
+  for (const header of CLIENT_IP_HEADERS) requestHeaders.delete(header);
   requestHeaders.delete("host");
   requestHeaders.delete("authorization");
   requestHeaders.delete("x-deployment-token");
+  if (clientIp) requestHeaders.set("x-thaiball-client-ip", clientIp);
   requestHeaders.set("x-forwarded-host", incomingUrl.host);
   requestHeaders.set("x-forwarded-proto", incomingUrl.protocol.replace(":", ""));
   const deploymentToken = process.env.DEPLOYMENT_API_TOKEN?.trim();
