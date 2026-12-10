@@ -1,0 +1,11 @@
+# Dependencies for the CI unittest suite (.github/workflows/ci.yml).
+#
+# Production pins, so tests run against the versions Render deploys.
+-r api/requirements-prod.txt
+
+# Extra libraries the tests import through Clean/ research modules
+# (validate_compatibility_historical, validate_transfer_ranking,
+# train_learned_similarity). Same pins as requirements-research.txt.
+# rapidfuzz and xgboost are left out: no test imports them.
+matplotlib==3.11.0
+scipy==1.17.0
