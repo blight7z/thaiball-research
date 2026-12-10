@@ -186,9 +186,9 @@ def _local_chat_reply(messages: list[dict[str, str]], context: dict[str, Any]) -
 # --------------------------------------------------------------------------- #
 # Public API
 # --------------------------------------------------------------------------- #
-def explain_prediction(context: dict[str, Any]) -> str:
-    """Return a markdown explanation. Uses Gemini when available."""
-    client = _client()
+def explain_prediction(context: dict[str, Any], *, llm_allowed: bool = True) -> str:
+    """Return a markdown explanation. Uses Gemini when available and allowed."""
+    client = _client() if llm_allowed else None
     if client is None:
         return _local_explanation(context)
 
@@ -212,14 +212,22 @@ def explain_prediction(context: dict[str, Any]) -> str:
 async def stream_chat(
     messages: list[dict[str, str]],
     context: dict[str, Any],
+    *,
+    blocked_reason: str | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
     """Yield typed stream events and identify the generator used.
 
     Gemini output is buffered before emission. This prevents a partial Gemini
     answer from being followed by a second deterministic answer if the
     provider fails midway through a stream.
+
+    ``blocked_reason`` lets the HTTP layer skip Gemini (for example when the
+    daily cap is used up); it is reported as the fallback reason.
     """
-    client, unavailable_reason = _client_with_status()
+    if blocked_reason is not None:
+        client, unavailable_reason = None, blocked_reason
+    else:
+        client, unavailable_reason = _client_with_status()
     if client is None:
         yield {
             "generation_mode": "local_evidence_fallback",
@@ -900,13 +908,13 @@ def _local_scouting_report_en(context: dict[str, Any]) -> dict[str, Any]:
     return {"sections": sections, "markdown": "\n".join(markdown_lines), "is_mock": True}
 
 
-def scouting_report(context: dict[str, Any]) -> dict[str, Any]:
+def scouting_report(context: dict[str, Any], *, llm_allowed: bool = True) -> dict[str, Any]:
     """Generate the 9-section scouting report.
 
-    Uses Gemini when available; otherwise falls back to the deterministic
-    offline builder. Returns {"sections", "markdown", "is_mock"}.
+    Uses Gemini when available and allowed; otherwise falls back to the
+    deterministic offline builder. Returns {"sections", "markdown", "is_mock"}.
     """
-    client = _client()
+    client = _client() if llm_allowed else None
     if client is None:
         return _local_scouting_report(context)
 

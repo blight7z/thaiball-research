@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, Request
 from api import data
 from api.core.config import get_settings
 from api.core.gemini import explain_prediction, scouting_report
-from api.core.rate_limit import enforce_llm_rate_limit
+from api.core.rate_limit import enforce_llm_rate_limit, reserve_daily_llm_call
 from api.ml.compatibility import compute_compatibility
 from api.ml.percentiles import player_percentiles
 from api.ml.predict import predict_player_team
@@ -32,7 +32,7 @@ def explain(req: ExplainRequest, request: Request) -> dict:
     # Recompute on the server so the narrative and model output cannot diverge.
     prediction = predict_player_team(player, team)
     context = {"player": player, "team": team, "prediction": prediction}
-    markdown = explain_prediction(context)
+    markdown = explain_prediction(context, llm_allowed=reserve_daily_llm_call())
     return {"markdown": markdown, "is_mock": prediction.get("is_mock", False)}
 
 
@@ -63,7 +63,7 @@ def scouting_report_route(req: ExplainRequest, request: Request) -> ScoutingRepo
         "similar_players": similar,
         "language": req.language,
     }
-    result = scouting_report(context)
+    result = scouting_report(context, llm_allowed=reserve_daily_llm_call())
     return ScoutingReport(
         player_id=req.player_id,
         team_id=req.team_id,

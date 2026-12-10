@@ -23,6 +23,8 @@ services:
         value: https://thaiball-public-demo.onrender.com
       - key: LLM_REQUESTS_PER_MINUTE
         value: "10"
+      - key: LLM_DAILY_REQUEST_CAP
+        value: "20"
       - key: REQUIRE_DEPLOYMENT_TOKEN
         value: "true"
       - key: DEPLOYMENT_API_TOKEN

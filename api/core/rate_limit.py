@@ -7,6 +7,7 @@ with a shared rate limiter such as Redis.
 from __future__ import annotations
 
 from collections import defaultdict, deque
+from datetime import date, datetime, timedelta, timezone
 from threading import Lock
 from time import monotonic
 
@@ -18,6 +19,13 @@ from api.core.config import get_settings
 _WINDOW_SECONDS = 60.0
 _requests: dict[str, deque[float]] = defaultdict(deque)
 _lock = Lock()
+
+# Thailand has no daylight saving time, so a fixed offset is exact and avoids
+# depending on a tz database being installed.
+_BANGKOK = timezone(timedelta(hours=7), "Asia/Bangkok")
+DAILY_LLM_CAP_REASON = "daily_llm_cap_reached"
+_daily_day: date | None = None
+_daily_count = 0
 
 
 def _client_key(request: Request) -> str:
@@ -46,7 +54,36 @@ def enforce_llm_rate_limit(request: Request) -> None:
         history.append(now)
 
 
+def _now() -> datetime:
+    return datetime.now(_BANGKOK)
+
+
+def reserve_daily_llm_call() -> bool:
+    """Count one request against the shared daily LLM cap.
+
+    Every LLM route (chat, explain, report) shares one counter for all
+    clients. The day follows Asia/Bangkok time. Returns False once the cap is
+    used up; the caller must then answer without calling Gemini. The counter
+    lives in memory, so it also resets on restart, which is acceptable for the
+    single-instance demo deployment.
+    """
+    global _daily_day, _daily_count
+    cap = max(0, get_settings().llm_daily_request_cap)
+    today = _now().astimezone(_BANGKOK).date()
+    with _lock:
+        if _daily_day != today:
+            _daily_day = today
+            _daily_count = 0
+        if _daily_count >= cap:
+            return False
+        _daily_count += 1
+        return True
+
+
 def reset_rate_limit_state() -> None:
     """Test helper."""
+    global _daily_day, _daily_count
     with _lock:
         _requests.clear()
+        _daily_day = None
+        _daily_count = 0

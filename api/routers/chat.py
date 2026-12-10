@@ -8,7 +8,11 @@ from fastapi.responses import StreamingResponse
 
 from api import data
 from api.core.gemini import stream_chat
-from api.core.rate_limit import enforce_llm_rate_limit
+from api.core.rate_limit import (
+    DAILY_LLM_CAP_REASON,
+    enforce_llm_rate_limit,
+    reserve_daily_llm_call,
+)
 from api.ml.retrieval import (
     detect_named_team,
     retrieval_public_sources,
@@ -37,6 +41,7 @@ def chat(req: ChatRequest, request: Request):
         team = detect_named_team(last_user)
     retrieval = retrieve_context(last_user, team, messages=messages)
     context = {"team": team, "retrieval": retrieval}
+    blocked_reason = None if reserve_daily_llm_call() else DAILY_LLM_CAP_REASON
 
     async def event_source():
         source_payload = json.dumps(
@@ -47,7 +52,7 @@ def chat(req: ChatRequest, request: Request):
             ensure_ascii=False,
         )
         yield f"data: {source_payload}\n\n"
-        async for event in stream_chat(messages, context):
+        async for event in stream_chat(messages, context, blocked_reason=blocked_reason):
             payload = json.dumps(event, ensure_ascii=False)
             yield f"data: {payload}\n\n"
         yield "data: [DONE]\n\n"

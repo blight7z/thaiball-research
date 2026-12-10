@@ -266,6 +266,7 @@ function GenerationBadge({
       model_unavailable: "The model is unavailable",
       empty_provider_response: "Gemini returned an empty response",
       provider_request_failed: "The Gemini request failed",
+      daily_llm_cap_reached: "Today's Gemini quota for this demo is used up, so it is in evidence-only mode",
     },
     th: {
       api_key_not_configured: "ไม่ได้ตั้งค่า API key ที่ backend",
@@ -277,6 +278,7 @@ function GenerationBadge({
       model_unavailable: "โมเดลไม่พร้อมใช้งาน",
       empty_provider_response: "Gemini ไม่ส่งข้อความกลับมา",
       provider_request_failed: "เรียก Gemini ไม่สำเร็จ",
+      daily_llm_cap_reached: "โควตา Gemini ของ demo วันนี้หมดแล้ว ตอนนี้เป็นโหมด evidence-only",
     },
   });
   const detail = fallbackReason

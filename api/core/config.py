@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     require_real_models: bool = False
     require_epl_models: bool = False
     llm_requests_per_minute: int = 10
+    # Shared cap on LLM-route requests per Asia/Bangkok day. Google does not
+    # publish a fixed free-tier RPD for gemini-3.5-flash-lite (it is shown per
+    # project in AI Studio), so the default is deliberately low. Override with
+    # LLM_DAILY_REQUEST_CAP once the project's real RPD is known.
+    llm_daily_request_cap: int = 20
     require_deployment_token: bool = False
     deployment_api_token: str = ""
 
