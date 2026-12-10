@@ -17,6 +17,10 @@ from api.core.config import get_settings
 
 logger = logging.getLogger("api.gemini")
 
+# How many recent messages the chat prompt includes. The /chat request window
+# (api.schemas.CHAT_HISTORY_WINDOW) must be at least this large.
+CHAT_PROMPT_HISTORY_MESSAGES = 8
+
 SYSTEM_PROMPT = (
     "You are ThaiBall, a senior football recruitment analyst for the Thai League. "
     "You explain evidence from a role-aware compatibility index and a learned "
@@ -1118,5 +1122,8 @@ def _build_chat_prompt(messages: list[dict[str, str]], context: dict[str, Any]) 
         from api.ml.retrieval import retrieval_to_prompt_block
         context_block += "\n" + retrieval_to_prompt_block(retrieval) + "\n"
 
-    convo = "\n".join(f"{m['role'].capitalize()}: {m['content']}" for m in messages[-8:])
+    convo = "\n".join(
+        f"{m['role'].capitalize()}: {m['content']}"
+        for m in messages[-CHAT_PROMPT_HISTORY_MESSAGES:]
+    )
     return f"{context_block}\nConversation so far:\n{convo}\n\nAssistant:"

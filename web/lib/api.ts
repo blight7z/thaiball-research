@@ -200,6 +200,11 @@ export async function getScoutingReport(
 
 // ─── Chat (SSE) ────────────────────────────────────────────────────────
 
+// Keep in sync with CHAT_HISTORY_WINDOW and CHAT_MESSAGE_MAX_CHARS in
+// api/schemas.py.
+export const CHAT_HISTORY_WINDOW = 12;
+export const CHAT_MESSAGE_MAX_CHARS = 4000;
+
 export function streamChat(
   messages: { role: string; content: string }[],
   teamId: string | undefined,
@@ -214,6 +219,9 @@ export function streamChat(
   onError: (err: Error) => void,
 ) {
   const ctrl = new AbortController();
+  const recentMessages = messages
+    .filter((message) => message.content.trim())
+    .slice(-CHAT_HISTORY_WINDOW);
   const run = async () => {
     try {
       // Make Chat follow the same cold-start path as the JSON endpoints. The
@@ -222,7 +230,7 @@ export function streamChat(
       const res = await fetch(`${API}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages, team_id: teamId }),
+        body: JSON.stringify({ messages: recentMessages, team_id: teamId }),
         signal: ctrl.signal,
       });
       if (!res.ok || !res.body) throw new Error(`Chat ${res.status}`);

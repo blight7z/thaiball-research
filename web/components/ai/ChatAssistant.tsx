@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/components/i18n";
-import { streamChat } from "@/lib/api";
+import { CHAT_MESSAGE_MAX_CHARS, streamChat } from "@/lib/api";
 import type { ChatGenerationMode, ChatMessage, RagSource } from "@/lib/types";
 
 interface ChatAssistantProps {
@@ -32,6 +32,8 @@ export function ChatAssistant({ teamId }: ChatAssistantProps) {
   const [isStreaming, setIsStreaming] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const atInputLimit = input.length >= CHAT_MESSAGE_MAX_CHARS;
+  const nearInputLimit = input.length >= CHAT_MESSAGE_MAX_CHARS * 0.9;
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -200,6 +202,8 @@ export function ChatAssistant({ teamId }: ChatAssistantProps) {
               th: "เช่น Bissoli เหมาะกับ Buriram เพราะอะไร?",
             })}
             aria-label={translate({ en: "Ask Scout Chat", th: "ถาม Scout Chat" })}
+            aria-describedby={nearInputLimit ? "chat-input-limit" : undefined}
+            maxLength={CHAT_MESSAGE_MAX_CHARS}
             className="flex-1 rounded-lg border border-[#1e293b] bg-[#1e293b] px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500/50"
             disabled={isStreaming}
           />
@@ -219,6 +223,22 @@ export function ChatAssistant({ teamId }: ChatAssistantProps) {
             </Button>
           )}
         </form>
+        {nearInputLimit && (
+          <p
+            id="chat-input-limit"
+            aria-live="polite"
+            className={`mt-1 text-[11px] ${
+              atInputLimit ? "text-amber-300" : "text-slate-500"
+            }`}
+          >
+            {atInputLimit
+              ? translate({
+                  en: `Maximum length reached (${CHAT_MESSAGE_MAX_CHARS.toLocaleString()} characters)`,
+                  th: `พิมพ์ได้สูงสุด ${CHAT_MESSAGE_MAX_CHARS.toLocaleString()} ตัวอักษรแล้ว`,
+                })
+              : `${input.length.toLocaleString()} / ${CHAT_MESSAGE_MAX_CHARS.toLocaleString()}`}
+          </p>
+        )}
       </div>
     </Card>
   );

@@ -3,7 +3,18 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+from pydantic_core import PydanticCustomError
+
+# Scout Chat history limits. The server keeps the last CHAT_HISTORY_WINDOW
+# messages, which must cover what retrieval (6) and the chat prompt
+# (CHAT_PROMPT_HISTORY_MESSAGES in api.core.gemini) read. Longer histories are
+# trimmed rather than rejected. CHAT_MESSAGES_HARD_CAP and
+# CHAT_MESSAGE_HARD_MAX_CHARS only reject abnormal payloads.
+CHAT_HISTORY_WINDOW = 12
+CHAT_MESSAGES_HARD_CAP = 100
+CHAT_MESSAGE_MAX_CHARS = 4000
+CHAT_MESSAGE_HARD_MAX_CHARS = 32000
 
 
 class PredictRequest(BaseModel):
@@ -68,12 +79,30 @@ class ExplainRequest(BaseModel):
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"] = "user"
-    content: str = Field(min_length=1, max_length=4000)
+    content: str = Field(min_length=1, max_length=CHAT_MESSAGE_HARD_MAX_CHARS)
+
+    @model_validator(mode="after")
+    def _limit_content_length(self) -> "ChatMessage":
+        if len(self.content) <= CHAT_MESSAGE_MAX_CHARS:
+            return self
+        if self.role == "user":
+            raise PydanticCustomError(
+                "string_too_long",
+                "String should have at most {max_length} characters",
+                {"max_length": CHAT_MESSAGE_MAX_CHARS},
+            )
+        self.content = self.content[: CHAT_MESSAGE_MAX_CHARS - 1].rstrip() + "…"
+        return self
 
 
 class ChatRequest(BaseModel):
-    messages: list[ChatMessage] = Field(min_length=1, max_length=20)
+    messages: list[ChatMessage] = Field(min_length=1, max_length=CHAT_MESSAGES_HARD_CAP)
     team_id: str | None = Field(default=None, max_length=128)
+
+    @model_validator(mode="after")
+    def _keep_recent_history(self) -> "ChatRequest":
+        self.messages = self.messages[-CHAT_HISTORY_WINDOW:]
+        return self
 
 
 # =========================================================================== #
