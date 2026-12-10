@@ -100,7 +100,7 @@ export default function TeamsPage() {
                 <CardContent className="p-5 flex flex-col items-center text-center gap-3">
                   <TeamLogo
                     name={team.name}
-                    logo={team.logo}
+                    code={team.short_code}
                     color={team.color}
                     size={80}
                     className="transition-transform group-hover:scale-105"

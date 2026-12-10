@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Query
 from api import data
 from api.core.gemini import local_team_summary
 from api.core.positions import normalize_position as _norm_pos
+from api.core.team_codes import team_short_code
 
 router = APIRouter(prefix="/teams", tags=["teams"])
 
@@ -20,8 +21,8 @@ def list_teams() -> list[dict]:
         out.append({
             "id": t["id"],
             "name": t["name"],
+            "short_code": team_short_code(t),
             "color": t.get("color"),
-            "logo": t.get("logo"),
             "average_possession": t.get("average_possession"),
             "goals_per_match": t.get("goals_per_match"),
             "fotmob_rating": t.get("fotmob_rating"),
@@ -39,6 +40,7 @@ def get_team(
     if not team:
         raise HTTPException(404, f"Team '{team_id}' not found")
     out = dict(team)
+    out["short_code"] = team_short_code(team)
     if summary:
         # Team detail must remain instant and usable even when the optional
         # external AI provider is unavailable. Rich AI analysis belongs on an

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import "./globals.css";
 import { TopNav } from "@/components/layout/TopNav";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ShortlistProvider } from "@/components/shortlist/ShortlistProvider";
 import { LanguageProvider, LocalizedSkipLink } from "@/components/i18n";
 import { BRAND_DESCRIPTION, BRAND_NAME } from "@/lib/brand";
@@ -48,6 +49,7 @@ export default async function RootLayout({
               <main id="main-content" tabIndex={-1}>
                 {children}
               </main>
+              <SiteFooter />
             </div>
           </ShortlistProvider>
         </LanguageProvider>

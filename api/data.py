@@ -4,10 +4,26 @@ In-memory data store: loads teams.json + players.json once at startup.
 from __future__ import annotations
 
 import json
+import re
 from functools import lru_cache
 from typing import Any
 
 from api.core.config import get_settings
+
+
+_EXTERNAL_URL = re.compile(r"^https?://", re.IGNORECASE)
+
+
+def _without_external_urls(team: dict[str, Any]) -> dict[str, Any]:
+    """Drop fields that point at externally hosted files, such as FotMob logos.
+
+    The snapshot file stays frozen; the API simply never serves those URLs.
+    """
+    return {
+        key: value
+        for key, value in team.items()
+        if not (isinstance(value, str) and _EXTERNAL_URL.match(value))
+    }
 
 
 @lru_cache(maxsize=4)
@@ -15,7 +31,10 @@ def _load_teams(_version: int) -> list[dict[str, Any]]:
     path = get_settings().data_path / "teams.json"
     if not path.exists():
         return []
-    return json.loads(path.read_text(encoding="utf-8"))
+    return [
+        _without_external_urls(team)
+        for team in json.loads(path.read_text(encoding="utf-8"))
+    ]
 
 
 @lru_cache(maxsize=4)

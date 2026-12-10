@@ -91,7 +91,7 @@ export default function TeamDetailPage() {
       <div className="flex items-center gap-4">
         <TeamLogo
           name={team.name}
-          logo={team.logo}
+          code={team.short_code}
           color={team.color}
           size={64}
         />

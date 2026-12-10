@@ -4,7 +4,7 @@ export interface Team {
   id: string;
   name: string;
   color: string | null;
-  logo?: string | null;
+  short_code?: string | null;
   league?: string;
   season?: string;
   matches_played?: number | null;
