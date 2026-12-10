@@ -2,3 +2,7 @@
 # Keep their line endings stable across Windows and Linux checkouts.
 api/data/player_aliases.json text eol=lf
 api/models/model_learned_similarity_v3.json text eol=lf
+# The frozen hashes in evaluation/scout_chat_30.json were taken from CRLF
+# checkouts of these two files, so pin CRLF on every platform (including CI).
+api/data/players.json text eol=crlf
+api/data/teams.json text eol=crlf
